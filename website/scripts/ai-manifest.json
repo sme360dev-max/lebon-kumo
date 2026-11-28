@@ -1,0 +1,279 @@
+{
+  "_note": "Canva media ids for AI-generated demo images (generated Nov 2026 via the Canva image tool). Working record for the image pipeline; the site reads public/img + content/images.json, not this file.",
+  "export_design": "DAHb_pOKTl8",
+  "references_uploaded": {
+    "iced-matcha.jpg": "MAHb_qREWuc",
+    "berry-bliss.jpg": "MAHb_pMP5pg",
+    "peanut-butter-banana.jpg": "MAHb_uzyIao",
+    "smashed-avocado.jpg": "MAHb_p5VUAI",
+    "chilli-eggs.jpg": "MAHb_iloFPU",
+    "mediterranean-omelette.jpg": "MAHb_pHkRyw",
+    "the-double.jpg": "MAHcBI0Svl4",
+    "iced-latte.jpg": "MAHcBIY8z4A",
+    "bruschetta.jpg": "MAHcBLVHH4s",
+    "caesar-salad.jpg": "MAHcBL19zOs",
+    "mediterranean-melt.jpg": "MAHcBI4siK8",
+    "steak-sandwich.jpg": "MAHcBCuxLQQ",
+    "eggs-benedict.jpg (google)": "MAHcBELxLW0",
+    "biscoff-waffle.jpg (google)": "MAHcBOHYdIg",
+    "omelette.jpg (google)": "MAHcBMa_qiE",
+    "smashed-avo-beetroot.jpg (google)": "MAHcBM1Qz6Q",
+    "cappuccino-and-chai.jpg (google)": "MAHcBBxSYvI"
+  },
+  "generated": {
+    "tile-mint-single": "MAHb_nJNr_s",
+    "mound-matcha": {
+      "raw": "MAHb_hItJ_E",
+      "cutout": "MAHb_jtB3uo",
+      "size": "2720x1536"
+    },
+    "mound-coffee": {
+      "raw": "MAHb_oB2rm4",
+      "cutout": "MAHb_kVFy6c",
+      "size": "2720x1536"
+    },
+    "mound-berries": {
+      "raw": "MAHb_hOvQlM",
+      "cutout": "MAHb_iSgVmk",
+      "size": "2720x1536"
+    },
+    "mound-peanut": {
+      "raw": "MAHb_muUpbw",
+      "cutout": "MAHb_tDYdGU",
+      "size": "2720x1536"
+    },
+    "mound-mint": {
+      "raw": "MAHb_i73xIs",
+      "cutout": "MAHb_oGIDqc",
+      "size": "2720x1536"
+    },
+    "mound-caramel": {
+      "raw": "MAHb_hIsf_U",
+      "cutout": "MAHb_oMrYhg",
+      "size": "2720x1536"
+    },
+    "sheet-hero-ingredients": {
+      "raw": "MAHb_q9qhww",
+      "size": "2496x1664"
+    },
+    "drink-minty-matcha": {
+      "raw": "MAHb_ieuDPg",
+      "cutout": "MAHb_m_63Bo",
+      "size": "1408x1136"
+    },
+    "drink-salted-caramel": {
+      "raw": "MAHb_r72jx0",
+      "cutout": "MAHb_h2-M-w",
+      "size": "1408x1136"
+    },
+    "cutout-mediterranean-omelette (real photo, background removed)": {
+      "cutout": "MAHb_nxA_Is"
+    },
+    "sheet-breakfast-ingredients-a": {
+      "raw": "MAHb_uCGikw",
+      "size": "2496x1664"
+    },
+    "sheet-breakfast-ingredients-b": {
+      "raw": "MAHb_nJIG2s",
+      "size": "2496x1664"
+    },
+    "pedestal-terrazzo (v1, shallow angle, unused)": {
+      "raw": "MAHb_tWv5H4",
+      "cutout": "MAHb_iLZ8XE"
+    },
+    "pedestal-terrazzo": {
+      "raw": "MAHb_6XNzJ8",
+      "cutout": "MAHb_80Cy7Q"
+    },
+    "photo-labneh-eggs": {
+      "raw": "MAHb_oGIsK8"
+    },
+    "photo-bon-breakfast": {
+      "raw": "MAHb_vlw-Vc"
+    },
+    "photo-falafel-feast": {
+      "raw": "MAHb_7WzTaE"
+    },
+    "flatlay-a (drink ingredients: matcha, milk, ice, coffee, espresso, berries)": {
+      "raw": "MAHcAkl9MC0",
+      "size": "2496x1664"
+    },
+    "flatlay-b (drink ingredients: honey, banana, peanut butter, yoghurt, spinach, mint, oat milk, caramel, sea salt, ice cream)": {
+      "raw": "MAHcAtdnCJs",
+      "size": "2496x1664"
+    },
+    "sheet-hero-ingredients / sheet-breakfast-ingredients-a/b": "retired Nov 2026: glossy white-ground tiles replaced by photo crops",
+    "footer-storefront": {
+      "media": "MAHcFYrT5Ng",
+      "size": "2752x1376",
+      "prompt": "Flat vector-style illustration, no text: Le Bon shopfront from the real facade photos (cream parapet with awning rods, blank navy fascia, downlights, glass shopfront, outdoor tables and mesh chairs, two planters, eucalyptus trees at both ends, two parked cars, hills behind)",
+      "used": "public/img/footer-storefront-* via scripts/build-footer.mjs (widened with its own window bays; sign lettering is SVG)",
+      "generated": "2026-11-27",
+      "retired": "replaced by footer-storefront-v2 (polish pass): v1 needed one window bay copied 7 times to fill the width"
+    },
+    "footer-storefront-v2": {
+      "media": "MAHcF6hRZZQ",
+      "size": "2752x1376",
+      "prompt": "Flat vector-style illustration, no text: Le Bon shopfront as one building with varied bays (charcoal wall and pillar, two windows with pendants, glass door with an A-frame menu board, cabinet window, plain wall), tables in front of only two windows, two planters, a eucalyptus at each end, hills and sky behind",
+      "used": "public/img/footer-storefront-* via scripts/build-footer.mjs (replaces v1; ends widened with mirrored landscape only; sign lettering is SVG)",
+      "generated": "2026-11-27",
+      "retired": "replaced by footer-storefront-v3 (photos pass): the reviewer read the mirrored tree groves at each end as a repeated bay, and phones showed a small cropped slice"
+    },
+    "catering-board": {
+      "media": "MAHcGkWvJ8Q",
+      "size": "1600x2000",
+      "prompt": "Photoreal top-down overhead photo of a large wooden grazing platter on a grey terrazzo cafe table, soft daylight: hummus, labneh, olives, za'atar flatbread, cucumbers, cherry tomatoes, cheeses, cured meats, figs, grapes, strawberries, nuts, small pastries. No text, people, hands or logos.",
+      "used": "public/img/ai-catering-board-* via scripts/build-instagram.mjs (the Catering tab on /book; given the site's cinematic grade)",
+      "generated": "2026-11-27",
+      "why": "photos pass: the only real board (Instagram P13 / brunch-oclock 3.5s) carries a private 'Congratulations! It's a Boy' / 'Happy Birthday' message in chocolate, a gloved hand and the POS terminal, and reads dessert-only",
+      "retired": "round 7: the Catering tab is a line-drawn scene now; the image, its crops and its source are deleted"
+    },
+    "footer-storefront-v3": {
+      "media": "MAHcGurtN6o",
+      "size": "2752x1376",
+      "prompt": "Flat 2D vector illustration, wide panoramic street scene, no outlines, soft muted palette: one single-storey cafe with a navy awning and a blank fascia (no lettering), glass door with an A-frame menu board, two windows with pendant lights, a charcoal wall section with a pillar, a cake cabinet in the right window; two outdoor tables in front of only one window, two planters, a small parked car; a eucalyptus at each end; rolling hills and a pale sky. No text, no people.",
+      "used": "public/img/footer-storefront-* (desktop: the whole picture, edges continued as open country, nothing copied) and footer-storefront-phone-* (framed on the sign and door) via scripts/build-footer.mjs; sign lettering is SVG",
+      "generated": "2026-11-27",
+      "note": "a separate Canva generation for the phone was refused (credit cooldown, three tries); the phone composition is framed from this one",
+      "retired": "round 4: replaced by footer-shopfront (a generic café, not Le Bon's building); its files are deleted from the repo"
+    },
+    "footer-shopfront": {
+      "media": "MAHcGzFqVow",
+      "size": "2880x1440",
+      "source": "Canva AI (generate-image, LANDSCAPE_2_1)",
+      "reference": "Three Google Street View screenshots of the real shopfront (_reference/footer-2d/street-1..3.png, Apr 2026 capture), described in the prompt only: never uploaded to Canva, traced, pasted or shipped",
+      "prompt": "Flat 2D vector-style illustration of a real suburban Australian café shopfront, front three-quarter view, in a calm editorial illustration style (flat shapes, minimal soft shading, no heavy outlines, no cartoon faces). The building: a tall, plain off-white rendered single-storey block with a flat parapet roof and a slightly darker side wall. A long, deep navy fascia band runs across the front above the shopfront. Below it, a full glass shopfront with dark frames, with a few round face-shaped decals on the glass (simple shapes only). In front, an alfresco area with 3–4 open navy market umbrellas over small round navy tables and chairs, enclosed by a black tubular metal fence. Native Australian gum trees and low shrubs in a gravel garden bed in front of the fence, a concrete footpath, a pale green paling fence at the far right, soft distant hills, a calm sky. Palette: powder/light blue sky, deep navy, off-white walls, muted sage and olive greens, warm sand gravel and path. NO text, letters, numbers, signs, logos or watermarks anywhere. The navy fascia band is a completely blank flat strip. Leave a blank flat area centred high on the white wall. No people, no cars in front of the shop, nothing repeated or mirrored. Wide: landscape (≈ 3:2 or wider), the whole building centred, gum trees at both ends, plenty of open sky above, a ground strip below.",
+      "chosen_from": "2 wide candidates (MAHcGzFqVow chosen; MAHcGxVlQ5c rejected: glass decals read as person icons); contact sheet qa/round4/footer-candidates.jpg",
+      "used": "public/img/footer-shopfront-{960,1440,1920} via scripts/build-footer.mjs: rows 200-1280 kept; band face and wall sign area covered by a flat patch of their own colour; lettering ('Coffee House & Bar •', face logo + le Bon wordmark) is SVG/CSS in components/FooterStorefront.tsx; past the edges only plain sky and ground (CSS gradients sampled from the picture)",
+      "generated": "2026-11-27",
+      "retired": "round 5: replaced by footer-final (the client-approved illustration); its crops and source PNGs are deleted from the repo"
+    },
+    "footer-shopfront-phone": {
+      "media": "MAHcGyDo7i8",
+      "size": "2048x2048",
+      "source": "Canva AI (generate-image, SQUARE_1_1)",
+      "reference": "Three Google Street View screenshots of the real shopfront (_reference/footer-2d/street-1..3.png, Apr 2026 capture), described in the prompt only: never uploaded to Canva, traced, pasted or shipped",
+      "prompt": "Flat 2D vector-style illustration of a real suburban Australian café shopfront, front three-quarter view, in a calm editorial illustration style (flat shapes, minimal soft shading, no heavy outlines, no cartoon faces). The building: a tall, plain off-white rendered single-storey block with a flat parapet roof and a slightly darker side wall. A long, deep navy fascia band runs across the front above the shopfront. Below it, a full glass shopfront with dark frames, with a few round face-shaped decals on the glass (simple shapes only). In front, an alfresco area with 3–4 open navy market umbrellas over small round navy tables and chairs, enclosed by a black tubular metal fence. Native Australian gum trees and low shrubs in a gravel garden bed in front of the fence, a concrete footpath, a pale green paling fence at the far right, soft distant hills, a calm sky. Palette: powder/light blue sky, deep navy, off-white walls, muted sage and olive greens, warm sand gravel and path. NO text, letters, numbers, signs, logos or watermarks anywhere. The navy fascia band is a completely blank flat strip. Leave a blank flat area centred high on the white wall. No people, no cars in front of the shop, nothing repeated or mirrored. Phone: square, a closer composition centred on the shopfront, the fascia band and the umbrellas, keeping the blank band and the blank wall patch.",
+      "chosen_from": "3 phone candidates (MAHcGyDo7i8 chosen; MAHcG6KHbPw rejected: cartoon face decals; MAHcG_7Po_4 rejected: emoji-like smiley decals)",
+      "used": "public/img/footer-shopfront-phone-{390,780} via scripts/build-footer.mjs: rows 340-1680 kept; same patches and code lettering as the wide one",
+      "note": "a tiny figure behind the glass (about 3px at phone size) was left as is",
+      "generated": "2026-11-27",
+      "retired": "round 5: replaced by footer-final (the client-approved illustration); its crops and source PNGs are deleted from the repo"
+    },
+    "footer-final": {
+      "source": "client-supplied illustration",
+      "file": "_reference/footer-2d/footer-final.png (1672x941), lettering and logo drawn in by the client",
+      "used": "public/img/footer-final-wide-{800,1200,1672} (rows 120-860, ~2.26:1) and footer-final-phone-{390,780,1080} (1080x810 crop on the wall logo, fascia and door) via scripts/build-footer.mjs; cropped only: no overlays, masking, mirroring or extension",
+      "supersedes": "footer-shopfront (round 4, Canva AI) and the v2 Codex drawings (_reference/footer-2d/*-v2.png, kept as reference only, never in the pipeline)",
+      "received": "2026-11-27"
+    }
+  },
+  "export_pages": {
+    "atlas-b": 2,
+    "atlas-c": 3,
+    "atlas-d": 4,
+    "atlas-e": 5,
+    "flatlay-a": 6,
+    "flatlay-b": 7,
+    "footer-storefront": 25,
+    "footer-storefront-v2": 26,
+    "catering-board": 27,
+    "footer-storefront-v3": 28
+  },
+  "hero_scene": {
+    "base": "MAHcBF9pGis",
+    "iced-latte": "MAHcBGjX9mU",
+    "berry-bliss": "MAHcBHZPfCc",
+    "peanut-butter-banana": "MAHcBCEwggY",
+    "minty-matcha": "MAHcBSux7ic",
+    "salted-caramel": "MAHcBYVoCaY",
+    "reference": "MAHb_qREWuc (real iced matcha photo)"
+  },
+  "tile_sheets": {
+    "a_cut": "MAHcBKuSbyw",
+    "b_cut": "MAHcBMCQB7o",
+    "c": "MAHcBawfLqU",
+    "c_cut": "MAHcBdo8tWc"
+  },
+  "enhanced": {
+    "chilli-eggs": "MAHcBenpPCY",
+    "smashed-avocado": "MAHcBVyQbG4",
+    "mediterranean-omelette": "MAHcBdvKRDA"
+  },
+  "retired": "Nov 2026 hero rebuild: per-drink glass cut-outs, mounds (atlas-c/d), backdrops and the terrazzo pedestal are no longer used",
+  "not_generated": {
+    "ice-cubes": "blocked by the session permission classifier; the hero keeps the existing generated ice cut-out"
+  },
+  "export_design_round4": "DAHcG3rLkmU (pages 2-6 hold the candidates full-bleed, for full-size PNG export)",
+  "about_round7": {
+    "_note": "Round 7 About photos: Codex, photoreal, from a written brief (CODEX-ROUND7-IMAGES.md) of Le Bon's real props and menu; approved by Ben. Exported by scripts/build-about.mjs.",
+    "about-brunch": {
+      "source": "Codex",
+      "file": "_reference/about/A1-brunch-hero.png",
+      "menu": [
+        "Smashed Avocado",
+        "Labneh Eggs",
+        "Flat White"
+      ]
+    },
+    "about-pour": {
+      "source": "Codex",
+      "file": "_reference/about/A2-espresso-pour.png",
+      "menu": [
+        "Espresso"
+      ]
+    },
+    "about-0730": {
+      "source": "Codex",
+      "file": "_reference/about/A3-0730-latte.png",
+      "menu": [
+        "Cafe Latte",
+        "Ham and Cheese Croissant (behind)"
+      ]
+    },
+    "about-1000": {
+      "source": "Codex",
+      "file": "_reference/about/A4-1000-brunch.png",
+      "menu": [
+        "Chilli Eggs"
+      ]
+    },
+    "about-1230": {
+      "source": "Codex",
+      "file": "_reference/about/A5-1230-cabinet.png",
+      "menu": [
+        "Ham and Cheese Croissant",
+        "Banana Bread",
+        "Smoked Salmon (bagel)"
+      ]
+    },
+    "about-1500": {
+      "source": "Codex",
+      "file": "_reference/about/A6-1500-iced.png",
+      "menu": [
+        "Iced Latte"
+      ]
+    },
+    "about-spread": {
+      "source": "Codex",
+      "file": "_reference/about/A7-table-spread.png",
+      "crop": "rows 262-774 (a wide band, the food centred)",
+      "menu": [
+        "Ham and Cheese Croissant",
+        "Labneh Eggs",
+        "Fattoush Salad",
+        "Banana Bread",
+        "Cafe Latte",
+        "Long Black"
+      ]
+    }
+  },
+  "book_round9": {
+    "_note": "Round 9 Book line drawings (book-v3): Codex, illustration style (navy ink + three spot colours), approved by Ben. Vectorised by scripts/build-characters.mjs into public/book/sprite.svg; four of them also go to content/ornaments.json for the About page.",
+    "source": "Codex",
+    "folder": "_reference/book-v3/",
+    "figures": "P1/P2 stand-talk, stand-glass, clap, reach-food; P1 toast-speech; P3 full set; S1 walk, carry-cake, carry-platter, hand-over-box, drive",
+    "props": "long-table-cloth, cake-candles, gift-pile, garland, cup-blue, plate-food, board-full-spot, kraft-boxes, van, house-front, garden-table",
+    "context": "ctx-cafe, ctx-party, ctx-kitchen, ctx-street, ctx-garden"
+  }
+}

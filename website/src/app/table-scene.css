@@ -1,0 +1,467 @@
+/* ───────────────────────── /book: the scenes ─────────────────────────
+   One line-drawn scene per tab (components/BookScene.tsx): people, props and context lines from the Codex
+   drawings (public/book/sprite.svg), printed on warm ivory paper. All motion is CSS,
+   transform and opacity only. */
+
+@media (min-width: 1024px) {
+  .bk-grid {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+    column-gap: clamp(2rem, 4vw, 4.5rem);
+  }
+  .bk-scene {
+    top: 24px;
+    width: 100%;
+    max-width: 780px;
+  }
+}
+.bk-scene {
+  width: 100%;
+}
+/* guests walking in from off the panel must not widen the page */
+.bk {
+  overflow-x: clip;
+}
+
+/* the scene is an illustration printed on good paper: warm ivory, a fine fibre (about 3% contrast), a
+   hairline navy border and a soft inner shadow at the edges. Ink and three spot colours only. */
+.bscene {
+  --sil: #f7f3ea;
+  --px: 0;
+  --py: 0;
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid rgb(20 39 58 / 0.15);
+  border-radius: 22px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04 0.75' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.33  0 0 0 0 0.2  0 0 0 0.22 -0.07'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 240px 240px,
+    #f7f3ea;
+  box-shadow: inset 0 0 44px rgb(20 39 58 / 0.07), inset 0 0 6px rgb(20 39 58 / 0.05);
+  color: var(--color-ink);
+}
+.bscene svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  animation: bs-cam 0.5s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+@keyframes bs-cam {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+.bscene-caption {
+  position: absolute;
+  left: 1.1rem;
+  top: 0.9rem;
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 48, "WONK" 0;
+  font-weight: 500;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+/* the party's count sits under the garland's corner, on the floor */
+.bscene[data-kind="function"] .bscene-caption {
+  top: auto;
+  bottom: 0.7rem;
+}
+@media (max-width: 767px) {
+  /* phones: a full-width scene about 240px tall above the form, front row only */
+  .bk-scene {
+    width: auto;
+    margin-inline: -24px;
+  }
+  .bscene {
+    aspect-ratio: auto;
+    height: 240px;
+    border-inline: 0;
+    border-radius: 0;
+    box-shadow: inset 0 12px 18px -16px rgb(20 39 58 / 0.16), inset 0 -12px 18px -16px rgb(20 39 58 / 0.16);
+  }
+  .bscene [data-row="1"] {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+  .bk-scene {
+    margin-inline: -40px;
+  }
+}
+/* the party's camera: close in on the table; a big crowd eases it out */
+.bs-camera {
+  transform-box: view-box;
+  transform-origin: 50% 96%;
+  transform: scale(var(--zoom, 1));
+  transition: transform 0.9s cubic-bezier(0.3, 0.6, 0.3, 1);
+}
+.bs-back {
+  opacity: 0.62;
+  transition: opacity 0.6s ease;
+}
+/* a big party: the back row thins to half ink */
+.bs-back[data-thin] {
+  opacity: 0.5;
+}
+
+/* a guest: the walk (two poses), the chair pull and the seated pose, stacked; seated is the resting state */
+.bs-walk,
+.bs-pull {
+  opacity: 0;
+}
+.bs-guest[data-state="arrive"] .bs-move {
+  animation: bs-in 1.6s var(--d, 0ms) both;
+}
+.bs-guest[data-state="arrive"] .bs-walk {
+  animation: bs-show-walk 1.6s var(--d, 0ms) both;
+}
+.bs-guest[data-state="arrive"] .bs-pull {
+  animation: bs-show-pull 1.6s var(--d, 0ms) both;
+}
+.bs-guest[data-state="arrive"] .bs-sit,
+.bs-prop[data-state="arrive"] {
+  animation: bs-show-sit 1.6s var(--d, 0ms) both;
+}
+/* walk-a / walk-b alternate every 160ms */
+.bs-guest[data-state] .bs-wa {
+  animation: bs-step-a 0.32s var(--d, 0ms) steps(1) 4 both;
+}
+.bs-guest[data-state] .bs-wb {
+  animation: bs-step-b 0.32s var(--d, 0ms) steps(1) 4 both;
+}
+.bs-guest[data-state="leave"] .bs-move {
+  animation: bs-out 1.2s both;
+}
+.bs-guest[data-state="leave"] .bs-walk {
+  animation: bs-hide-walk 1.2s both;
+}
+.bs-guest[data-state="leave"] .bs-wa,
+.bs-guest[data-state="leave"] .bs-wb {
+  animation-delay: 0.48s;
+}
+.bs-guest[data-state="leave"] .bs-pull {
+  animation: bs-hide-pull 1.2s both;
+}
+.bs-guest[data-state="leave"] .bs-sit {
+  animation: bs-hide-sit 1.2s both;
+}
+.bs-prop[data-state="leave"] {
+  animation: bs-hide-prop 1.2s both;
+}
+@keyframes bs-in {
+  0% {
+    transform: translateX(-1500px);
+  }
+  68%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes bs-show-walk {
+  0%,
+  67.9% {
+    opacity: 1;
+  }
+  68%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes bs-show-pull {
+  0%,
+  67.9% {
+    opacity: 0;
+  }
+  68%,
+  83.9% {
+    opacity: 1;
+  }
+  84%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes bs-show-sit {
+  0%,
+  83.9% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes bs-step-a {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes bs-step-b {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes bs-out {
+  0%,
+  40% {
+    transform: none;
+  }
+  100% {
+    transform: translateX(-1500px);
+  }
+}
+@keyframes bs-hide-prop {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes bs-hide-sit {
+  0%,
+  19.9% {
+    opacity: 1;
+  }
+  20%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes bs-hide-pull {
+  0%,
+  19.9% {
+    opacity: 0;
+  }
+  20%,
+  39.9% {
+    opacity: 1;
+  }
+  40%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes bs-hide-walk {
+  0%,
+  39.9% {
+    opacity: 0;
+  }
+  40%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* the tent card: live text in the site's sans; it turns when the request is sent */
+.bs-card text {
+  fill: var(--color-ink);
+  font-family: var(--font-sans);
+  text-anchor: middle;
+}
+.bs-card-title {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.bs-card-name {
+  font-size: 10px;
+  font-weight: 600;
+}
+.bs-card-name[data-empty] {
+  opacity: 0.45;
+}
+.bs-card-when {
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.bs-card-text {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.bs-card[data-flipped] .bs-card-text {
+  animation: bs-card-turn 0.6s ease both;
+}
+@keyframes bs-card-turn {
+  0% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* the 9th guest waits at the edge */
+.bs-wait {
+  animation: bs-fade 0.4s ease both;
+}
+@keyframes bs-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* depth (desktop): the context lines, the people and the front props move a little with the pointer:
+   8px / 4px / 0. --u is one CSS pixel in drawing units */
+.bs-depth-back,
+.bs-depth-mid {
+  transition: transform 0.5s cubic-bezier(0.22, 0.9, 0.24, 1);
+}
+.bs-depth-back {
+  transform: translate(calc(var(--px) * -8px * var(--u, 1)), calc(var(--py) * -4px * var(--u, 1)));
+}
+.bs-depth-mid {
+  transform: translate(calc(var(--px) * -4px * var(--u, 1)), calc(var(--py) * -2px * var(--u, 1)));
+}
+/* the café's pendants sway a degree, every few seconds */
+.bs-pendant {
+  animation: bs-sway 7s ease-in-out infinite;
+}
+.bs-pendant[href$="b"] {
+  animation-delay: -2.6s;
+}
+@keyframes bs-sway {
+  0%,
+  55%,
+  100% {
+    transform: rotate(0deg);
+  }
+  68% {
+    transform: rotate(1deg);
+  }
+  82% {
+    transform: rotate(-0.8deg);
+  }
+  92% {
+    transform: rotate(0.3deg);
+  }
+}
+/* standing guests step in (in twos and threes); things set down on a surface settle onto it */
+.bs-stander {
+  animation: bs-step-in 0.6s var(--d, 0ms) cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
+}
+@keyframes bs-step-in {
+  from {
+    opacity: 0;
+    translate: -90px 0;
+  }
+}
+.bs-pop {
+  animation: bs-pop 0.45s var(--d, 0ms) cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+}
+@keyframes bs-pop {
+  from {
+    opacity: 0;
+    translate: 0 -26px;
+  }
+}
+/* a birthday: the cake is walked in from the left (2s), then set down */
+.bs-cake-in {
+  animation: bs-cake-in 2s cubic-bezier(0.4, 0, 0.5, 1) both;
+}
+@keyframes bs-cake-in {
+  0% {
+    translate: -1500px 0;
+    opacity: 1;
+  }
+  92% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+/* plain ink lines drawn in code: the floor, the counter's front */
+.bs-rule {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+/* the kitchen: the cook steps in with a platter */
+.bs-cook {
+  animation: bs-cook 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
+}
+@keyframes bs-cook {
+  from {
+    translate: -420px 0;
+    opacity: 0;
+  }
+}
+/* catering: three panels side by side; the scene's own camera pans across them (the page never scrolls
+   sideways). A panel is 2400 units wide */
+.bs-pan {
+  transform: translateX(calc(var(--panel, 0) * -2400px));
+  transition: transform 0.9s cubic-bezier(0.6, 0.05, 0.2, 1);
+}
+.bs-panel {
+  transform: translateX(calc(var(--i, 0) * 2400px));
+}
+/* on the way: the street runs past behind the van, which rides on its springs */
+.bs-street {
+  animation: bs-street 5s linear infinite;
+}
+@keyframes bs-street {
+  to {
+    transform: translateX(-2400px);
+  }
+}
+.bs-van {
+  animation: bs-van 0.9s ease-in-out infinite alternate;
+}
+@keyframes bs-van {
+  to {
+    translate: 0 -5px;
+  }
+}
+.bs-panel:not([data-on]) .bs-street,
+.bs-panel:not([data-on]) .bs-van {
+  animation-play-state: paused;
+}
+@media (max-width: 767px) {
+  /* phones: no pointer depth; catering shows one panel at a time, cross-fading (400ms) */
+  .bs-depth-back,
+  .bs-depth-mid {
+    transform: none;
+  }
+  .bs-pan,
+  .bs-panel {
+    transform: none;
+    transition: none;
+  }
+  .bs-panel {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .bs-panel[data-on] {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bscene *,
+  .bs-camera {
+    animation: none !important;
+    transition: none !important;
+  }
+  .bs-depth-back,
+  .bs-depth-mid {
+    transform: none !important;
+  }
+  .bs-cake-in {
+    display: none;
+  }
+}

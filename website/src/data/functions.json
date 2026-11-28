@@ -1,0 +1,77 @@
+{
+  "_note": "Functions & catering (demo). Built ONLY from items in menu.json, referenced as \"Section/Name\". A package's per-person price is the sum of its cheapest choice in each course; a platter's per-person price is the sum of its serve (item price x share per person). Both are rounded to the nearest $0.50 and shown as 'from $X pp'. Demo pricing: confirm with Le Bon before launch. The menu has no wraps, so the sandwich platter is 'Sandwich & Bagel'; there are no priced cabinet pastries, so Morning Tea uses the menu's small bites.",
+  "demo": true,
+  "occasions": ["birthday", "baby shower", "work event", "catch-up", "other"],
+  "functionGuests": { "min": 9, "max": 40 },
+  "cateringPeople": { "min": 10, "max": 200 },
+  "packages": [
+    {
+      "id": "morning-tea",
+      "name": "Morning Tea",
+      "line": "Something from the small bites and a coffee each.",
+      "courses": [
+        { "label": "Small bite", "choices": ["Small Bites/Banana Bread", "Small Bites/Fruit Toast", "Small Bites/Ham and Cheese Croissant"] },
+        { "label": "Coffee", "choices": ["Coffee/Cappuccino", "Coffee/Flat White", "Coffee/Cafe Latte", "Coffee/Chai Latte"] }
+      ]
+    },
+    {
+      "id": "brunch-table",
+      "name": "Brunch Table",
+      "line": "One brunch main and one drink each.",
+      "courses": [
+        { "label": "Brunch main", "choices": ["All Day Breakfast/Chilli Eggs", "All Day Breakfast/Labneh Eggs", "All Day Breakfast/Smashed Avocado", "All Day Breakfast/Bon Breakfast"] },
+        { "label": "Drink", "choices": ["Coffee/Cappuccino", "Coffee/Flat White", "Iced/Iced Latte", "Signature Sips/Minty Matcha"] }
+      ]
+    },
+    {
+      "id": "long-lunch",
+      "name": "Long Lunch",
+      "line": "A lunch main, a drink and something sweet each.",
+      "courses": [
+        { "label": "Main", "choices": ["Salads/Caesar Salad", "Lunch/Halloumi Burger", "Lunch/Falafel Feast", "Lunch/Steak Sandwich"] },
+        { "label": "Drink", "choices": ["Coffee/Flat White", "Iced/Iced Latte", "Signature Sips/Berry Bliss"] },
+        { "label": "Sweet", "choices": ["Small Bites/Banana Bread", "Small Bites/Fruit Toast"] }
+      ]
+    }
+  ],
+  "platters": [
+    {
+      "id": "sandwich-bagel",
+      "name": "Sandwich & Bagel",
+      "line": "The Classic and Bacon and Egg bagels, cut to share.",
+      "serves": 10,
+      "serve": [
+        { "item": "Bagels and Brioches/The Classic", "share": 0.5 },
+        { "item": "Bagels and Brioches/Bacon and Egg", "share": 0.5 }
+      ]
+    },
+    {
+      "id": "croissant",
+      "name": "Croissant",
+      "line": "Ham and cheese croissants.",
+      "serves": 10,
+      "serve": [{ "item": "Small Bites/Ham and Cheese Croissant", "share": 1 }]
+    },
+    {
+      "id": "sweets",
+      "name": "Sweets",
+      "line": "Banana bread and fruit toast, sliced.",
+      "serves": 10,
+      "serve": [
+        { "item": "Small Bites/Banana Bread", "share": 0.5 },
+        { "item": "Small Bites/Fruit Toast", "share": 0.5 }
+      ]
+    },
+    {
+      "id": "mixed",
+      "name": "Mixed",
+      "line": "A bit of everything: bagels, croissants and something sweet.",
+      "serves": 10,
+      "serve": [
+        { "item": "Bagels and Brioches/The Classic", "share": 0.34 },
+        { "item": "Small Bites/Ham and Cheese Croissant", "share": 0.33 },
+        { "item": "Small Bites/Banana Bread", "share": 0.33 }
+      ]
+    }
+  ]
+}

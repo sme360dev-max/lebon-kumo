@@ -1,0 +1,11 @@
+_reference
+*.zip
+qa
+test-results
+playwright-report
+node_modules
+.next
+scripts/ai-src
+*.log
+out
+.env*

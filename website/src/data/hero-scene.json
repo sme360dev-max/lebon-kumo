@@ -1,0 +1,60 @@
+{
+  "size": {
+    "width": 2720,
+    "height": 1536
+  },
+  "glassBox": {
+    "left": 1121,
+    "top": 90,
+    "width": 492,
+    "height": 1274
+  },
+  "liquidBox": {
+    "left": 1127,
+    "top": 386,
+    "width": 481,
+    "height": 968
+  },
+  "label": {
+    "x": 1367,
+    "y": 905
+  },
+  "labelTones": {
+    "iced-matcha": {
+      "tone": "ink",
+      "halo": 0,
+      "contrast": 5.21,
+      "background": "#c7c69e"
+    },
+    "iced-latte": {
+      "tone": "ink",
+      "halo": 0.15,
+      "contrast": 4.92,
+      "background": "#dacbba"
+    },
+    "berry-bliss": {
+      "tone": "light",
+      "halo": 0.15,
+      "contrast": 4.66,
+      "background": "#70323f"
+    },
+    "peanut-butter-banana": {
+      "tone": "ink",
+      "halo": 0.3,
+      "contrast": 4.63,
+      "background": "#caaa7f"
+    },
+    "minty-matcha": {
+      "tone": "ink",
+      "halo": 0.4,
+      "contrast": 4.86,
+      "background": "#778149"
+    },
+    "salted-caramel": {
+      "tone": "ink",
+      "halo": 0.35,
+      "contrast": 5.02,
+      "background": "#c9a171"
+    }
+  }
+}

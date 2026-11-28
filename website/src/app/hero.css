@@ -1,0 +1,492 @@
+/* ───────────────────────── Kumo hero ─────────────────────────
+   ONE studio photo fills the card (cover). The glass occluder, the liquid
+   canvas and the label are positioned in % of that photo, so they sit exactly
+   on the glass at every size. Tiles live in card space and pass behind the
+   glass. Sizes are container units of the card. */
+
+/* full bleed: the hero is the whole first screen, edge to edge */
+.hero {
+  padding: 0;
+}
+
+.hero-card {
+  --scene-ratio: 1.7708;
+  /* the giant wordmark scales with the width, but never past the room beside the glass (--brand-fit,
+     measured in Hero.tsx), so no letter is ever clipped */
+  --brand-size: min(clamp(64px, 15.6cqw, 300px), var(--brand-fit, 15.6cqw));
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  border-radius: 0;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: #1f2e3a;
+  color: #fff;
+}
+
+/* the stage carries the slow camera push-in */
+.hero-stage {
+  --scene-w: max(100cqw, calc(100cqh * var(--scene-ratio)));
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 42%;
+}
+
+/* the photo, covering the card at its own ratio, centred on the glass */
+.hero-scene {
+  /* no transform here: the glass must share a stacking context with the tiles */
+  position: absolute;
+  left: calc(50% - var(--scene-w) / 2);
+  top: calc(50% - var(--scene-w) / var(--scene-ratio) / 2);
+  width: var(--scene-w);
+  aspect-ratio: var(--scene-ratio);
+}
+.hero-photo,
+.hero-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* the glass, cut from the same photo: tiles pass behind it */
+.hero-glass {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.hero-glass picture,
+.hero-glass img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the liquid of the current drink, drawn over the glass's own liquid */
+.hero-liquid {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* the drink name and its price, centred on the glass body */
+.hero-label-anchor {
+  position: absolute;
+  z-index: 5;
+  width: 0;
+  height: 0;
+}
+.hero-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  white-space: nowrap;
+  color: var(--color-ink);
+  isolation: isolate;
+}
+/* a soft halo behind the label, sized per drink (scripts/label-contrast.mjs) so the
+   text keeps WCAG AA on that drink's liquid: pale behind ink text, navy behind light text */
+.hero-label::before {
+  content: "";
+  position: absolute;
+  inset: -28px -44px;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgb(244 241 234 / var(--halo, 0.3)) 62%, transparent);
+  filter: blur(4px);
+}
+.hero-label[data-tone="light"] {
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+.hero-label[data-tone="light"]::before {
+  background: radial-gradient(closest-side, rgb(20 39 58 / var(--halo, 0.3)) 62%, transparent);
+}
+.hero-label-name {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 48;
+  font-weight: 640;
+  font-size: clamp(1.1rem, 3.1cqh, 1.7rem);
+  letter-spacing: -0.015em;
+}
+.hero-label-price {
+  font-size: clamp(0.72rem, 1.6cqh, 0.88rem);
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+/* ── tiles: cream squares with a cut-out ingredient, drifting along the arc ── */
+.hero-tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: var(--tile, 140px);
+  height: var(--tile, 140px);
+  margin-left: calc(var(--tile, 140px) / -2);
+  margin-top: calc(var(--tile, 140px) / -2);
+  /* a free-floating cut-out: no card, no frame; its soft contact shadow is in the image */
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  will-change: transform;
+  opacity: 0;
+}
+.hero-tile-face {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hero-tile-cut,
+.hero-tile-cut picture,
+.hero-tile-cut img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hero-tile-cut img {
+  object-fit: contain;
+}
+.hero-tile-cut[data-on="false"] {
+  visibility: hidden;
+}
+.hero-tile:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* the low-key studio falloff on top of the photo, and film grain */
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 100% at 50% 36%, transparent 50%, rgb(10 16 22 / 0.42) 100%),
+    linear-gradient(to bottom, rgb(10 16 22 / 0.28) 0%, transparent 16%);
+}
+.hero-grain {
+  position: absolute;
+  inset: -12%;
+  z-index: 7;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain-drift 1.6s steps(5) infinite;
+}
+/* off-screen or in a hidden tab, nothing in the hero runs */
+.hero-card[data-autoplay="off"] .hero-grain,
+.hero-card[data-autoplay="off"] .hero-cursor {
+  animation-play-state: paused;
+}
+@keyframes grain-drift {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-1.5%, 1%); }
+  40% { transform: translate(1%, -1.5%); }
+  60% { transform: translate(-1%, -0.5%); }
+  80% { transform: translate(1.5%, 1%); }
+  100% { transform: translate(0, 0); }
+}
+
+.hero-header {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 8;
+}
+
+/* ── the wordmark: the deepest layer, above the photo but behind the tiles (2) and the glass (3) ── */
+.hero-brand {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.hero-brand-word {
+  position: absolute;
+  /* the letters sit low, in the gap between the tiles and the ice */
+  top: calc(66cqh - var(--brand-size) * 0.78);
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 144, "WONK" 0;
+  font-weight: 600;
+  font-size: var(--brand-size);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: rgb(169 204 227 / 0.24);
+}
+.hero-brand-le {
+  /* ends just left of the glass (the trailing letter-spacing is taken back) */
+  right: calc(100cqw - var(--glass-l, 40.6cqw) + 2cqw - 0.12em);
+}
+.hero-brand-bon {
+  left: calc(var(--glass-r, 60cqw) + 2cqw);
+}
+
+/* ── kicker + title: the title types in letter by letter, with a blinking cursor ── */
+.hero-titles {
+  position: absolute;
+  inset: auto 0 6cqh 0;
+  z-index: 8;
+  padding-inline: 6cqw;
+  text-align: center;
+  pointer-events: none;
+}
+.hero-kicker {
+  margin-bottom: 0.9rem;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(251 249 242 / 0.78);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+.hero-title {
+  margin: 0;
+  font-size: max(min(6.1cqw, 11.2cqh), min(11.6cqw, 6.6cqh));
+  color: #fbf9f2;
+  /* a tight shadow for legibility on the photo; no glow */
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+.hero-title-text {
+  white-space: normal;
+}
+.hero-cursor {
+  display: inline-block;
+  width: 0.06em;
+  height: 0.82em;
+  margin-left: 0.04em;
+  vertical-align: -0.06em;
+  background: currentColor;
+  opacity: 0;
+}
+.hero-card[data-typing] .hero-cursor {
+  animation: cursor-blink 0.9s steps(1) infinite;
+}
+@keyframes cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ── arrows ── */
+.hero-arrow {
+  position: absolute;
+  top: 56cqh;
+  z-index: 8;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.94);
+  color: #1d2328;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.5);
+  transition: transform 0.2s var(--ease-kumo), background-color 0.2s;
+}
+.hero-arrow:hover {
+  transform: scale(1.08);
+  background: #fff;
+}
+.hero-arrow:active {
+  transform: scale(0.94);
+}
+.hero-arrow[data-dir="prev"] {
+  left: 14px;
+}
+.hero-arrow[data-dir="next"] {
+  right: 14px;
+}
+
+/* ── the light-blue panel that opens and closes each loop ── */
+.hero-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: var(--color-sky);
+  opacity: 0; /* shown by the loop; never covers the hero without JS or with reduced motion */
+  pointer-events: none;
+}
+
+/* portrait screens (phones and tablets): the photo at ~70% so the glass and its tiles fit,
+   anchored to the bottom (the ice meets the edge); above it, the same studio light continues */
+@media (orientation: portrait) {
+  .hero-stage {
+    --scene-w: max(100cqw, calc(100cqh * var(--scene-ratio) * 0.7));
+    background: linear-gradient(to bottom, #141d24 0%, #2c3c4a 40%, #415567 calc(100% - var(--scene-w) / var(--scene-ratio) + 4%));
+  }
+  .hero-scene {
+    top: calc(100% - var(--scene-w) / var(--scene-ratio));
+  }
+  .hero-photo {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 12%);
+  }
+}
+
+/* landscape screens, 768 and up: the hero scales with the viewport's height too. The headline (sized by
+   min() of the width and the height) keeps a band at the bottom; the photo is as large as cover allows
+   but never so tall that the glass would reach into that band: then it shrinks, top-anchored, and its
+   dark studio sides and the ice fade into the same dark (the photo's own edge colour) below and beside
+   it. So the kicker and the whole headline are always on the first screen, under the glass, never over
+   its base or its label. */
+@media (orientation: landscape) and (min-width: 768px) {
+  .hero-card {
+    --title-size: min(6.1cqw, 9.5cqh);
+    --title-band: calc(var(--title-size) * 1.08 + 12.5px * 1.4 + 0.9rem + 5cqh + 2.5cqh);
+  }
+  .hero-stage {
+    --cover-h: max(100cqh, calc(100cqw / var(--scene-ratio)));
+    --scene-h: min(var(--cover-h), calc((100cqh - var(--title-band)) / 0.9));
+    --scene-w: calc(var(--scene-h) * var(--scene-ratio));
+    --scene-top: min(calc(50cqh - var(--scene-h) / 2), 0px);
+    background: #0a0d10;
+  }
+  .hero-scene {
+    top: var(--scene-top);
+  }
+  /* the photo's dark sides fade into the stage; its bottom (the ice) fades under a dark gradient laid over
+     the whole scene, glass included, so the glass (cut from the same photo) never shows its box */
+  .hero-photo {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  }
+  .hero-scene::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px 0;
+    z-index: 4;
+    height: 16%;
+    background: linear-gradient(to bottom, rgb(10 13 16 / 0), #0a0d10);
+    pointer-events: none;
+  }
+  /* the wordmark sits low in the scene, in the gap between the tiles and the ice */
+  .hero-brand-word {
+    top: calc(var(--scene-top) + var(--scene-h) * 0.66 - var(--brand-size) * 0.78);
+  }
+  .hero-titles {
+    bottom: 5cqh;
+  }
+  .hero-title {
+    font-size: var(--title-size);
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-card {
+    min-height: 540px;
+    /* the floating nav pill (14px off the bottom, 50px tall, above the home indicator) plus a 16px gap:
+       nothing in the hero ever sits under it */
+    --nav-reserve: calc(14px + 50px + 16px + env(safe-area-inset-bottom));
+    --title-size: min(11.2cqw, 6.4cqh);
+    /* phones: the scene sits high. The wordmark starts 24px under the header and the glass follows it
+       directly; the glass is as tall as the room down to the headline allows (it shrinks on short screens),
+       so the two-line headline always sits under its base, above the nav pill */
+    --brand-top: calc(72px + 24px);
+    --title-block: calc(var(--title-size) * 2.1);
+    --glass-top: calc(var(--brand-top) + var(--brand-size) * 0.45);
+    --glass-bottom: calc(100cqh - var(--nav-reserve) - var(--title-block) - 16px);
+  }
+  .hero-stage {
+    /* the glass box is 5.9% to 88.8% of the photo's height (data/hero-scene.json) */
+    /* never wider than half the screen (129cqw tall), so the ingredients keep their room beside it */
+    --scene-h: calc(min(var(--glass-bottom) - var(--glass-top), 129cqw) / 0.829);
+    --scene-w: calc(var(--scene-h) * var(--scene-ratio));
+    --scene-top: calc(var(--glass-top) - var(--scene-h) * 0.059);
+    background: linear-gradient(to bottom, #141d24 0, #415567 calc(var(--scene-top) + var(--scene-h) * 0.1), #0a0d10 calc(var(--scene-top) + var(--scene-h)));
+  }
+  .hero-scene {
+    top: var(--scene-top);
+  }
+  /* the ice fades into the dark under the scene (glass included, so its cut-out never shows a box) */
+  .hero-scene::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px 0;
+    z-index: 4;
+    height: 14%;
+    background: linear-gradient(to bottom, rgb(10 13 16 / 0), #0a0d10);
+    pointer-events: none;
+  }
+  /* the pill rides above the order bar when there is one */
+  html[data-order-bar] .hero-card {
+    --nav-reserve: calc(86px + 50px + 16px + env(safe-area-inset-bottom));
+  }
+  .hero-titles {
+    inset: auto 0 var(--nav-reserve) 0;
+    padding-inline: 5cqw;
+  }
+  /* the drink's name sits a little higher on the glass, well clear of the headline */
+  .hero-label-anchor {
+    /* the anchor moves, not the label: GSAP owns the label's transform */
+    margin-top: -6cqh;
+  }
+  /* phones: the logo already says it, and the line would cross the label on the glass */
+  .hero-kicker {
+    display: none;
+  }
+  .hero-title {
+    font-size: var(--title-size);
+    line-height: 1.05;
+    /* always two lines on phones: keep both from the start, so typing never moves the block (CLS 0) */
+    min-height: 2lh;
+  }
+  .hero-card {
+    --brand-size: min(21cqw, var(--brand-fit, 21cqw));
+  }
+  .hero-brand {
+    inset: auto 0 auto 0;
+    top: var(--brand-top);
+    display: flex;
+    justify-content: center;
+    gap: 0.3em;
+    font-size: var(--brand-size);
+  }
+  .hero-brand-word {
+    position: static;
+  }
+  /* phones: always "Everything's / good here." */
+  .hero-title-text {
+    white-space: pre-line;
+  }
+  .hero-arrow {
+    /* phones: at the screen's edges beside the glass base, just above the headline */
+    top: auto;
+    bottom: calc(var(--nav-reserve) + var(--title-block) + 22px);
+    width: 36px;
+    height: 36px;
+  }
+  .hero-arrow[data-dir="prev"] {
+    left: 8px;
+  }
+  .hero-arrow[data-dir="next"] {
+    right: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-arrow {
+    transition: none;
+  }
+  .hero-grain {
+    animation: none;
+  }
+}

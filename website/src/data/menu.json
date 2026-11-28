@@ -1,0 +1,520 @@
+{
+  "_note": "Prices are Le Bon's Uber Eats prices (AUD, Nov 2026) and may include a delivery markup vs in-store. Replace with the in-store menu when the client provides it. Uber Eats hours: 8:00am–3:00pm (delivery window).",
+  "sections": [
+    {
+      "name": "All Day Breakfast",
+      "items": [
+        {
+          "name": "Smashed Avocado",
+          "description": "Poached egg, beetroot hummus, cherry tomato and feta on sourdough.",
+          "price": 26.33
+        },
+        {
+          "name": "Chilli Eggs",
+          "description": "Choice of sourdough or croissant. Chilli scrambled eggs, cherry tomatoes, shaved parmesan and chilli jam.",
+          "price": 25.19
+        },
+        {
+          "name": "Mediterranean Omelette",
+          "description": "Mushroom, spinach, chargrilled capsicum and feta on sourdough.",
+          "price": 26.33
+        },
+        {
+          "name": "Bon Breakfast",
+          "description": "Eggs your way, chargrilled bacon, sausage, sauteed mushroom, grilled tomato, spinach, hash brown, beans and sourdough.",
+          "price": 29.78
+        },
+        {
+          "name": "Simply Eggs",
+          "description": "Your choice of eggs with toasted sourdough.",
+          "price": 18.29
+        },
+        {
+          "name": "Eggs Benedict",
+          "description": "Poached eggs, spinach, chargrilled ham and hollandaise on English muffin.",
+          "price": 26.33
+        },
+        {
+          "name": "Labneh Eggs",
+          "description": "Poached eggs, creamy Lebanese style labneh, pine nuts, mint, sumac and rye sourdough.",
+          "price": 22.89
+        },
+        {
+          "name": "Pancakes",
+          "description": "Pancake stack, berry compote, vanilla ice cream and maple syrup.",
+          "price": 25.19
+        },
+        {
+          "name": "Cinnamon Waffles",
+          "description": "Strawberries, ice cream and a drizzle of melted Biscoff.",
+          "price": 25.19
+        }
+      ]
+    },
+    {
+      "name": "Lunch",
+      "items": [
+        {
+          "name": "Chicken Schnitzel",
+          "description": "Served with chips and side salad. Choice of gravy or mushroom sauce.",
+          "price": 32.09
+        },
+        {
+          "name": "Falafel Feast",
+          "description": "Falafel on a bed of beetroot hummus and fattoush with za'atar bread.",
+          "price": 29.78
+        },
+        {
+          "name": "Steak Sandwich",
+          "description": "Chargrilled scotch fillet, bacon, cheese, onion, tomato, rocket, smokey chipotle on Turkish bread and side of chips.",
+          "price": 32.09
+        },
+        {
+          "name": "Southern Fried Chicken Burger",
+          "description": "Brioche bun with avocado, slaw, smokey mayonnaise and side of chips.",
+          "price": 27.49
+        },
+        {
+          "name": "Classic Fish and Chips",
+          "description": "Two in-house battered fish, chips, tartare sauce and rocket walnut salad.",
+          "price": 37.84
+        },
+        {
+          "name": "Salt and Pepper Squid",
+          "description": "Served with chips, garden salad and tartare sauce.",
+          "price": 28.64
+        },
+        {
+          "name": "Wagyu Beef Burger",
+          "description": "Brioche bun with cheese, tomato, lettuce, onion, pickles, tomato sauce, mayonnaise and side of chips.",
+          "price": 27.49
+        },
+        {
+          "name": "Halloumi Burger",
+          "description": "Brioche bun with sautéed mushrooms, avocado, rocket, tomato relish and a side of chips.",
+          "price": 27.49
+        }
+      ]
+    },
+    {
+      "name": "Salads",
+      "items": [
+        {
+          "name": "Caesar Salad",
+          "description": "Cos lettuce, bacon, parmesan, poached egg and croutons with Caesar dressing.",
+          "price": 25.19
+        },
+        {
+          "name": "Fattoush Salad",
+          "description": "Mixed lettuce, tomatoes, cucumbers, radishes, red onion, mint and crunchy Lebanese bread with tangy pomegranate dressing.",
+          "price": 22.89
+        },
+        {
+          "name": "Grilled Chicken",
+          "description": "Lettuce, tomato, cucumber, onion, carrot, balsamic dressing and smoky chipotle.",
+          "price": 28.64
+        },
+        {
+          "name": "Rocket and Walnut",
+          "description": "Rocket, shaved pear, walnut, parmesan and pomegranate dressing.",
+          "price": 22.89
+        },
+        {
+          "name": "Grilled Prawn Salad",
+          "description": "Lettuce, carrots, tomato, avocado, cucumber, red onion and pomegranate dressing.",
+          "price": 29.78
+        }
+      ]
+    },
+    {
+      "name": "Bagels and Brioches",
+      "items": [
+        {
+          "name": "The Double",
+          "description": "Fried egg, chargrilled bacon, sausage, cheese, barbecue sauce and aioli. Bagel or brioche.",
+          "price": 26.33
+        },
+        {
+          "name": "Mediterranean Melt",
+          "description": "Fried eggs, chargrilled bacon, mushroom, halloumi, avocado and rocket. Bagel or brioche.",
+          "price": 26.33
+        },
+        {
+          "name": "Bacon and Egg",
+          "description": "Bagel or brioche.",
+          "price": 15.99
+        },
+        {
+          "name": "Smoked Salmon",
+          "description": "Cream cheese, rocket, red onion and capers. Bagel or brioche.",
+          "price": 22.89
+        },
+        {
+          "name": "The Classic",
+          "description": "Cream cheese on a toasted bagel.",
+          "price": 13.69
+        }
+      ]
+    },
+    {
+      "name": "Small Bites",
+      "items": [
+        {
+          "name": "Bruschetta",
+          "description": "Tomatoes, basil, mozzarella and chilli oil on rye sourdough.",
+          "price": 20.58
+        },
+        {
+          "name": "Banana Bread",
+          "description": "Toasted with butter.",
+          "price": 10.24
+        },
+        {
+          "name": "Fruit Toast",
+          "description": "Served with butter and jam.",
+          "price": 11.39
+        },
+        {
+          "name": "Ham and Cheese Croissant",
+          "description": "",
+          "price": 12.54
+        }
+      ]
+    },
+    {
+      "name": "Kids",
+      "items": [
+        {
+          "name": "Eggs on Toast",
+          "description": "Fried egg on sourdough toast.",
+          "price": 12.54
+        },
+        {
+          "name": "Smashed Avocado on Toast",
+          "description": "",
+          "price": 11.39
+        },
+        {
+          "name": "Pancakes",
+          "description": "Mini stack and maple syrup.",
+          "price": 15.99
+        },
+        {
+          "name": "Ham and Cheese Toastie",
+          "description": "",
+          "price": 11.39
+        },
+        {
+          "name": "Chicken Tenders",
+          "description": "Chips and tomato sauce.",
+          "price": 15.99
+        }
+      ]
+    },
+    {
+      "name": "Sides",
+      "items": [
+        {
+          "name": "Chips",
+          "description": "",
+          "price": 14.95
+        },
+        {
+          "name": "Wedges",
+          "description": "Sour cream and sweet chilli.",
+          "price": 17.25
+        },
+        {
+          "name": "Sweet Potato Fries",
+          "description": "With aioli.",
+          "price": 19.55
+        },
+        {
+          "name": "Garlic Focaccia",
+          "description": "",
+          "price": 10.35
+        },
+        {
+          "name": "Egg",
+          "description": "",
+          "price": 3.45
+        },
+        {
+          "name": "Smoked Salmon",
+          "description": "",
+          "price": 8.05
+        },
+        {
+          "name": "Chargrilled Bacon",
+          "description": "",
+          "price": 6.9
+        },
+        {
+          "name": "Sausage",
+          "description": "",
+          "price": 6.9
+        },
+        {
+          "name": "Labneh",
+          "description": "",
+          "price": 6.9
+        },
+        {
+          "name": "Halloumi",
+          "description": "",
+          "price": 6.9
+        },
+        {
+          "name": "Baked Beans",
+          "description": "",
+          "price": 5.75
+        },
+        {
+          "name": "Avocado",
+          "description": "",
+          "price": 5.75
+        },
+        {
+          "name": "Sautéed Mushrooms",
+          "description": "",
+          "price": 5.75
+        },
+        {
+          "name": "Cherry Tomato",
+          "description": "",
+          "price": 4.6
+        },
+        {
+          "name": "Hash Brown",
+          "description": "",
+          "price": 4.6
+        },
+        {
+          "name": "Spinach",
+          "description": "",
+          "price": 3.45
+        },
+        {
+          "name": "Hollandaise Sauce",
+          "description": "",
+          "price": 3.45
+        },
+        {
+          "name": "Gluten Free Bread",
+          "description": "",
+          "price": 3.45
+        }
+      ]
+    },
+    {
+      "name": "Coffee",
+      "items": [
+        {
+          "name": "Espresso",
+          "description": "",
+          "price": 4.37
+        },
+        {
+          "name": "Macchiato",
+          "description": "",
+          "price": 4.6
+        },
+        {
+          "name": "Long Macchiato",
+          "description": "",
+          "price": 4.83
+        },
+        {
+          "name": "Piccolo",
+          "description": "",
+          "price": 5.29
+        },
+        {
+          "name": "Long Black",
+          "description": "",
+          "price": 5.64
+        },
+        {
+          "name": "Cafe Latte",
+          "description": "",
+          "price": 5.64
+        },
+        {
+          "name": "Cappuccino",
+          "description": "",
+          "price": 5.64
+        },
+        {
+          "name": "Flat White",
+          "description": "",
+          "price": 5.64
+        },
+        {
+          "name": "Chai Latte",
+          "description": "",
+          "price": 5.98
+        },
+        {
+          "name": "Hot Chocolate",
+          "description": "",
+          "price": 5.98
+        },
+        {
+          "name": "Dirty Chai",
+          "description": "",
+          "price": 6.9
+        },
+        {
+          "name": "Mochaccino",
+          "description": "",
+          "price": 6.9
+        },
+        {
+          "name": "Matcha Latte",
+          "description": "",
+          "price": 5.75
+        },
+        {
+          "name": "Babyccino",
+          "description": "",
+          "price": 4.03
+        },
+        {
+          "name": "Puppuccino",
+          "description": "Frothed lactose-free milk served with a dog treat.",
+          "price": 5.75
+        }
+      ]
+    },
+    {
+      "name": "Loose Leaf Teas",
+      "items": [
+        {
+          "name": "English Breakfast",
+          "description": "",
+          "price": 5.64
+        },
+        {
+          "name": "Peppermint",
+          "description": "",
+          "price": 5.64
+        },
+        {
+          "name": "Green",
+          "description": "",
+          "price": 5.64
+        },
+        {
+          "name": "Lemongrass",
+          "description": "",
+          "price": 5.64
+        },
+        {
+          "name": "Ginger",
+          "description": "",
+          "price": 5.64
+        },
+        {
+          "name": "Chamomile",
+          "description": "",
+          "price": 5.64
+        },
+        {
+          "name": "Blue Flower Earl Grey",
+          "description": "",
+          "price": 5.64
+        }
+      ]
+    },
+    {
+      "name": "Signature Sips",
+      "items": [
+        {
+          "name": "Berry Bliss",
+          "description": "Strawberries, blueberries, raspberries, blackberries, almond milk and honey.",
+          "price": 12.65
+        },
+        {
+          "name": "Peanut Butter and Banana",
+          "description": "Banana, peanut butter, yoghurt, ice and milk.",
+          "price": 12.65
+        },
+        {
+          "name": "Minty Matcha",
+          "description": "Matcha, spinach, banana, oat milk and fresh mint.",
+          "price": 12.65
+        },
+        {
+          "name": "Salted Caramel",
+          "description": "Caramel sauce, sea salt, banana, ice cream and milk.",
+          "price": 12.65
+        },
+        {
+          "name": "Avocado Dream",
+          "description": "Avocado, banana, yoghurt, honey, ice and milk.",
+          "price": 12.65
+        }
+      ]
+    },
+    {
+      "name": "Iced",
+      "items": [
+        {
+          "name": "Iced Latte",
+          "description": "",
+          "price": 9.09
+        },
+        {
+          "name": "Iced Matcha",
+          "description": "",
+          "price": 11.39
+        },
+        {
+          "name": "Iced Long Black",
+          "description": "",
+          "price": 9.09
+        },
+        {
+          "name": "Iced Coffee",
+          "description": "",
+          "price": 10.24
+        },
+        {
+          "name": "Iced Mocha",
+          "description": "",
+          "price": 10.24
+        },
+        {
+          "name": "Iced Chai",
+          "description": "",
+          "price": 10.24
+        },
+        {
+          "name": "Iced Dirty Chai",
+          "description": "",
+          "price": 11.39
+        },
+        {
+          "name": "Iced Chocolate",
+          "description": "",
+          "price": 10.24
+        }
+      ]
+    },
+    {
+      "name": "Shakes",
+      "items": [
+        {
+          "name": "Milkshakes",
+          "description": "",
+          "price": 10.24
+        },
+        {
+          "name": "Thickshakes",
+          "description": "",
+          "price": 12.54
+        }
+      ]
+    }
+  ]
+}

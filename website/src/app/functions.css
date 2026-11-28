@@ -1,0 +1,214 @@
+/* ───────────────────────── /book: Table · Function · Catering ───────────────────────── */
+
+/* the tabs in two groups, each with a small plain label over it: At Le Bon (Table · Function) and
+   At your place (Catering) */
+.bk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 1rem;
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
+}
+.bk-tabgroup {
+  display: grid;
+  gap: 0.35rem;
+}
+.bk-tabgroup-label {
+  padding-left: 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(20 39 58 / 0.55);
+}
+.bk-tabgroup-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--color-sky-soft);
+}
+.bk-tabs button {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: rgb(20 39 58 / 0.7);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.bk-tabs button[aria-selected="true"] {
+  background: var(--color-ink);
+  color: #fff;
+}
+.bk-head--standalone {
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+.bk-head--standalone .pg-h1 {
+  margin-block: 0.9rem 1rem;
+}
+.bk-token-value--wide {
+  min-width: 5.4em;
+}
+/* an inline select that reads as a token */
+.bk-select select {
+  field-sizing: content;
+  appearance: none;
+  padding: 0 0.9em 0 0.12em;
+  border: 0;
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%232f6e99' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right 0.1em center / 0.4em;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+.bk-select select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.fx-package,
+.fx-platters {
+  margin-top: clamp(1.25rem, 3vw, 1.75rem);
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--hair);
+}
+.fx-package-name {
+  display: block;
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 72, "WONK" 0;
+  font-weight: 550;
+  font-size: 1.2rem;
+  letter-spacing: -0.015em;
+}
+.fx-price {
+  margin-left: 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.fx-package-line {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.92rem;
+  color: rgb(20 39 58 / 0.75);
+}
+.fx-courses {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.6rem;
+  font-size: 0.88rem;
+  color: rgb(20 39 58 / 0.75);
+}
+.fx-courses b {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.fx-platter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--hair);
+}
+.fx-platter .qty button {
+  width: 44px;
+  height: 44px;
+}
+.fx-platter .qty button:disabled {
+  opacity: 0.35;
+}
+.fx-platters-note {
+  margin-top: 0.7rem;
+  font-size: 0.88rem;
+  color: rgb(20 39 58 / 0.75);
+}
+
+/* /menu: "Hosting something? Functions & catering →" */
+.mhost {
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+.mhost-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem) clamp(1.25rem, 3vw, 2rem);
+  border-radius: 14px;
+  background: var(--color-sky-soft);
+  transition: background-color 0.2s;
+}
+.mhost-link:hover {
+  background: var(--color-sky);
+}
+.mhost-q {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 144, "WONK" 0;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  letter-spacing: -0.03em;
+}
+.mhost-a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-line);
+  text-underline-offset: 6px;
+}
+
+/* suggestions under the party size: a clear card, one primary action; quiet lines for the gentler ones */
+.bk-suggest {
+  position: relative;
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding: 1rem 2.75rem 1rem 1.1rem;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(20 39 58 / 0.1);
+}
+.bk-suggest p {
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.bk-suggest b {
+  font-weight: 650;
+}
+.bk-suggest .pill {
+  justify-self: start;
+}
+.bk-suggest-close {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: rgb(20 39 58 / 0.6);
+}
+.bk-suggest-close:hover {
+  background: var(--color-sky-tint);
+}
+.bk-quiet-line {
+  margin-top: 0.75rem;
+  font-size: 0.92rem;
+  color: rgb(20 39 58 / 0.7);
+}
+.bk-quiet-line button,
+.bk-quiet-line a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-weight: 650;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

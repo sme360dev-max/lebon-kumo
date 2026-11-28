@@ -1,0 +1,39 @@
+{
+ "name": "Le Bon Coffee House & Bar",
+ "meaning": "'Lé Bon' — short for 'Lebanon' in French",
+ "owners": "Wael and Jomana (friends of Lumi Lane owners Rima and Houssan); menu designed by Rima",
+ "address": "Shop 29, Dernancourt Shopping Centre, 832/840 Lower North East Rd, Dernancourt SA 5075",
+ "setting": "Corner spot outside the shopping centre, sunlit seating, outdoor tables",
+ "phone": "0451 111 440",
+ "hours": {
+  "current_instagram": "Open daily 7:30am – 4:00pm",
+  "shopping_centre_listing": "Mon–Fri 7:30am–4:00pm, Sat–Sun 7:30am–5:00pm",
+  "status": "CONFIRM WITH CLIENT — sources conflict"
+ },
+ "instagram": "@lebon.adl",
+ "brand_colour": "Light blue (client choice)",
+ "concept": "Brunch classics with a Lebanese touch; specialty coffee; smoothies; SA wines, beers and cocktails (licensed)",
+ "signatures": [
+  "Bon Breakfast",
+  "Labneh Eggs",
+  "Falafel Feast",
+  "Minty Matcha",
+  "Salted Caramel"
+ ],
+ "sources": [
+  "Instagram @lebon.adl (Nov 2026)",
+  "glamadelaide.com.au, Sept 2025 opening article",
+  "dernancourt.com.au/stores/le-bon",
+  "Uber Eats store page (menu + photos)"
+ ],
+ "display_name": "Le Bon",
+ "phone_note": "Use 0451 111 440 (Instagram + shopping centre). Uber Eats lists 0433 898 240 — do not use.",
+ "hours_to_use": "Open daily 7:30am – 4:00pm (Instagram). Mark as 'confirm with venue' in code comments only.",
+ "order_online_url": "https://www.ubereats.com/au/store/le-bon-coffee-house-&-bar-dernancourt/fmSqCX2SXo66QL1C0NLd-A",
+ "instagram_url": "https://www.instagram.com/lebon.adl/",
+ "instagram_active": false,
+ "instagram_note": "@lebon.adl is suspended (Nov 2026): the link is hidden everywhere until it is back.",
+ "maps_query": "Le Bon Coffee House & Bar, Shop 29, 832/840 Lower North East Rd, Dernancourt SA 5075",
+ "bar_note": "Licensed: SA wines, local beers and cocktails — no itemised list available; show as a short note, do not invent items.",
+ "cabinet_note": "Cabinet of house-made cakes and pastries, some Lebanese-inspired, alongside cannoli, lemon tarts and almond croissants (from Glam Adelaide, Sept 2025). Names only, no prices."
+}

@@ -1,0 +1,178 @@
+/* ───────────────────────── Shared by the inner pages ─────────────────────────
+   The same container and rhythm as the home page: max 1440, 24 / 40 / 56 / 80px
+   gutters, Fraunces headlines, one spacing scale. */
+
+.container {
+  max-width: 1440px;
+  padding-inline: 24px;
+}
+@media (min-width: 640px) {
+  .container {
+    padding-inline: 40px;
+  }
+}
+@media (min-width: 1024px) {
+  .container {
+    padding-inline: 56px;
+  }
+}
+@media (min-width: 1280px) {
+  .container {
+    padding-inline: 80px;
+  }
+}
+
+:root {
+  --rhythm: clamp(3.5rem, 7vw, 6.25rem);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --hair: rgb(20 39 58 / 0.14);
+}
+
+.pg-eyebrow {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgb(20 39 58 / 0.66);
+}
+.pg-h1 {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 144, "WONK" 0;
+  font-weight: 500;
+  font-size: clamp(2.6rem, 6vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.pg-h2 {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 144, "WONK" 0;
+  font-weight: 500;
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.pg-line {
+  max-width: 52ch;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: rgb(20 39 58 / 0.8);
+  text-wrap: pretty;
+}
+.pg-accent {
+  color: var(--color-accent);
+}
+.pg-quiet {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgb(20 39 58 / 0.6);
+}
+.pg-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-line);
+  text-underline-offset: 6px;
+  transition: color 0.2s;
+}
+.pg-link:hover {
+  color: var(--color-accent);
+}
+.pill {
+  min-height: 44px;
+}
+
+/* open / closed, in Adelaide time */
+.open-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  color: rgb(20 39 58 / 0.8);
+}
+.open-status strong {
+  font-weight: 650;
+  color: var(--color-ink);
+}
+/* the cart count bumps when it changes */
+.cart-count--bump {
+  animation: cart-bump 0.45s var(--ease-out);
+}
+@keyframes cart-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.4);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.cart-fab-text {
+  display: none;
+}
+/* phones: the floating cart becomes a bottom bar */
+@media (max-width: 767px) {
+  .cart-fab {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: auto;
+    height: 54px;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .cart-fab:hover {
+    transform: none;
+  }
+  .cart-fab-text {
+    display: inline;
+  }
+  .cart-fab-text i {
+    font-style: normal;
+    opacity: 0.5;
+    padding-inline: 0.15rem;
+  }
+  .cart-fab-text b {
+    font-weight: 700;
+  }
+  .cart-fab .cart-count {
+    display: none;
+  }
+  body:has(.cart-fab) .lfooter {
+    padding-bottom: 76px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cart-count--bump {
+    animation: none;
+  }
+}
+
+/* phones: logo on the left, account and cart grouped on the right (the nav pill floats at the bottom) */
+@media (max-width: 767px) {
+  .site-header-inner {
+    grid-template-columns: 1fr auto;
+  }
+  .site-header-gap {
+    display: none;
+  }
+  .site-header-end {
+    gap: 10px;
+  }
+  .site-header .cart-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+}

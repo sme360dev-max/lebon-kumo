@@ -1,0 +1,811 @@
+/* ───────────────────────── Home (Lumi Lane V1 structure) ─────────────────────────
+   Layout, spacing, type sizes and motion are ported from Lumi Lane V1's home
+   (story split, "Explore" panel with the mouse trail, three-link row, footer);
+   colours and fonts are Le Bon's. */
+
+:root {
+  /* accent for text: the light blue, deepened so it passes AA on cloud */
+  --color-accent: #2f6e99;
+  --color-accent-line: #5f9cc4;
+}
+
+/* Lumi's page container: max 1440, 24 / 40 / 56 / 80px gutters */
+.home-body {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  padding-top: clamp(3.5rem, 7vw, 6.25rem);
+}
+@media (min-width: 640px) {
+  .home-body {
+    padding-inline: 40px;
+  }
+}
+@media (min-width: 1024px) {
+  .home-body {
+    padding-inline: 56px;
+  }
+}
+@media (min-width: 1280px) {
+  .home-body {
+    padding-inline: 80px;
+  }
+}
+.home-body--links {
+  padding-top: 0;
+}
+
+/* b) the story: one large sentence with photo pills set inline between the words.
+   Wide screens scrub the fill over ~60vh (InlineStory, GSAP, no pin); phones fill on enter. */
+.istory {
+  padding-block: clamp(5.5rem, 11vw, 10rem);
+}
+.istory-inner {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  text-align: center;
+}
+@media (min-width: 640px) {
+  .istory-inner {
+    padding-inline: 40px;
+  }
+}
+@media (min-width: 1024px) {
+  .istory-inner {
+    padding-inline: 56px;
+  }
+}
+@media (min-width: 1280px) {
+  .istory-inner {
+    padding-inline: 80px;
+  }
+}
+.home-eyebrow {
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgb(20 39 58 / 0.66);
+}
+.istory-sentence {
+  max-width: 17ch;
+  margin-inline: auto;
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 144, "WONK" 0;
+  font-weight: 500;
+  font-size: clamp(2.75rem, 6.1vw, 5.5rem);
+  line-height: 1.14;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.istory-word {
+  display: inline-block;
+}
+.istory-word--accent {
+  color: var(--color-accent);
+}
+.istory-pill-wrap {
+  position: relative;
+  display: inline-block;
+  width: 1.6em;
+  height: 0.9em;
+  vertical-align: middle;
+  margin-inline: 0.04em;
+}
+.istory-pill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-sky-soft);
+  cursor: pointer;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* a 44px tap target, even though the pill itself is small on a phone */
+.istory-pill::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+.istory-pill picture,
+.istory-pill img,
+.istory-preview picture,
+.istory-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.istory-pill img,
+.istory-preview img {
+  object-fit: cover;
+}
+.istory-pill-wrap:hover .istory-pill {
+  transform: scale(1.04);
+}
+.istory-pill:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+/* the preview floats above the pill; --shift keeps it inside the screen */
+.istory-preview {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  z-index: 5;
+  width: 260px;
+  height: 180px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--color-sky-soft);
+  box-shadow: 0 24px 48px -20px rgb(20 39 58 / 0.45);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(calc(-50% + var(--shift, 0px)), 8px) scale(0.94);
+  transform-origin: 50% 100%;
+  transition: opacity 0.28s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.4s;
+}
+.istory-preview-name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2rem 0.9rem 0.7rem;
+  background: linear-gradient(to top, rgb(20 39 58 / 0.78), rgb(20 39 58 / 0));
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-align: left;
+  color: #fff;
+}
+.istory-pill-wrap[data-open] .istory-preview,
+.istory-pill:focus-visible + .istory-preview {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(calc(-50% + var(--shift, 0px)), 0) scale(1);
+  transition-delay: 0s;
+}
+@media (hover: hover) {
+  .istory-pill-wrap:hover .istory-preview {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(calc(-50% + var(--shift, 0px)), 0) scale(1);
+    transition-delay: 0s;
+  }
+}
+.istory-text {
+  max-width: 44ch;
+  margin: clamp(1.75rem, 3vw, 2.5rem) auto 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgb(20 39 58 / 0.8);
+  text-wrap: balance;
+}
+.home-story-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-line);
+  text-underline-offset: 6px;
+  transition: color 0.2s;
+}
+.home-story-link:hover {
+  color: var(--color-accent);
+}
+/* phones: the words and pills fill once, in order, when the sentence comes into view */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .istory-word {
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 90ms);
+  }
+  .istory-pill {
+    transition: clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 90ms);
+  }
+  .istory:not([data-revealed]) .istory-word {
+    opacity: 0.15;
+  }
+  .istory:not([data-revealed]) .istory-pill {
+    clip-path: inset(0% 50% 0% 50% round 999px);
+  }
+  .istory[data-revealed] .istory-pill {
+    clip-path: inset(0% 0% 0% 0% round 999px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .istory-pill,
+  .istory-preview {
+    transition: none;
+  }
+}
+
+/* c) Explore Le Bon: an empty panel over a line drawing of the real cabinet;
+   dishes appear only along the pointer's trail */
+.explore {
+  position: relative;
+  padding-block: clamp(2.5rem, 4vw, 3.5rem) clamp(3.5rem, 7vw, 6.25rem);
+}
+.explore-stage {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(420px, 62vh, 600px);
+  max-width: 1280px;
+  margin-inline: clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(3rem, 7vw, 5rem) 1.5rem clamp(4rem, 8vw, 5.5rem);
+  border-radius: 10px;
+  border: 1px solid rgb(20 39 58 / 0.12);
+  background: #e4eff7; /* a soft wash of Le Bon's light blue */
+  touch-action: pan-y;
+  user-select: none;
+}
+@media (min-width: 1400px) {
+  .explore-stage {
+    margin-inline: auto;
+  }
+}
+/* the line drawing: brand light blue, faint, under everything */
+.explore-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
+.line-art path,
+.line-art line,
+.line-art rect,
+.line-art ellipse,
+.line-art circle,
+.line-art polyline {
+  fill: none;
+  stroke: currentColor;
+  /* in viewBox units: non-scaling-stroke would break the pathLength dash */
+  stroke-width: var(--line-w, 1.6);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.explore-art {
+  color: rgb(95 156 196 / 0.34);
+}
+/* it draws itself once, when the section enters (pathLength = 1 on every stroke;
+   the drawing animation itself is in LineArt's useDrawOnEnter) */
+.line-art [pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+[data-drawn] .line-art [pathLength] {
+  stroke-dashoffset: 0;
+}
+.explore-copy {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  pointer-events: none;
+}
+.explore-headline {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 144, "WONK" 0;
+  font-weight: 500;
+  font-size: clamp(3.2rem, 10vw, 8.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.explore-headline em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--color-accent);
+}
+.explore-line {
+  margin-top: clamp(1rem, 2.4vw, 1.5rem);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: rgb(20 39 58 / 0.72);
+}
+/* a small caption with a cursor at the bottom of the panel */
+.explore-hint {
+  position: absolute;
+  bottom: clamp(1rem, 2.5vw, 1.6rem);
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: rgb(20 39 58 / 0.62);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.explore-hint-icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.explore-hint-touch {
+  display: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .explore-hint-mouse {
+    display: none;
+  }
+  .explore-hint-touch {
+    display: inline;
+  }
+}
+.explore-dish,
+.explore-dish-wrap {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.explore-dish {
+  filter: drop-shadow(0 14px 16px rgb(20 39 58 / 0.16)) drop-shadow(0 2px 3px rgb(20 39 58 / 0.12));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.explore-trail {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  isolation: isolate;
+  pointer-events: none;
+}
+.explore-drop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(140px, 18vw, 280px);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .explore-trail,
+  .explore-hint {
+    display: none;
+  }
+  .line-art [pathLength] {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* d) three links with thin dividers, and an image that follows the cursor */
+.explore-item {
+  position: relative;
+}
+.explore-peek {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 220px;
+  height: 160px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--color-sky-soft);
+  box-shadow: 0 18px 40px -18px rgb(20 39 58 / 0.35);
+  opacity: 0;
+  pointer-events: none;
+}
+.explore-peek picture,
+.explore-peek img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.explore-peek img {
+  object-fit: cover;
+}
+/* touch: no follow, the photo shows above the title on tap or focus */
+@media (hover: none), (pointer: coarse) {
+  .explore-peek {
+    position: relative;
+    z-index: auto;
+    height: 0;
+    margin-top: 0;
+    box-shadow: none;
+    transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s, margin 0.35s;
+  }
+  .explore-item:focus-within .explore-peek,
+  .explore-item:active .explore-peek {
+    height: 160px;
+    margin-top: 1.25rem;
+    opacity: 1;
+  }
+}
+.explore-links {
+  display: grid;
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+  border-top: 1px solid rgb(20 39 58 / 0.15);
+}
+.explore-item + .explore-item {
+  border-top: 1px solid rgb(20 39 58 / 0.15);
+}
+.explore-link {
+  display: block;
+  padding-block: 1.6rem 1.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+.explore-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.explore-title {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 72, "WONK" 0;
+  font-weight: 500;
+  font-size: clamp(1.75rem, 2.7vw, 2.35rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.explore-title-text {
+  position: relative;
+  display: inline-block;
+  transition: color 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.explore-title-text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.12em;
+  height: 2px;
+  background: var(--color-accent-line);
+  transform: scaleX(0);
+  transform-origin: 0;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.explore-arrow {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: rgb(20 39 58 / 0.45);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), color 0.42s;
+}
+.explore-link-line {
+  display: block;
+  max-width: 36ch;
+  margin-top: 0.6rem;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgb(20 39 58 / 0.7);
+}
+.explore-link:hover .explore-title-text,
+.explore-link:focus-visible .explore-title-text {
+  color: var(--color-accent);
+}
+.explore-link:hover .explore-title-text::after,
+.explore-link:focus-visible .explore-title-text::after {
+  transform: scaleX(1);
+}
+.explore-link:hover .explore-arrow,
+.explore-link:focus-visible .explore-arrow {
+  color: var(--color-accent);
+  transform: translateX(4px);
+}
+.explore-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+@media (min-width: 768px) {
+  .explore-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .explore-item + .explore-item {
+    border-top: 0;
+    border-left: 1px solid rgb(20 39 58 / 0.15);
+  }
+  .explore-item {
+    padding-inline: clamp(1.25rem, 2.5vw, 2.25rem);
+  }
+  .explore-item:first-child {
+    padding-left: 0;
+  }
+  .explore-item:last-child {
+    padding-right: 0;
+  }
+  .explore-link {
+    padding-block: 1.75rem 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .explore-title-text,
+  .explore-title-text::after,
+  .explore-arrow {
+    transition: none;
+  }
+  .explore-link:hover .explore-arrow,
+  .explore-link:focus-visible .explore-arrow {
+    transform: none;
+  }
+}
+
+/* ───────────────────────── Footer (Lumi Lane V1 layout, Le Bon colours) ───────────────────────── */
+
+.lfooter {
+  border-top: 1px solid rgb(20 39 58 / 0.15);
+  background: var(--color-sky-tint);
+  color: var(--color-ink);
+}
+/* same container as the page: max 1440, 24 / 40 / 56 / 80px gutters */
+.lfooter-inner,
+.lfooter-demo {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+.lfooter-inner {
+  padding-top: 4rem;
+}
+@media (min-width: 640px) {
+  .lfooter-inner {
+    padding-top: 4.5rem;
+  }
+  .lfooter-inner,
+  .lfooter-demo {
+    padding-inline: 40px;
+  }
+}
+@media (min-width: 1024px) {
+  .lfooter-inner,
+  .lfooter-demo {
+    padding-inline: 56px;
+  }
+}
+@media (min-width: 1280px) {
+  .lfooter-inner,
+  .lfooter-demo {
+    padding-inline: 80px;
+  }
+}
+.lfooter-close {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 2rem;
+  margin-bottom: clamp(2.5rem, 4vw, 3rem);
+  padding-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  border-bottom: 1px solid rgb(20 39 58 / 0.15);
+}
+.lfooter-close-line {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 144, "WONK" 0;
+  font-weight: 500;
+  font-size: clamp(2rem, 4.6vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.lfooter-close .lfooter-cta {
+  margin-top: 0;
+}
+.lfooter-grid {
+  display: grid;
+  gap: 3rem;
+  font-size: 15px;
+  line-height: 1.625;
+}
+@media (min-width: 768px) {
+  .lfooter-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lfooter-brand {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1024px) {
+  .lfooter-grid {
+    grid-template-columns: 1.35fr 0.75fr 1fr;
+    column-gap: 4rem;
+  }
+  .lfooter-brand {
+    grid-column: auto;
+  }
+}
+.lfooter-logo {
+  display: block;
+  width: 132px;
+  color: var(--color-ink);
+}
+.lfooter-muted {
+  color: rgb(20 39 58 / 0.75);
+}
+.lfooter-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgb(20 39 58 / 0.7);
+}
+.lfooter-link {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  color: rgb(20 39 58 / 0.8);
+  text-underline-offset: 6px;
+  transition: color 0.2s;
+}
+.lfooter-link:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-line);
+}
+.lfooter-cta {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  font-weight: 500;
+  text-underline-offset: 6px;
+}
+.lfooter-cta svg {
+  color: var(--color-accent);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lfooter-cta:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-line);
+}
+.lfooter-cta:hover svg {
+  transform: translateX(4px);
+}
+.lfooter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem 2rem;
+  margin-top: 3.5rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid rgb(20 39 58 / 0.15);
+  font-size: 13px;
+  color: rgb(20 39 58 / 0.7);
+}
+@media (min-width: 640px) {
+  .lfooter-bar {
+    margin-top: 3rem;
+  }
+}
+@media (min-width: 1024px) {
+  .lfooter-bar {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+.lfooter-bar ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+.lfooter-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+@media (min-width: 1024px) {
+  .lfooter-top {
+    margin-left: auto;
+  }
+}
+.lfooter-top:hover {
+  color: var(--color-ink);
+}
+.lfooter-demo {
+  padding-bottom: 1.25rem;
+  font-size: 12px;
+  color: rgb(20 39 58 / 0.55);
+}
+/* the real outdoor tables, crisp and in full colour, with a short blend from the footer */
+
+/* ── footer: the logo as the focal point, the shopfront as line art ── */
+@media (min-width: 1024px) {
+  .lfooter-grid {
+    grid-template-columns: minmax(400px, 1.5fr) 0.7fr 1fr;
+    align-items: start;
+  }
+}
+.lfooter-logo {
+  width: min(260px, 100%);
+}
+@media (min-width: 1024px) {
+  .lfooter-logo {
+    width: 400px;
+    max-width: 100%;
+    /* the logo's top lines up with the Explore / Visit headings */
+    margin-top: 2px;
+  }
+}
+.lfooter-slogan {
+  margin-top: 1.4rem;
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 144, "WONK" 0;
+  font-weight: 500;
+  font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+}
+.lfooter-address {
+  max-width: 34ch;
+  margin-top: 0.7rem;
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgb(20 39 58 / 0.65);
+}
+.reveal-pending [data-rise],
+.reveal-pending [data-fade] {
+  opacity: 0;
+}
+/* the shopfront illustration at the very bottom (components/FooterStorefront.tsx): the client's own
+   drawing, cropped only. Desktop: full bleed at ~2.26:1, never upscaled more than 1.15x (1923px); wider
+   than that it is centred on the sky's light blue. Phones: its own 4:3 crop. */
+.lfooter-scenes {
+  background: #b4d0f5;
+}
+.lfooter-scene {
+  position: relative;
+  margin-inline: auto;
+}
+.lfooter-scene--wide {
+  display: none;
+  max-width: 1923px;
+  aspect-ratio: 1672 / 740;
+}
+.lfooter-scene--phone {
+  aspect-ratio: 4 / 3;
+}
+@media (min-width: 768px) {
+  .lfooter-scene--phone {
+    display: none;
+  }
+  .lfooter-scene--wide {
+    display: block;
+  }
+}
+.lfooter-scene-pic,
+.lfooter-scene-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lfooter-scene-img {
+  object-fit: cover;
+}
+/* the demo note: small, above the drawing */
+.lfooter-demo {
+  padding-block: 1.1rem 0.4rem;
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgb(20 39 58 / 0.5);
+  background: #f9fbfd;
+  max-width: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lfooter-art .sf-letters {
+    opacity: 1;
+    transition: none;
+  }
+}

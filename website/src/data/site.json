@@ -1,0 +1,443 @@
+{
+  "_note": "Design-side content. Names, descriptions and prices are NOT stored here: they are looked up in menu.json by section + name. heroDrinks[].liquid is the liquid area of the one hero photo for that drink. tileCuts are [imageId, sheet, left, top, size, alt]: square areas of the cut-out ingredient sheets in scripts/ai-src/ (flatlay-<sheet>-cut.png) that become the cream tiles.",
+  "heroTitle": "Everything's good here.",
+  "heroDrinks": [
+    {
+      "key": "iced-matcha",
+      "section": "Iced",
+      "name": "Iced Matcha",
+      "liquid": "hero-liquid-iced-matcha",
+      "colour": "#9bb55a",
+      "tiles": [
+        "ing-matcha-powder",
+        "ing-matcha-whisked",
+        "ing-milk",
+        "ing-ice"
+      ]
+    },
+    {
+      "key": "iced-latte",
+      "section": "Iced",
+      "name": "Iced Latte",
+      "liquid": "hero-liquid-iced-latte",
+      "colour": "#8a5a36",
+      "tiles": [
+        "ing-coffee-beans",
+        "ing-espresso",
+        "ing-milk",
+        "ing-ice"
+      ]
+    },
+    {
+      "key": "berry-bliss",
+      "section": "Signature Sips",
+      "name": "Berry Bliss",
+      "liquid": "hero-liquid-berry-bliss",
+      "colour": "#b0325a",
+      "tiles": [
+        "ing-strawberries",
+        "ing-blueberries",
+        "ing-raspberries",
+        "ing-blackberries",
+        "ing-honey"
+      ]
+    },
+    {
+      "key": "peanut-butter-banana",
+      "section": "Signature Sips",
+      "name": "Peanut Butter and Banana",
+      "shortName": "Peanut Butter Banana",
+      "liquid": "hero-liquid-peanut-butter-banana",
+      "colour": "#d9b98a",
+      "tiles": [
+        "ing-banana",
+        "ing-peanut-butter",
+        "ing-yoghurt",
+        "ing-ice",
+        "ing-milk"
+      ]
+    },
+    {
+      "key": "minty-matcha",
+      "section": "Signature Sips",
+      "name": "Minty Matcha",
+      "liquid": "hero-liquid-minty-matcha",
+      "colour": "#5f9a4a",
+      "tiles": [
+        "ing-matcha-powder",
+        "ing-spinach",
+        "ing-banana",
+        "ing-oat-milk",
+        "ing-mint"
+      ]
+    },
+    {
+      "key": "salted-caramel",
+      "section": "Signature Sips",
+      "name": "Salted Caramel",
+      "liquid": "hero-liquid-salted-caramel",
+      "colour": "#c27a35",
+      "tiles": [
+        "ing-caramel",
+        "ing-banana",
+        "ing-ice-cream",
+        "ing-milk",
+        "ing-sea-salt"
+      ]
+    }
+  ],
+  "breakfast": [
+    {
+      "key": "chilli-eggs",
+      "section": "All Day Breakfast",
+      "name": "Chilli Eggs",
+      "photo": "photo-chilli-eggs",
+      "tiles": [
+        "ing-tomato",
+        "ing-chilli",
+        "ing-parmesan",
+        "ing-egg"
+      ]
+    },
+    {
+      "key": "smashed-avocado",
+      "section": "All Day Breakfast",
+      "name": "Smashed Avocado",
+      "photo": "photo-smashed-avocado",
+      "tiles": [
+        "ing-avocado",
+        "ing-beetroot",
+        "ing-feta",
+        "ing-egg"
+      ]
+    },
+    {
+      "key": "mediterranean-omelette",
+      "section": "All Day Breakfast",
+      "name": "Mediterranean Omelette",
+      "photo": "photo-mediterranean-omelette",
+      "tiles": [
+        "ing-mushroom",
+        "ing-spinach",
+        "ing-capsicum",
+        "ing-feta"
+      ]
+    },
+    {
+      "key": "the-double",
+      "section": "Bagels and Brioches",
+      "name": "The Double",
+      "photo": "photo-the-double",
+      "tiles": [
+        "ing-bagel",
+        "ing-bacon",
+        "ing-egg",
+        "ing-cheese"
+      ]
+    }
+  ],
+  "menuPhotos": {
+    "All Day Breakfast/Smashed Avocado": "photo-smashed-avocado",
+    "All Day Breakfast/Chilli Eggs": "photo-chilli-eggs",
+    "All Day Breakfast/Mediterranean Omelette": "photo-mediterranean-omelette",
+    "All Day Breakfast/Bon Breakfast": "photo-bon-breakfast",
+    "All Day Breakfast/Eggs Benedict": "photo-eggs-benedict",
+    "All Day Breakfast/Labneh Eggs": "photo-labneh-eggs",
+    "All Day Breakfast/Cinnamon Waffles": "photo-cinnamon-waffles",
+    "Lunch/Falafel Feast": "photo-falafel-feast",
+    "Lunch/Steak Sandwich": "photo-steak-sandwich",
+    "Salads/Caesar Salad": "photo-caesar-salad",
+    "Bagels and Brioches/The Double": "photo-the-double",
+    "Bagels and Brioches/Mediterranean Melt": "photo-mediterranean-melt",
+    "Small Bites/Bruschetta": "photo-bruschetta",
+    "Coffee/Cappuccino": "photo-cappuccino-chai",
+    "Signature Sips/Berry Bliss": "photo-berry-bliss",
+    "Signature Sips/Peanut Butter and Banana": "photo-peanut-butter-banana",
+    "Signature Sips/Minty Matcha": "photo-minty-matcha",
+    "Signature Sips/Salted Caramel": "photo-salted-caramel",
+    "Iced/Iced Latte": "photo-iced-latte",
+    "Iced/Iced Matcha": "photo-iced-matcha"
+  },
+  "sectionFields": {
+    "All Day Breakfast": "#14273a",
+    "Lunch": "#14273a",
+    "Salads": "#14273a",
+    "Bagels and Brioches": "#14273a",
+    "Small Bites": "#14273a",
+    "Kids": "#14273a",
+    "Sides": "#14273a",
+    "Coffee": "#14273a",
+    "Loose Leaf Teas": "#14273a",
+    "Signature Sips": "#14273a",
+    "Iced": "#14273a",
+    "Shakes": "#14273a"
+  },
+  "passport": {
+    "stampsForReward": 8,
+    "reward": "free coffee"
+  },
+  "tileCuts": [
+    [
+      "ing-matcha-whisked",
+      "a",
+      964,
+      0,
+      544,
+      "Whisked matcha"
+    ],
+    [
+      "ing-milk",
+      "a",
+      1640,
+      48,
+      540,
+      "A jug of milk"
+    ],
+    [
+      "ing-coffee-beans",
+      "a",
+      1285,
+      514,
+      560,
+      "Coffee beans"
+    ],
+    [
+      "ing-espresso",
+      "a",
+      960,
+      1005,
+      520,
+      "A shot of espresso"
+    ],
+    [
+      "ing-strawberries",
+      "a",
+      265,
+      956,
+      560,
+      "Strawberries"
+    ],
+    [
+      "ing-blueberries",
+      "a",
+      8,
+      496,
+      540,
+      "Blueberries"
+    ],
+    [
+      "ing-raspberries",
+      "a",
+      1567,
+      1079,
+      520,
+      "Raspberries"
+    ],
+    [
+      "ing-blackberries",
+      "a",
+      1954,
+      717,
+      540,
+      "Blackberries"
+    ],
+    [
+      "ing-honey",
+      "b",
+      131,
+      12,
+      520,
+      "Honey"
+    ],
+    [
+      "ing-banana",
+      "b",
+      890,
+      0,
+      720,
+      "A ripe banana"
+    ],
+    [
+      "ing-peanut-butter",
+      "b",
+      1823,
+      36,
+      540,
+      "Peanut butter"
+    ],
+    [
+      "ing-yoghurt",
+      "b",
+      87,
+      530,
+      540,
+      "Natural yoghurt"
+    ],
+    [
+      "ing-spinach",
+      "b",
+      823,
+      477,
+      680,
+      "Baby spinach"
+    ],
+    [
+      "ing-mint",
+      "b",
+      79,
+      1049,
+      580,
+      "Fresh mint"
+    ],
+    [
+      "ing-oat-milk",
+      "b",
+      1684,
+      532,
+      660,
+      "Oat milk and rolled oats"
+    ],
+    [
+      "ing-caramel",
+      "b",
+      723,
+      1109,
+      460,
+      "Caramel sauce"
+    ],
+    [
+      "ing-ice-cream",
+      "b",
+      1776,
+      1101,
+      520,
+      "Vanilla ice cream"
+    ],
+    [
+      "ing-matcha-powder",
+      "c",
+      55,
+      40,
+      500,
+      "Matcha powder"
+    ],
+    [
+      "ing-ice",
+      "c",
+      566,
+      40,
+      492,
+      "Ice cubes"
+    ],
+    [
+      "ing-sea-salt",
+      "c",
+      1107,
+      47,
+      512,
+      "Sea salt flakes"
+    ],
+    [
+      "ing-tomato",
+      "c",
+      1608,
+      32,
+      474,
+      "Cherry tomatoes on the vine"
+    ],
+    [
+      "ing-chilli",
+      "c",
+      2185,
+      36,
+      463,
+      "A red chilli"
+    ],
+    [
+      "ing-parmesan",
+      "c",
+      47,
+      518,
+      463,
+      "Shaved parmesan"
+    ],
+    [
+      "ing-egg",
+      "c",
+      553,
+      485,
+      522,
+      "A fried egg"
+    ],
+    [
+      "ing-avocado",
+      "c",
+      1041,
+      491,
+      576,
+      "Half an avocado"
+    ],
+    [
+      "ing-beetroot",
+      "c",
+      1605,
+      538,
+      532,
+      "Beetroot"
+    ],
+    [
+      "ing-feta",
+      "c",
+      2178,
+      539,
+      473,
+      "Feta"
+    ],
+    [
+      "ing-mushroom",
+      "c",
+      52,
+      991,
+      479,
+      "Mushrooms"
+    ],
+    [
+      "ing-capsicum",
+      "c",
+      563,
+      998,
+      455,
+      "Chargrilled capsicum"
+    ],
+    [
+      "ing-bagel",
+      "c",
+      1073,
+      977,
+      517,
+      "A seeded bagel"
+    ],
+    [
+      "ing-bacon",
+      "c",
+      1601,
+      971,
+      533,
+      "Chargrilled bacon"
+    ],
+    [
+      "ing-cheese",
+      "c",
+      2187,
+      994,
+      460,
+      "Melted cheese"
+    ]
+  ],
+  "favourites": [
+    "All Day Breakfast/Smashed Avocado",
+    "All Day Breakfast/Chilli Eggs",
+    "Iced/Iced Matcha",
+    "Signature Sips/Berry Bliss"
+  ]
+}

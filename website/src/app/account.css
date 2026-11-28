@@ -1,0 +1,261 @@
+/* ───────────────────────── Header: a bigger logo, the account next to the cart ───────────────────────── */
+
+.site-logo {
+  width: 200px;
+}
+@media (max-width: 1100px) {
+  .site-logo {
+    width: 172px;
+  }
+}
+@media (max-width: 767px) {
+  .site-logo {
+    width: 135px;
+  }
+}
+@media (max-width: 420px) {
+  .site-logo {
+    width: 112px;
+  }
+}
+
+/* signed out: a light-blue "Sign in" pill, the same style as the cart */
+.account-signin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 44px;
+  padding: 0 1rem 0 0.85rem;
+  border-radius: 14px;
+  background: var(--color-sky);
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 8px 22px -12px rgb(0 0 0 / 0.5);
+  transition: background-color 0.2s;
+}
+.account-signin:hover {
+  background: #fff;
+}
+/* signed in: an avatar with initials and the first name */
+.account {
+  position: relative;
+}
+.account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 44px;
+  padding: 0 0.9rem 0 4px;
+  border-radius: 14px;
+  background: var(--color-sky);
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 8px 22px -12px rgb(0 0 0 / 0.5);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.account-btn:hover,
+.account[data-open] .account-btn {
+  background: #fff;
+}
+.account-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.account-name {
+  max-width: 9em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 70;
+  display: grid;
+  min-width: 232px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--color-ink);
+  box-shadow: 0 24px 48px -20px rgb(20 39 58 / 0.45), 0 0 0 1px rgb(20 39 58 / 0.06);
+}
+.account-menu-who {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 0.75rem 0.7rem;
+  overflow: hidden;
+  font-size: 0.8rem;
+  color: rgb(20 39 58 / 0.6);
+  text-overflow: ellipsis;
+}
+.account-menu-who b {
+  font-size: 0.92rem;
+  color: var(--color-ink);
+}
+.account-menu-item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 9px;
+  font-size: 0.95rem;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+}
+.account-menu-item:hover,
+.account-menu-item:focus-visible {
+  outline: none;
+  background: var(--color-sky-soft);
+}
+.account-menu-divider {
+  margin: 4px 6px;
+  border: 0;
+  border-top: 1px solid rgb(20 39 58 / 0.12);
+}
+/* phones: icon only */
+@media (max-width: 767px) {
+  .account-signin {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .account-signin-label,
+  .account-name {
+    display: none;
+  }
+  .account-btn {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .site-header-end .account {
+    order: 0;
+  }
+}
+
+/* ───────────────────────── /account ───────────────────────── */
+
+.acct {
+  padding-block: clamp(2rem, 5vw, 3.5rem) var(--rhythm);
+}
+.acct-grid {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  margin-top: clamp(1.75rem, 4vw, 2.75rem);
+}
+@media (min-width: 1024px) {
+  .acct-grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+.acct-form {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 520px;
+}
+.acct-h2 {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 72, "WONK" 0;
+  font-weight: 550;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+.acct-list {
+  display: grid;
+  margin-top: 1rem;
+  border-top: 1px solid var(--hair);
+}
+.acct-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--hair);
+}
+.acct-kind {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.acct-what {
+  font-weight: 600;
+}
+.acct-ref {
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  color: rgb(20 39 58 / 0.6);
+  text-align: right;
+}
+.acct-empty {
+  margin-top: 1rem;
+  color: rgb(20 39 58 / 0.7);
+}
+
+/* underline-only inputs with floating labels (account + sign in) */
+.uline {
+  position: relative;
+  display: block;
+  padding-top: 1.1rem;
+}
+.uline input {
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1.5px solid rgb(20 39 58 / 0.25);
+  background: transparent;
+  font-size: 1rem;
+  color: var(--color-ink);
+  transition: border-color 0.2s;
+}
+.uline input::placeholder {
+  color: transparent;
+}
+.uline span {
+  position: absolute;
+  top: 1.1rem;
+  left: 0;
+  font-size: 1rem;
+  line-height: 44px;
+  color: rgb(20 39 58 / 0.55);
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition: transform 0.2s var(--ease-out), color 0.2s;
+}
+.uline input:focus + span,
+.uline input:not(:placeholder-shown) + span {
+  color: rgb(20 39 58 / 0.7);
+  transform: translateY(-1.35rem) scale(0.78);
+}
+.uline input:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 1.5px 0 var(--color-accent);
+}
+.uline input[aria-invalid="true"] {
+  border-color: #b4534a;
+}
+.uline-error {
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 550;
+  color: #a3423a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .uline span {
+    transition: none;
+  }
+}

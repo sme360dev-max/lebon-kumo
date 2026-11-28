@@ -1,0 +1,1522 @@
+{
+  "hero-scene": {
+    "file": "/img/hero-scene",
+    "widths": [
+      960,
+      1200,
+      1600,
+      1800,
+      2400
+    ],
+    "width": 2400,
+    "height": 1355,
+    "alt": "A tall ribbed glass of Le Bon iced matcha on crushed ice",
+    "source": "ai-new",
+    "demo": true,
+    "note": "One studio photo generated from Le Bon's real iced matcha photo (same glass and straw); only the liquid changes per drink"
+  },
+  "hero-glass-front": {
+    "file": "/img/hero-glass-front",
+    "widths": [
+      240,
+      260,
+      492
+    ],
+    "width": 492,
+    "height": 1274,
+    "alt": "",
+    "source": "ai-new",
+    "demo": true,
+    "note": "The glass from the hero photo itself, so tiles pass behind it"
+  },
+  "hero-liquid-iced-matcha": {
+    "file": "/img/hero-liquid-iced-matcha",
+    "widths": [
+      481
+    ],
+    "width": 481,
+    "height": 968,
+    "alt": "",
+    "source": "ai-new",
+    "demo": true,
+    "note": "The liquid area of the hero photo for this drink (AI edit of the same photo, composited inside the liquid mask only)"
+  },
+  "hero-liquid-iced-latte": {
+    "file": "/img/hero-liquid-iced-latte",
+    "widths": [
+      481
+    ],
+    "width": 481,
+    "height": 968,
+    "alt": "",
+    "source": "ai-new",
+    "demo": true,
+    "note": "The liquid area of the hero photo for this drink (AI edit of the same photo, composited inside the liquid mask only)"
+  },
+  "hero-liquid-berry-bliss": {
+    "file": "/img/hero-liquid-berry-bliss",
+    "widths": [
+      481
+    ],
+    "width": 481,
+    "height": 968,
+    "alt": "",
+    "source": "ai-new",
+    "demo": true,
+    "note": "The liquid area of the hero photo for this drink (AI edit of the same photo, composited inside the liquid mask only)"
+  },
+  "hero-liquid-peanut-butter-banana": {
+    "file": "/img/hero-liquid-peanut-butter-banana",
+    "widths": [
+      481
+    ],
+    "width": 481,
+    "height": 968,
+    "alt": "",
+    "source": "ai-new",
+    "demo": true,
+    "note": "The liquid area of the hero photo for this drink (AI edit of the same photo, composited inside the liquid mask only)"
+  },
+  "hero-liquid-minty-matcha": {
+    "file": "/img/hero-liquid-minty-matcha",
+    "widths": [
+      481
+    ],
+    "width": 481,
+    "height": 968,
+    "alt": "",
+    "source": "ai-new",
+    "demo": true,
+    "note": "The liquid area of the hero photo for this drink (AI edit of the same photo, composited inside the liquid mask only)"
+  },
+  "hero-liquid-salted-caramel": {
+    "file": "/img/hero-liquid-salted-caramel",
+    "widths": [
+      481
+    ],
+    "width": 481,
+    "height": 968,
+    "alt": "",
+    "source": "ai-new",
+    "demo": true,
+    "note": "The liquid area of the hero photo for this drink (AI edit of the same photo, composited inside the liquid mask only)"
+  },
+  "ing-matcha-whisked": {
+    "file": "/img/ing-matcha-whisked",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Whisked matcha",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-milk": {
+    "file": "/img/ing-milk",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "A jug of milk",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-coffee-beans": {
+    "file": "/img/ing-coffee-beans",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Coffee beans",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-espresso": {
+    "file": "/img/ing-espresso",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "A shot of espresso",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-strawberries": {
+    "file": "/img/ing-strawberries",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Strawberries",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-blueberries": {
+    "file": "/img/ing-blueberries",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Blueberries",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-raspberries": {
+    "file": "/img/ing-raspberries",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Raspberries",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-blackberries": {
+    "file": "/img/ing-blackberries",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Blackberries",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-honey": {
+    "file": "/img/ing-honey",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Honey",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-banana": {
+    "file": "/img/ing-banana",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "A ripe banana",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-peanut-butter": {
+    "file": "/img/ing-peanut-butter",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Peanut butter",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-yoghurt": {
+    "file": "/img/ing-yoghurt",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Natural yoghurt",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-spinach": {
+    "file": "/img/ing-spinach",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Baby spinach",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-mint": {
+    "file": "/img/ing-mint",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Fresh mint",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-oat-milk": {
+    "file": "/img/ing-oat-milk",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Oat milk and rolled oats",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-caramel": {
+    "file": "/img/ing-caramel",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Caramel sauce",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-ice-cream": {
+    "file": "/img/ing-ice-cream",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Vanilla ice cream",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-matcha-powder": {
+    "file": "/img/ing-matcha-powder",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Matcha powder",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-ice": {
+    "file": "/img/ing-ice",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Ice cubes",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-sea-salt": {
+    "file": "/img/ing-sea-salt",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Sea salt flakes",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-tomato": {
+    "file": "/img/ing-tomato",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Cherry tomatoes on the vine",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-chilli": {
+    "file": "/img/ing-chilli",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "A red chilli",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-parmesan": {
+    "file": "/img/ing-parmesan",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Shaved parmesan",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-egg": {
+    "file": "/img/ing-egg",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "A fried egg",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-avocado": {
+    "file": "/img/ing-avocado",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Half an avocado",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-beetroot": {
+    "file": "/img/ing-beetroot",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Beetroot",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-feta": {
+    "file": "/img/ing-feta",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Feta",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-mushroom": {
+    "file": "/img/ing-mushroom",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Mushrooms",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-capsicum": {
+    "file": "/img/ing-capsicum",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Chargrilled capsicum",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-bagel": {
+    "file": "/img/ing-bagel",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "A seeded bagel",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-bacon": {
+    "file": "/img/ing-bacon",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Chargrilled bacon",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "ing-cheese": {
+    "file": "/img/ing-cheese",
+    "widths": [
+      120,
+      180,
+      360
+    ],
+    "width": 360,
+    "height": 360,
+    "alt": "Melted cheese",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Cut out from a generated ingredient flat-lay (edges defringed, eroded 1.5px, feathered 0.5px) and set on cream"
+  },
+  "photo-berry-bliss": {
+    "file": "/img/photo-berry-bliss",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "Berry Bliss smoothie on the terrazzo table",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Uber Eats photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-bruschetta": {
+    "file": "/img/photo-bruschetta",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "Bruschetta on rye sourdough",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Uber Eats photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-caesar-salad": {
+    "file": "/img/photo-caesar-salad",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "Caesar Salad",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Uber Eats photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-chilli-eggs": {
+    "file": "/img/photo-chilli-eggs",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "Chilli Eggs: chilli scrambled eggs with cherry tomatoes, parmesan and chilli jam",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Uber Eats photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-iced-latte": {
+    "file": "/img/photo-iced-latte",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "Iced latte on the terrazzo table",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Uber Eats photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-iced-matcha": {
+    "file": "/img/photo-iced-matcha",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "Iced matcha on the terrazzo table",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Uber Eats photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-mediterranean-melt": {
+    "file": "/img/photo-mediterranean-melt",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "Mediterranean Melt bagel",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Uber Eats photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-mediterranean-omelette": {
+    "file": "/img/photo-mediterranean-omelette",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "Mediterranean Omelette on sourdough",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Uber Eats photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-peanut-butter-banana": {
+    "file": "/img/photo-peanut-butter-banana",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "Peanut Butter and Banana smoothie",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Uber Eats photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-smashed-avocado": {
+    "file": "/img/photo-smashed-avocado",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "Smashed Avocado with beetroot hummus and feta",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Uber Eats photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-steak-sandwich": {
+    "file": "/img/photo-steak-sandwich",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "Steak Sandwich with chips",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Uber Eats photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-the-double": {
+    "file": "/img/photo-the-double",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "The Double: bacon, sausage and egg bagel",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Uber Eats photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-storefront": {
+    "file": "/img/photo-storefront",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1125
+    ],
+    "width": 1125,
+    "height": 1500,
+    "alt": "Le Bon's shopfront at Dernancourt Shopping Centre",
+    "source": "google",
+    "demo": true
+  },
+  "photo-cappuccino-chai": {
+    "file": "/img/photo-cappuccino-chai",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "A cappuccino and a chai latte on an outdoor table",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Google photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-eggs-benedict": {
+    "file": "/img/photo-eggs-benedict",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "Eggs Benedict with hollandaise",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Google photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-cinnamon-waffles": {
+    "file": "/img/photo-cinnamon-waffles",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400,
+      1600
+    ],
+    "width": 1600,
+    "height": 1280,
+    "alt": "Waffles with ice cream and Biscoff",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's own Google photo, re-lit and sharpened by an image tool (same dish, plate and plating); original kept in _reference/"
+  },
+  "photo-minty-matcha": {
+    "file": "/img/photo-minty-matcha",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400
+    ],
+    "width": 1400,
+    "height": 1133,
+    "alt": "Minty Matcha smoothie on the terrazzo table",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Generated from Le Bon's real iced matcha photo"
+  },
+  "photo-salted-caramel": {
+    "file": "/img/photo-salted-caramel",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400
+    ],
+    "width": 1400,
+    "height": 1133,
+    "alt": "Salted Caramel shake on the terrazzo table",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Generated from Le Bon's real iced matcha photo"
+  },
+  "photo-labneh-eggs": {
+    "file": "/img/photo-labneh-eggs",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400
+    ],
+    "width": 1400,
+    "height": 1133,
+    "alt": "Labneh Eggs with pine nuts, mint and sumac",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Generated in Le Bon's real plating style"
+  },
+  "photo-bon-breakfast": {
+    "file": "/img/photo-bon-breakfast",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400
+    ],
+    "width": 1400,
+    "height": 1133,
+    "alt": "Bon Breakfast: eggs, bacon, sausage, mushroom, tomato, hash brown and beans",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Generated in Le Bon's real plating style"
+  },
+  "photo-falafel-feast": {
+    "file": "/img/photo-falafel-feast",
+    "widths": [
+      240,
+      320,
+      480,
+      640,
+      900,
+      1400
+    ],
+    "width": 1400,
+    "height": 1133,
+    "alt": "Falafel Feast on beetroot hummus with fattoush",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Generated in Le Bon's real plating style"
+  },
+  "trail-smashed-avocado": {
+    "file": "/img/trail-smashed-avocado",
+    "widths": [
+      160,
+      240,
+      400,
+      800
+    ],
+    "width": 800,
+    "height": 800,
+    "alt": "Smashed Avocado on sourdough with beetroot hummus and feta",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's enhanced photo, background removed and defringed for the home Explore trail"
+  },
+  "trail-chilli-eggs": {
+    "file": "/img/trail-chilli-eggs",
+    "widths": [
+      160,
+      240,
+      400,
+      800
+    ],
+    "width": 800,
+    "height": 800,
+    "alt": "Chilli Eggs with cherry tomatoes and shaved parmesan",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's enhanced photo, background removed and defringed for the home Explore trail"
+  },
+  "trail-iced-latte": {
+    "file": "/img/trail-iced-latte",
+    "widths": [
+      160,
+      240,
+      400,
+      800
+    ],
+    "width": 800,
+    "height": 800,
+    "alt": "An iced latte in Le Bon's ribbed glass",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's enhanced photo, background removed and defringed for the home Explore trail"
+  },
+  "trail-biscoff-waffle": {
+    "file": "/img/trail-biscoff-waffle",
+    "widths": [
+      160,
+      240,
+      400,
+      800
+    ],
+    "width": 800,
+    "height": 800,
+    "alt": "Waffles with ice cream and Biscoff",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's enhanced photo, background removed and defringed for the home Explore trail"
+  },
+  "trail-berry-bliss": {
+    "file": "/img/trail-berry-bliss",
+    "widths": [
+      160,
+      240,
+      400,
+      800
+    ],
+    "width": 800,
+    "height": 800,
+    "alt": "Berry Bliss smoothie in Le Bon's ribbed glass",
+    "source": "ai-edit",
+    "demo": true,
+    "note": "Le Bon's enhanced photo, background removed and defringed for the home Explore trail"
+  },
+  "cut-matcha-whisked": {
+    "file": "/img/cut-matcha-whisked",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Whisked matcha",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-milk": {
+    "file": "/img/cut-milk",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "A jug of milk",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-coffee-beans": {
+    "file": "/img/cut-coffee-beans",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Coffee beans",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-espresso": {
+    "file": "/img/cut-espresso",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "A shot of espresso",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-strawberries": {
+    "file": "/img/cut-strawberries",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Strawberries",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-blueberries": {
+    "file": "/img/cut-blueberries",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Blueberries",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-raspberries": {
+    "file": "/img/cut-raspberries",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Raspberries",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-blackberries": {
+    "file": "/img/cut-blackberries",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Blackberries",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-honey": {
+    "file": "/img/cut-honey",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Honey",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-banana": {
+    "file": "/img/cut-banana",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "A ripe banana",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-peanut-butter": {
+    "file": "/img/cut-peanut-butter",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Peanut butter",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-yoghurt": {
+    "file": "/img/cut-yoghurt",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Natural yoghurt",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-spinach": {
+    "file": "/img/cut-spinach",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Baby spinach",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-mint": {
+    "file": "/img/cut-mint",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Fresh mint",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-oat-milk": {
+    "file": "/img/cut-oat-milk",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Oat milk and rolled oats",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-caramel": {
+    "file": "/img/cut-caramel",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Caramel sauce",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-ice-cream": {
+    "file": "/img/cut-ice-cream",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Vanilla ice cream",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-matcha-powder": {
+    "file": "/img/cut-matcha-powder",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Matcha powder",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-ice": {
+    "file": "/img/cut-ice",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Ice cubes",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "cut-sea-salt": {
+    "file": "/img/cut-sea-salt",
+    "widths": [
+      160,
+      240,
+      360,
+      480
+    ],
+    "width": 480,
+    "height": 480,
+    "alt": "Sea salt flakes",
+    "source": "ai-new",
+    "demo": true,
+    "note": "Transparent cut-out from a generated ingredient flat-lay (defringed, no halo) with a baked soft contact shadow"
+  },
+  "ig-latte-s": {
+    "file": "/img/ig-latte-s",
+    "widths": [
+      160,
+      240,
+      320,
+      480,
+      720
+    ],
+    "width": 720,
+    "height": 720,
+    "alt": "A flat white with tulip latte art on the marble bar",
+    "source": "instagram",
+    "demo": true,
+    "note": "Le Bon's own Instagram video; the sharpest frame of the shot, cropped and given the site's cinematic grade"
+  },
+  "ig-brunch-p": {
+    "file": "/img/ig-brunch-p",
+    "widths": [
+      320,
+      480,
+      640,
+      720
+    ],
+    "width": 720,
+    "height": 900,
+    "alt": "A big breakfast plate with eggs, bacon and roast tomatoes, outside the café window",
+    "source": "instagram",
+    "demo": true,
+    "note": "Le Bon's own Instagram video; the sharpest frame of the shot, cropped and given the site's cinematic grade"
+  },
+  "ig-brunch-s": {
+    "file": "/img/ig-brunch-s",
+    "widths": [
+      160,
+      240,
+      320,
+      480,
+      720
+    ],
+    "width": 720,
+    "height": 720,
+    "alt": "A big breakfast plate with eggs, bacon and roast tomatoes, outside the café window",
+    "source": "instagram",
+    "demo": true,
+    "note": "Le Bon's own Instagram video; the sharpest frame of the shot, cropped and given the site's cinematic grade"
+  },
+  "ig-pancakes-p": {
+    "file": "/img/ig-pancakes-p",
+    "widths": [
+      320,
+      480,
+      640,
+      720
+    ],
+    "width": 720,
+    "height": 900,
+    "alt": "Blueberry pancakes with cream and fairy floss",
+    "source": "instagram",
+    "demo": true,
+    "note": "Le Bon's own Instagram video; the sharpest frame of the shot, cropped and given the site's cinematic grade"
+  },
+  "ig-pancakes-s": {
+    "file": "/img/ig-pancakes-s",
+    "widths": [
+      160,
+      240,
+      320,
+      480,
+      720
+    ],
+    "width": 720,
+    "height": 720,
+    "alt": "Blueberry pancakes with cream and fairy floss",
+    "source": "instagram",
+    "demo": true,
+    "note": "Le Bon's own Instagram video; the sharpest frame of the shot, cropped and given the site's cinematic grade"
+  },
+  "ig-takeaway-s": {
+    "file": "/img/ig-takeaway-s",
+    "widths": [
+      160,
+      240,
+      320,
+      480,
+      720
+    ],
+    "width": 720,
+    "height": 720,
+    "alt": "A Le Bon takeaway cup held up to a rainy window",
+    "source": "instagram",
+    "demo": true,
+    "note": "Le Bon's own Instagram video; the sharpest frame of the shot, cropped and given the site's cinematic grade"
+  },
+  "footer-final-wide": {
+    "file": "/img/footer-final-wide",
+    "widths": [
+      800,
+      1200,
+      1672
+    ],
+    "width": 1672,
+    "height": 740,
+    "alt": "Illustration of Le Bon Coffee House & Bar's shopfront in Dernancourt",
+    "source": "client",
+    "demo": true,
+    "note": "Client-supplied illustration (footer-final.png), lettering and logo drawn in by the client; cropped only"
+  },
+  "footer-final-phone": {
+    "file": "/img/footer-final-phone",
+    "widths": [
+      390,
+      780,
+      1080
+    ],
+    "width": 1080,
+    "height": 810,
+    "alt": "Illustration of Le Bon Coffee House & Bar's shopfront in Dernancourt",
+    "source": "client",
+    "demo": true,
+    "note": "Client-supplied illustration (footer-final.png), lettering and logo drawn in by the client; cropped only"
+  },
+  "about-brunch": {
+    "file": "/img/about-brunch",
+    "widths": [
+      640,
+      960,
+      1280,
+      1536
+    ],
+    "width": 1536,
+    "height": 1024,
+    "alt": "A brunch table by the window: smashed avocado and labneh eggs on sourdough, and a flat white",
+    "source": "ai-new",
+    "demo": true,
+    "note": "AI image (Codex), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+  },
+  "about-pour": {
+    "file": "/img/about-pour",
+    "widths": [
+      400,
+      640,
+      900
+    ],
+    "width": 900,
+    "height": 1350,
+    "alt": "Espresso pouring from the portafilter into a white cup on the machine",
+    "source": "ai-new",
+    "demo": true,
+    "note": "AI image (Codex), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+  },
+  "about-0730": {
+    "file": "/img/about-0730",
+    "widths": [
+      400,
+      640,
+      900,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "A latte with leaf art on the counter in the early sun, a croissant behind",
+    "source": "ai-new",
+    "demo": true,
+    "note": "AI image (Codex), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+  },
+  "about-1000": {
+    "file": "/img/about-1000",
+    "widths": [
+      640,
+      960,
+      1280
+    ],
+    "width": 1280,
+    "height": 853,
+    "alt": "Chilli scrambled eggs and cherry tomatoes on sourdough, a hand reaching for the fork",
+    "source": "ai-new",
+    "demo": true,
+    "note": "AI image (Codex), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+  },
+  "about-1230": {
+    "file": "/img/about-1230",
+    "widths": [
+      400,
+      640,
+      900,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "The cabinet: ham and cheese croissants, banana bread and smoked salmon bagels",
+    "source": "ai-new",
+    "demo": true,
+    "note": "AI image (Codex), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+  },
+  "about-1500": {
+    "file": "/img/about-1500",
+    "widths": [
+      400,
+      640,
+      900,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536,
+    "alt": "An iced latte in a fluted glass with a striped straw, under a woven pendant",
+    "source": "ai-new",
+    "demo": true,
+    "note": "AI image (Codex), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+  },
+  "about-spread": {
+    "file": "/img/about-spread",
+    "widths": [
+      800,
+      1200,
+      1536
+    ],
+    "width": 1536,
+    "height": 512,
+    "alt": "A shared table from above: a croissant passed across, labneh eggs, fattoush, banana bread and two coffees",
+    "source": "ai-new",
+    "demo": true,
+    "note": "AI image (Codex), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+  }
+}

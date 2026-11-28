@@ -1,0 +1,383 @@
+/* ───────────────────────── /book: "Set your table" ─────────────────────────
+   A sentence with editable tokens on the left, a live top-down table on the
+   right (above the form on small screens). */
+
+.bk {
+  padding-block: clamp(2rem, 5vw, 4rem) var(--rhythm);
+}
+.bk-grid {
+  display: grid;
+  grid-template-areas: "head" "scene" "form";
+  gap: clamp(1.75rem, 4vw, 2.75rem);
+}
+.bk-head {
+  grid-area: head;
+}
+.bk-head .pg-h1 {
+  margin-block: 0.9rem 1rem;
+}
+.bk-scene {
+  grid-area: scene;
+  width: min(100%, 440px);
+  margin-inline: auto;
+}
+.bk-form {
+  grid-area: form;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .bk-grid {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    grid-template-areas: "head scene" "form scene";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(3rem, 6vw, 6rem);
+  }
+  .bk-scene {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    width: min(100%, 600px);
+    margin: 0 0 0 auto;
+  }
+}
+
+/* the sentence */
+.bk-sentence {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 144, "WONK" 0;
+  font-weight: 450;
+  font-size: clamp(1.7rem, 3.3vw, 2.7rem);
+  line-height: 1.55;
+  letter-spacing: -0.03em;
+}
+.bk-sentence--done {
+  line-height: 1.3;
+}
+.bk-sentence--done b {
+  font-weight: 500;
+  color: var(--color-accent);
+}
+.bk-token {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  vertical-align: baseline;
+  border-bottom: 2px solid var(--color-accent-line);
+  color: var(--color-accent);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.bk-token-btn {
+  padding-inline: 0.12em;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bk-token-btn:hover,
+.bk-token-btn[aria-expanded="true"] {
+  background: rgb(169 204 227 / 0.28);
+  border-color: var(--color-accent);
+}
+.bk-token-btn[data-empty] {
+  color: rgb(20 39 58 / 0.42);
+}
+.bk-token[data-invalid],
+.bk-token:has([aria-invalid="true"]) {
+  border-color: #b4534a;
+  background: rgb(180 83 74 / 0.08);
+}
+.bk-stepper {
+  gap: 0;
+  white-space: nowrap;
+}
+.bk-stepper button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--color-ink);
+  transition: background-color 0.2s;
+}
+.bk-stepper button:hover:not(:disabled) {
+  background: rgb(169 204 227 / 0.45);
+}
+.bk-stepper button:disabled {
+  opacity: 0.3;
+}
+.bk-token-value {
+  min-width: 3.9em;
+  text-align: center;
+}
+/* the name grows with what is typed: the input and a hidden copy share one grid cell */
+.bk-name {
+  display: inline-grid;
+  max-width: 100%;
+  vertical-align: baseline;
+}
+.bk-name::after,
+.bk-name input {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding-inline: 0.12em;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.bk-name::after {
+  content: attr(data-value);
+  visibility: hidden;
+  white-space: pre;
+  overflow: hidden;
+}
+.bk-name input {
+  width: 100%;
+  background: transparent;
+  color: var(--color-accent);
+}
+.bk-name input::placeholder {
+  color: rgb(20 39 58 / 0.42);
+}
+.bk-token :focus-visible,
+.bk-token-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* errors */
+.bk-errors:not(:empty) {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.9rem;
+}
+.bk-error {
+  font-size: 0.88rem;
+  font-weight: 550;
+  color: #a3423a;
+}
+
+/* the picker tray */
+.bk-tray-scrim {
+  display: none;
+}
+.bk-tray-panel {
+  margin-top: 1.1rem;
+  padding: 1rem 1.1rem 1.15rem;
+  border: 1px solid var(--hair);
+  border-radius: 16px;
+  background: #fff;
+  animation: bk-tray-in 0.32s var(--ease-out) both;
+}
+.bk-tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+.bk-tray-title {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.bk-tray-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px -8px 0;
+  border-radius: 50%;
+  color: rgb(20 39 58 / 0.6);
+}
+.bk-tray-close:hover {
+  color: var(--color-ink);
+}
+.bk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.bk-chip {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(20 39 58 / 0.16);
+  font-size: 0.92rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.bk-chip:hover:not(:disabled) {
+  background: var(--color-sky-soft);
+}
+.bk-chip[aria-pressed="true"] {
+  background: var(--color-ink);
+  box-shadow: none;
+  color: #fff;
+}
+.bk-chip:disabled {
+  box-shadow: inset 0 0 0 1px rgb(20 39 58 / 0.08);
+  color: rgb(20 39 58 / 0.3);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.bk-slot-group + .bk-slot-group {
+  margin-top: 0.9rem;
+}
+.bk-slot-label {
+  margin-bottom: 0.45rem;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(20 39 58 / 0.6);
+}
+@keyframes bk-tray-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+/* phones: the pickers open as bottom sheets */
+@media (max-width: 767px) {
+  .bk-tray {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+  }
+  .bk-tray-scrim {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: rgb(20 39 58 / 0.42);
+  }
+  .bk-tray-panel {
+    position: absolute;
+    inset: auto 0 0;
+    max-height: 80svh;
+    margin: 0;
+    padding: 1.1rem 1.25rem max(1.4rem, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    animation-name: bk-sheet-in;
+  }
+}
+@keyframes bk-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* the smaller fields */
+.bk-fields {
+  display: grid;
+  gap: 1.1rem 1.75rem;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+@media (min-width: 560px) {
+  .bk-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bk-field--wide {
+    grid-column: 1 / -1;
+  }
+}
+.bk-field label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgb(20 39 58 / 0.75);
+}
+.bk-field label span {
+  font-weight: 450;
+  color: rgb(20 39 58 / 0.55);
+}
+.bk-field input {
+  width: 100%;
+  height: 44px;
+  border-bottom: 1.5px solid rgb(20 39 58 / 0.25);
+  background: transparent;
+  font-size: 1rem;
+  color: var(--color-ink);
+  transition: border-color 0.2s;
+}
+.bk-field input::placeholder {
+  color: rgb(20 39 58 / 0.4);
+}
+.bk-field input:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 1.5px 0 var(--color-accent);
+}
+.bk-field input[aria-invalid="true"] {
+  border-color: #b4534a;
+}
+.bk-field .bk-error {
+  margin-top: 0.35rem;
+}
+.bk-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+.bk-submit-btn {
+  min-height: 52px;
+  padding-inline: 1.6rem;
+  font-size: 1rem;
+}
+.bk-received {
+  margin-top: 1.1rem;
+  font-size: 1.05rem;
+  color: rgb(20 39 58 / 0.82);
+}
+.bk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+.bk-demo {
+  max-width: 56ch;
+  margin-top: 1.4rem;
+}
+
+
+/* changing tab: the new form and its scene fade and slide in */
+.bk-swap {
+  animation: bk-swap 0.55s var(--ease-kumo) both;
+}
+.bk-swap .bk-scene {
+  animation: bk-swap-scene 0.7s var(--ease-kumo) both;
+}
+@keyframes bk-swap {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bk-swap-scene {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bk-swap,
+  .bk-swap .bk-scene {
+    animation: none;
+  }
+}
+
+/* phones: the sentence breaks at fixed points (A table for [guests] / on [day] at [time], / under the name
+   [name].), so it wraps the same in the fallback font and the web font (no shift when the font arrives) */
+.bk-br {
+  display: none;
+}
+@media (max-width: 639px) {
+  .bk-br {
+    display: inline;
+  }
+}
