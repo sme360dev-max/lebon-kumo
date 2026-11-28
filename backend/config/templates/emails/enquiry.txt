@@ -1,0 +1,14 @@
+New {{ kind|lower }} quote request {{ e.reference }}
+
+{{ e.summary }}
+When:   {{ date_long }}, {{ time_label }} ({{ when_label }})
+People: {{ e.people }}
+{% for name, value in details %}{{ name }}: {{ value }}
+{% endfor %}Phone:  {{ e.phone }}
+Email:  {{ e.email|default:"-" }}
+Notes:  {{ e.notes|default:"-" }}
+
+Nothing is booked yet: call with a quote, then set the status in the admin.
+{{ admin_url }}
+
+Received {{ received }} (Adelaide time) through the Le Bon website.

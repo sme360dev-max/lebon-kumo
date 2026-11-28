@@ -15,7 +15,8 @@ import {
   validateBooking,
 } from "@/lib/booking";
 import { business } from "@/lib/content";
-import { type SavedBooking, saveBooking } from "@/lib/store";
+import { type SavedBooking, submitBooking } from "@/lib/store";
+import { live } from "@/lib/api";
 import { TABLE_GUESTS, draftGuests, readDraft, saveDraft } from "@/lib/book-draft";
 import { BookScene } from "@/components/BookScene";
 import { goToBookTab } from "@/components/BookTabs";
@@ -40,7 +41,8 @@ const noSubscription = () => () => {};
  * seats 1-8: from 6 a card suggests a function (once a visit, dismissible), and
  * trying a 9th guest stops at 8, a guest waits at the edge of the scene and the
  * card offers the switch. What's typed carries over to the other tabs.
- * Validation is lib/booking's; nothing is sent anywhere in this demo.
+ * Validation is lib/booking's (the backend checks the same rules). Live, the request goes to the café
+ * (lib/store submitBooking); in the demo it stays in this browser.
  */
 export function BookingTable() {
   const uid = useId();
@@ -51,6 +53,8 @@ export function BookingTable() {
   const [errors, setErrors] = useState<BookingErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [confirmed, setConfirmed] = useState<SavedBooking | null>(null);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState("");
   const [picker, setPicker] = useState<Picker>(null);
   // "today" is only known in the browser (the page is pre-built)
   const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
@@ -111,10 +115,12 @@ export function BookingTable() {
     return () => document.removeEventListener("keydown", onKey);
   }, [picker]);
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (sending) return;
     setSubmitted(true);
     setPicker(null);
+    setFailed("");
     const result = validateBooking(values);
     if (!result.ok) {
       setErrors(result.errors);
@@ -123,7 +129,14 @@ export function BookingTable() {
       return;
     }
     setErrors({});
-    setConfirmed(saveBooking(result.booking));
+    setSending(true);
+    const sent = await submitBooking(result.booking);
+    setSending(false);
+    if (sent.ok) return setConfirmed(sent.saved);
+    // the server's own checks (live): per field when it names one, else one line
+    const serverErrors = Object.fromEntries(Object.entries(sent.errors).filter(([field]) => order.includes(field as BookingField))) as BookingErrors;
+    setErrors(serverErrors);
+    if (Object.keys(serverErrors).length === 0) setFailed(sent.error);
   };
 
   const describe = (field: BookingField) => (errors[field] ? `${uid}-${field}-error` : undefined);
@@ -181,13 +194,23 @@ export function BookingTable() {
               Add to calendar (.ics)
             </a>
           </div>
-          <p className="pg-quiet bk-demo">
-            Demo only: this request stayed in your browser and was not sent to the café. Reference {confirmed.reference}. To book for real, call{" "}
-            <a href={business.phoneHref} className="underline underline-offset-4">
-              {business.phone}
-            </a>
-            .
-          </p>
+          {live ? (
+            <p className="pg-quiet bk-demo">
+              Sent to Le Bon. Reference {confirmed.reference}. The team will call to confirm; questions in the meantime:{" "}
+              <a href={business.phoneHref} className="underline underline-offset-4">
+                {business.phone}
+              </a>
+              .
+            </p>
+          ) : (
+            <p className="pg-quiet bk-demo">
+              Demo only: this request stayed in your browser and was not sent to the café. Reference {confirmed.reference}. To book for real, call{" "}
+              <a href={business.phoneHref} className="underline underline-offset-4">
+                {business.phone}
+              </a>
+              .
+            </p>
+          )}
         </div>
       </div>
     );
@@ -397,10 +420,15 @@ export function BookingTable() {
         </div>
 
         <div className="bk-submit">
-          <button type="submit" className="pill pill-ink bk-submit-btn" data-testid="booking-submit">
-            Reserve this table
+          <button type="submit" className="pill pill-ink bk-submit-btn" disabled={sending} aria-busy={sending} data-testid="booking-submit">
+            {sending ? "Sending…" : "Reserve this table"}
           </button>
-          <p className="pg-quiet">Demo form: nothing is sent.</p>
+          {failed && (
+            <p className="bk-error" role="alert" data-testid="booking-error">
+              {failed}
+            </p>
+          )}
+          <p className="pg-quiet">{live ? "The café calls to confirm every table." : "Demo form: nothing is sent."}</p>
         </div>
       </form>
     </div>

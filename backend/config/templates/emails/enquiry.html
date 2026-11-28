@@ -1,0 +1,32 @@
+{% extends "emails/base.html" %}
+{% block title %}New {{ kind|lower }} quote request · {{ e.reference }}{% endblock %}
+{% block preheader %}{{ e.summary }} · {{ date_long }}, {{ time_label }}. Call back with a quote.{% endblock %}
+{% block eyebrow %}{{ kind }} quote request · {{ e.reference }}{% endblock %}
+{% block heading %}{{ e.summary }}{% endblock %}
+{% block subheading %}{{ people_label }} · call back with a quote.{% endblock %}
+{% block content %}
+{% include "emails/_parts.html" with part="date" day=e.date.day month=month label=when_label title=date_long line=time_people %}
+{% if details %}
+<tr><td style="padding:18px 32px 0;">
+  <p style="margin:0 0 10px; font-family:Arial,Helvetica,sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#5f7186;">What they chose</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #dbe6ef;">
+    {% for name, value in details %}
+    <tr>
+      <td style="padding:12px 0; border-bottom:1px solid #dbe6ef; font-family:Arial,Helvetica,sans-serif; font-size:15px; color:#14273a;">{{ name }}</td>
+      <td align="right" style="padding:12px 0; border-bottom:1px solid #dbe6ef; font-family:Arial,Helvetica,sans-serif; font-size:15px; font-weight:bold; color:#1d4466;">{{ value }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</td></tr>
+{% endif %}
+<tr><td style="padding:18px 32px 0;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #dbe6ef;">
+    {% include "emails/_parts.html" with part="row" label="Phone" value=e.phone href=phone_href %}
+    {% include "emails/_parts.html" with part="row" label="Email" value=e.email href=email_href %}
+    {% include "emails/_parts.html" with part="quote" label="Notes" text=e.notes %}
+  </table>
+</td></tr>
+{% include "emails/_parts.html" with part="button" href=admin_url text="Open the request" %}
+{% include "emails/_parts.html" with part="note" strong="Nothing is booked yet." text="Call with a quote, then set the status (Contacted, Confirmed or Cancelled) in the admin." %}
+{% endblock %}
+{% block footer %}Received {{ received }} (Adelaide time) through the Le Bon website.{% endblock %}

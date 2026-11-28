@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { passportRules } from "@/lib/content";
+import { live } from "@/lib/api";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PassportBook } from "@/components/PassportBook";
 
@@ -21,7 +22,9 @@ const faq = [
   [`How many stamps for a ${passportRules.reward}?`, `${passportRules.stampsForReward} stamps = one ${passportRules.reward}.`],
   ["What happens when I redeem?", "Redeeming the coffee resets the passport to zero, and a fresh passport is ready straight away."],
   ["Can I collect more than eight stamps?", "A full passport stays full until it is redeemed: extra purchases don't spill over onto the next one."],
-  ["Is the Passport live?", "Not yet. This is a working demo: stamps are saved in this browser only, and the programme is a proposal with terms to be confirmed with Le Bon."],
+  live
+    ? ["Where are my stamps kept?", "On your Le Bon account: sign in on any device to see them. Every pickup order you place here adds one."]
+    : ["Is the Passport live?", "Not yet. This is a working demo: stamps are saved in this browser only, and the programme is a proposal with terms to be confirmed with Le Bon."],
 ] as const;
 
 export default function PassportPage() {
@@ -63,7 +66,7 @@ export default function PassportPage() {
         </div>
 
         <p className="pg-quiet pp-terms">
-          Proposed programme. Terms to be confirmed with Le Bon. Placing a demo order from the{" "}
+          Proposed programme. Terms to be confirmed with Le Bon. Placing {live ? "a pickup order" : "a demo order"} from the{" "}
           <Link href="/menu/" className="underline underline-offset-4">
             menu
           </Link>{" "}

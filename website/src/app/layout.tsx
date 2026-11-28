@@ -15,8 +15,9 @@ import "./places.css";
 import "./account.css";
 import "./login.css";
 import "./functions.css";
-import { business, siteUrl } from "@/lib/content";
+import { business, indexable, siteUrl } from "@/lib/content";
 import { CartDrawer } from "@/components/CartDrawer";
+import { LiveSync } from "@/components/LiveSync";
 import { CartButton } from "@/components/CartButton";
 import { Footer } from "@/components/Footer";
 import { NavPill } from "@/components/NavPill";
@@ -67,8 +68,8 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", title: "Le Bon Coffee House & Bar", description, images: ["/og.jpg"] },
   formatDetection: { telephone: true, address: true },
-  // a client demo: keep it out of search engines
-  robots: { index: false, follow: false },
+  // hidden from search engines until NEXT_PUBLIC_SITE_URL names the real address (lib/content)
+  robots: { index: indexable, follow: indexable },
 };
 
 export const viewport: Viewport = {
@@ -120,6 +121,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <CartButton floating />
         <CartDrawer />
+        <LiveSync />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>

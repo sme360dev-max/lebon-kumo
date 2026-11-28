@@ -6,6 +6,7 @@ A pitch demo for Le Bon (Dernancourt, SA) built by B&H Digital. Static Next.js s
 
 ```bash
 npm ci
+cp .env.example .env.local   # live: talks to the backend at http://127.0.0.1:8000
 npm run dev        # http://localhost:3210
 ```
 
@@ -57,10 +58,14 @@ tool from the real photo (same dish, plate and plating), tagged `ai-edit`; origi
 Ingredient tiles are clean cut-outs (`isolateCentre` + `defringe`: colour decontamination, 1.5px erode, 0.5px feather)
 centred on cream (`onCream`).
 
-## Demo-only features
+## Live and demo
 
-Cart, booking, accounts and the Le Bon Passport run in the visitor's browser only. Nothing is sent, ordered or
-charged, and each one says so on screen. The real ordering link goes to Uber Eats.
+With `NEXT_PUBLIC_API_BASE_URL` set at build time (`.env.local`, or the host's env), the site is live: accounts,
+table bookings, function / catering quote requests, pickup orders (paid at the counter) and the Le Bon Passport go to
+the Django backend in `../backend`, and menu prices and sold-out items come from its admin (`src/lib/api.ts`,
+`src/lib/store.ts`, `src/components/LiveSync.tsx`). Without it, or with `npm run build:demo`, everything runs in the
+visitor's browser only, nothing is sent, ordered or charged, and each feature says so on screen. The e2e tests run
+the demo; `npm run gate` builds it.
 
 **Add to Apple Wallet (UI only).** /passport and the signed-in account panel show the badge; it opens a sheet with
 a Wallet-style preview of the member's pass. "Add" calls `walletService.addPass(member)` (`src/lib/wallet.ts`). The

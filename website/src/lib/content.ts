@@ -320,4 +320,10 @@ export const favourites: MenuItem[] = siteData.favourites.map((ref) => {
 
 export const allImages: ImageAsset[] = Object.keys(imagesData).map(image);
 
-export const siteUrl = "https://lebon.example";
+/**
+ * The public address (NEXT_PUBLIC_SITE_URL at build time, e.g. https://lebon.pages.dev). Set, the site
+ * is indexable and the sitemap / share images point there; unset, it stays a hidden preview (noindex).
+ */
+const publicUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "");
+export const siteUrl = publicUrl || "https://lebon.example";
+export const indexable = publicUrl !== "";

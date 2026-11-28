@@ -1,0 +1,42 @@
+{% comment %}
+Building blocks the alerts share, included with `with` arguments:
+  {% include "emails/_parts.html" with part="date" day=.. month=.. label=.. title=.. line=.. %}
+  {% include "emails/_parts.html" with part="row" label=.. value=.. href=.. %}
+  {% include "emails/_parts.html" with part="quote" label=.. text=.. %}
+  {% include "emails/_parts.html" with part="button" href=.. text=.. %}
+  {% include "emails/_parts.html" with part="note" strong=.. text=.. %}
+{% endcomment %}{% if part == "date" %}<tr><td style="padding:26px 32px 6px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td width="84" valign="top" style="padding-right:18px;">
+        <table role="presentation" width="84" cellpadding="0" cellspacing="0" border="0" style="background-color:#e3eff7; border-radius:14px;">
+          <tr><td align="center" style="padding:12px 0 2px; font-family:Georgia,'Times New Roman',serif; font-size:34px; line-height:36px; font-weight:bold; color:#14273a;">{{ day }}</td></tr>
+          <tr><td align="center" style="padding:0 0 12px; font-family:Arial,Helvetica,sans-serif; font-size:11px; letter-spacing:2px; font-weight:bold; color:#1d4466;">{{ month }}</td></tr>
+        </table>
+      </td>
+      <td valign="middle">
+        <p style="margin:0; font-family:Arial,Helvetica,sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#5f7186;">{{ label }}</p>
+        <p style="margin:4px 0 0; font-family:Georgia,'Times New Roman',serif; font-size:21px; line-height:27px; font-weight:bold; color:#14273a;">{{ title }}</p>
+        <p style="margin:6px 0 0; font-family:Arial,Helvetica,sans-serif; font-size:15px; line-height:22px; color:#40536a;">{{ line }}</p>
+      </td>
+    </tr>
+  </table>
+</td></tr>{% elif part == "row" %}<tr>
+  <td width="110" valign="top" style="padding:14px 0; border-bottom:1px solid #dbe6ef; font-family:Arial,Helvetica,sans-serif; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:#5f7186;">{{ label }}</td>
+  <td style="padding:14px 0; border-bottom:1px solid #dbe6ef; font-family:Arial,Helvetica,sans-serif; font-size:15px; line-height:22px; color:#14273a;">{% if not value %}<span style="color:#98a9b9;">Not given</span>{% elif href %}<a href="{{ href }}" style="color:#1d4466; text-decoration:none; font-weight:bold;">{{ value }}</a>{% else %}{{ value }}{% endif %}</td>
+</tr>{% elif part == "quote" %}<tr>
+  <td width="110" valign="top" style="padding:14px 0; border-bottom:1px solid #dbe6ef; font-family:Arial,Helvetica,sans-serif; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:#5f7186;">{{ label }}</td>
+  <td style="padding:14px 0; border-bottom:1px solid #dbe6ef; font-family:Arial,Helvetica,sans-serif; font-size:15px; line-height:22px; color:#14273a;">{% if text %}<span style="display:block; padding:10px 12px; background-color:#f1f6fa; border-left:3px solid #86b4d1; border-radius:4px;">{{ text|linebreaksbr }}</span>{% else %}<span style="color:#98a9b9;">None</span>{% endif %}</td>
+</tr>{% elif part == "button" %}<tr><td align="center" style="padding:28px 32px 8px;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+    <tr><td align="center" style="border-radius:999px; background-color:#14273a;">
+      <a href="{{ href }}" style="display:inline-block; padding:15px 34px; font-family:Arial,Helvetica,sans-serif; font-size:15px; font-weight:bold; color:#ffffff; text-decoration:none; border-radius:999px;">{{ text }}&nbsp;&rarr;</a>
+    </td></tr>
+  </table>
+</td></tr>{% elif part == "note" %}<tr><td style="padding:16px 32px 28px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fdf3dc; border-radius:12px;">
+    <tr><td style="padding:14px 16px; font-family:Arial,Helvetica,sans-serif; font-size:13px; line-height:19px; color:#7a5a12;">
+      <strong>{{ strong }}</strong> {{ text }}
+    </td></tr>
+  </table>
+</td></tr>{% endif %}

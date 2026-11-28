@@ -4,17 +4,21 @@ import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { auth, firstName, useSession } from "@/lib/auth";
 import { formatTime, shortDate } from "@/lib/booking";
-import { useBookings, useEnquiries } from "@/lib/store";
+import { formatCents } from "@/lib/cart";
+import { live } from "@/lib/api";
+import { useBookings, useEnquiries, useOrders } from "@/lib/store";
 
 /**
  * /account: edit the profile (name, email, phone, birthday) and see "My
- * bookings": table requests and function / catering quote requests made on
- * this device. Demo only: everything stays in this browser.
+ * bookings": table requests, function / catering quote requests and (live)
+ * pickup orders. Demo: made on this device and kept in this browser. Live: the
+ * member's own, from the backend, with the status the café set.
  */
 export function AccountPage() {
   const session = useSession();
   const bookings = useBookings();
   const enquiries = useEnquiries();
+  const orders = useOrders();
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
 
@@ -49,12 +53,22 @@ export function AccountPage() {
       createdAt: b.createdAt,
       kind: "Table",
       what: `Table for ${b.guests} on ${shortDate(b.date)} at ${formatTime(b.time)}`,
+      status: b.statusLabel,
     })),
     ...enquiries.map((e) => ({
       reference: e.reference,
       createdAt: e.createdAt,
       kind: e.kind === "function" ? "Function quote" : "Catering quote",
       what: `${e.summary}, ${shortDate(e.date)} at ${formatTime(e.time)}`,
+      status: e.statusLabel,
+    })),
+    // live: pickup orders (the server keeps them; the demo has none)
+    ...orders.map((o) => ({
+      reference: o.reference,
+      createdAt: o.createdAt,
+      kind: "Pickup order",
+      what: `${o.lines.map((line) => `${line.qty} × ${line.name}`).join(", ")} · ${formatCents(o.totalCents)}`,
+      status: o.statusLabel,
     })),
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
@@ -96,7 +110,7 @@ export function AccountPage() {
                 {saved ? "Saved." : ""}
               </p>
             </div>
-            <p className="demo-note">Demo account: saved in this browser only.</p>
+            {!live && <p className="demo-note">Demo account: saved in this browser only.</p>}
           </form>
         </section>
 
@@ -116,13 +130,16 @@ export function AccountPage() {
                   <span>
                     <span className="acct-kind">{row.kind}</span>
                     <span className="acct-what block">{row.what}</span>
+                    {row.status && <span className="acct-kind block">{row.status}</span>}
                   </span>
                   <span className="acct-ref">{row.reference}</span>
                 </li>
               ))}
             </ul>
           )}
-          <p className="demo-note mt-4">Requests made on this device. Nothing was sent to the café.</p>
+          <p className="demo-note mt-4">
+            {live ? "The café updates each request's status." : "Requests made on this device. Nothing was sent to the café."}
+          </p>
         </section>
       </div>
     </>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { business, menu, menuItems } from "@/lib/content";
+import { live } from "@/lib/api";
 import { SiteHeader } from "@/components/SiteHeader";
 import { MenuApp } from "@/components/MenuApp";
 import { OpenStatusLine } from "@/components/OpenStatus";
@@ -44,10 +45,16 @@ export default function MenuPage() {
         </Link>
       </aside>
 
-      <p className="container mnote">
-        Prices shown are Le Bon&rsquo;s Uber Eats prices (November 2026) and may differ in store. The cart on this site is a demo: to
-        order for real, use Uber Eats or call {business.phone}.
-      </p>
+      {live ? (
+        <p className="container mnote">
+          Order ahead here and pick up at the counter, where you pay. For delivery, use Uber Eats; questions, call {business.phone}.
+        </p>
+      ) : (
+        <p className="container mnote">
+          Prices shown are Le Bon&rsquo;s Uber Eats prices (November 2026) and may differ in store. The cart on this site is a demo: to
+          order for real, use Uber Eats or call {business.phone}.
+        </p>
+      )}
     </main>
   );
 }

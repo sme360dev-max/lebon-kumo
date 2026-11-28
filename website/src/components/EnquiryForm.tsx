@@ -18,7 +18,8 @@ import {
   validateEnquiry,
 } from "@/lib/functions";
 import { business } from "@/lib/content";
-import { type SavedEnquiry, saveEnquiry } from "@/lib/store";
+import { type SavedEnquiry, submitEnquiry } from "@/lib/store";
+import { live } from "@/lib/api";
 import { draftGuests, readDraft, saveDraft } from "@/lib/book-draft";
 import { IconArrowRight, IconClose, IconMinus, IconPlus } from "@/components/Icons";
 import { BookScene } from "@/components/BookScene";
@@ -37,7 +38,7 @@ const order: EnquiryField[] = ["occasion", "people", "date", "time", "package", 
 /**
  * Function or catering: a quote request in the same fill-in-the-sentence
  * style as a table booking. Nothing is confirmed: Le Bon calls back with a
- * quote. Stored in this browser only; listed under My bookings. Functions take
+ * quote. Sent to the backend when live, kept in this browser in the demo; listed under My bookings. Functions take
  * 9-40: below that a table is suggested, above it a call. What's typed carries
  * over from and to the other tabs (lib/book-draft).
  */
@@ -64,6 +65,8 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
   const [picker, setPicker] = useState<Picker>(null);
   const [submitted, setSubmitted] = useState(false);
   const [sent, setSent] = useState<SavedEnquiry | null>(null);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState("");
 
   const input = (): EnquiryInput =>
     kind === "function"
@@ -104,9 +107,11 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
     setPicker(free && time ? null : "time");
   };
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (sending) return;
     setSubmitted(true);
+    setFailed("");
     setPicker(null);
     const found = validateEnquiry(input(), isPast);
     const first = order.find((field) => found[field]);
@@ -119,7 +124,11 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
       kind === "function"
         ? { occasion, package: packages.find((p) => p.id === packageId)?.name ?? packageId }
         : { method, ...Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0).map(([id, n]) => [platters.find((p) => p.id === id)?.name ?? id, n])) };
-    setSent(saveEnquiry({ kind, summary: enquirySummary(data), people, date, time, phone: phone.trim(), email: email.trim(), notes: notes.trim(), details }));
+    setSending(true);
+    const result = await submitEnquiry({ kind, summary: enquirySummary(data), people, date, time, phone: phone.trim(), email: email.trim(), notes: notes.trim(), details });
+    setSending(false);
+    if (result.ok) setSent(result.saved);
+    else setFailed(Object.values(result.errors)[0] ?? result.error);
   };
 
   const pkg = packages.find((p) => p.id === packageId) ?? packages[0];
@@ -177,7 +186,9 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
             </button>
           </div>
           <p className="pg-quiet bk-demo">
-            Demo only: this request stayed in your browser and was not sent to the café. Reference {sent.reference}. It&rsquo;s listed under My bookings.
+            {live
+              ? `Sent to Le Bon. Reference ${sent.reference}. The team will call you with a quote; signed in, it's listed under My bookings.`
+              : `Demo only: this request stayed in your browser and was not sent to the café. Reference ${sent.reference}. It’s listed under My bookings.`}
           </p>
         </div>
       </div>
@@ -433,10 +444,15 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
         </div>
 
         <div className="bk-submit">
-          <button type="submit" className="pill pill-ink bk-submit-btn" data-testid="enquiry-submit">
-            Request a quote
+          <button type="submit" className="pill pill-ink bk-submit-btn" disabled={sending} aria-busy={sending} data-testid="enquiry-submit">
+            {sending ? "Sending…" : "Request a quote"}
           </button>
-          <p className="pg-quiet">Demo form: nothing is sent.</p>
+          {failed && (
+            <p className="bk-error" role="alert" data-testid="enquiry-error">
+              {failed}
+            </p>
+          )}
+          <p className="pg-quiet">{live ? "Nothing is booked until the café calls you back." : "Demo form: nothing is sent."}</p>
         </div>
       </form>
     </div>

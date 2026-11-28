@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { business } from "@/lib/content";
+import { live } from "@/lib/api";
 import { IconArrowRight, IconArrowUp, IconInstagram } from "@/components/Icons";
 import { DrawOnEnter } from "@/components/LineArt";
 import { FooterStorefront } from "@/components/FooterStorefront";
@@ -118,7 +119,9 @@ export function Footer() {
         </div>
       </DrawOnEnter>
       <p className="lfooter-demo">
-        Demo website: the cart, bookings, accounts and the Passport run in your browser only; menu prices are Uber Eats prices.{" "}
+        {live
+          ? "Pickup orders are paid in store. Table bookings and quotes are confirmed by phone."
+          : "Demo website: the cart, bookings, accounts and the Passport run in your browser only; menu prices are Uber Eats prices."}{" "}
         {business.barNote}
       </p>
       {/* the shopfront as a flat illustration, full width */}

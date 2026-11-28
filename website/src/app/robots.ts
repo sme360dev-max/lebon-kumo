@@ -1,9 +1,12 @@
 import type { MetadataRoute } from "next";
-import { siteUrl } from "@/lib/content";
+import { indexable, siteUrl } from "@/lib/content";
 
 export const dynamic = "force-static";
 
-/** A client demo: nothing here should be indexed (the host also sends X-Robots-Tag: noindex, see vercel.json). */
+/** Indexable once NEXT_PUBLIC_SITE_URL names the real address (lib/content); until then, a hidden preview. */
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", disallow: "/" }, sitemap: `${siteUrl}/sitemap.xml` };
+  return {
+    rules: indexable ? { userAgent: "*", allow: "/" } : { userAgent: "*", disallow: "/" },
+    sitemap: `${siteUrl}/sitemap.xml`,
+  };
 }

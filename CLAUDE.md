@@ -2,16 +2,17 @@
 
 # Le Bon: working rules
 
-- Layout: `website/` is the Next.js static site (code in `website/src/`), `scripts/` holds repo-wide commands (`make help`), and `backend/` will hold the Django API, following `D:\Data\projects\lumi-lane-version2`. Paths below are relative to `website/` unless they start with `website/` or `backend/`.
-- Backend: there is none yet. Until it lands, auth, bookings, enquiries and the Passport stay browser-only demos (localStorage). When it is added, the website reaches it only through `NEXT_PUBLIC_API_BASE_URL`, never a database directly.
-- Commit locally only. No push. Deploying is allowed to the Vercel project `le-bon` only (check `website/.vercel/project.json` says `le-bon` first); never link or deploy any other project.
+- Layout: `website/` is the Next.js static site (code in `website/src/`), `backend/` is the Django API + admin (Render free, Supabase Postgres), `scripts/` holds repo-wide commands (`make help`), following `D:\Data\projects\lumi-lane-version2`. Paths below are relative to `website/` unless they start with `website/` or `backend/`.
+- Two website modes (`src/lib/api.ts`): live when `NEXT_PUBLIC_API_BASE_URL` is set (accounts, bookings, enquiries, pickup orders and the Passport go to the backend), demo otherwise (localStorage only, as the client's original). Every feature must keep working in both; the e2e tests run the demo (`npm run build:demo`). The website reaches the backend only through that URL, never a database directly.
+- The server is the authority in live mode: it prices orders from the database, gives stamps and redeems them. Menu item ids are the website's (`<section-slug>--<name-slug>`); `backend/menu/seed.py` mirrors the website's slugify.
+- Commit locally only; the owner pushes and deploys. Hosting: website on Cloudflare Pages (root `website`, `npm run build`, output `out`, headers in `public/_headers`), backend on Render free (`backend/render.yaml`, env from `backend/.env.prod`), kept awake by the Cloudflare Worker in `scripts/keepalive/` (pings `/health/` every 5 minutes).
 - Heavy source material (`_reference/`, `scripts/ai-src/`) stays on disk and is never committed (see `.gitignore`). What ships, and is committed, is the optimised output in `public/img/` and `src/data/images.json`.
 - Images: the client's real photos come first (`_reference/v2/`, including `gpt-images/enh-*.png`, and assets derived from them). AI images are allowed only to fix a bad photo or fill a missing one, must look real (or match the illustration style they belong to), and every one is logged in `scripts/ai-manifest.json`.
 - Assets: UI graphics and motion (boards, tickets, icons, transitions, textures) are built in code. People, food and scenes come from AI images (Codex first, the Canva connector as fallback). Never hand-draw people or food in SVG: if one is missing and no AI is available, use a simple placeholder, list it in the report and move on. Log every AI image in `scripts/ai-manifest.json`.
 - Brand logos on dark backgrounds use the official white version (e.g. the Uber Eats wordmark on a navy button), never recoloured.
 - The footer illustration is the client-supplied drawing `_reference/footer-2d/footer-final.png`, with its real lettering and logo drawn in: it is only cropped (`scripts/build-footer.mjs`), never overlaid, masked, mirrored or extended, and never upscaled more than 1.15x.
 - Facts: only what is in `src/data/business.json` and `src/data/menu.json`. Never invent a founding year, an owner story, awards, hours or prices.
-- Gate before every commit: `npm run gate` in `website/` (or `make gate`): typecheck, lint, unit, build, e2e.
+- Gate before every commit: `make gate` (backend tests, then `npm run gate` in `website/`: typecheck, lint, unit, demo build, e2e).
 
 ## Design rules: never add
 

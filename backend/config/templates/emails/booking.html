@@ -1,0 +1,25 @@
+{% extends "emails/base.html" %}
+{% block title %}New table request · {{ b.name }}{% endblock %}
+{% block preheader %}{{ b.name }} · {{ date_long }}, {{ time_label }} · {{ guests_label }}. Call to confirm.{% endblock %}
+{% block eyebrow %}New table request · {{ b.reference }}{% endblock %}
+{% block heading %}{{ b.name }}{% endblock %}
+{% block subheading %}would like a table for {{ guests_label }}.{% endblock %}
+{% block content %}
+{% include "emails/_parts.html" with part="date" day=b.date.day month=month label=when_label title=date_long line=time_guests %}
+<tr><td style="padding:18px 32px 0;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #dbe6ef;">
+    {% include "emails/_parts.html" with part="row" label="Phone" value=b.phone href=phone_href %}
+    {% include "emails/_parts.html" with part="row" label="Email" value=b.email href=email_href %}
+    {% include "emails/_parts.html" with part="row" label="Member" value=member %}
+    {% include "emails/_parts.html" with part="quote" label="Notes" text=b.notes %}
+  </table>
+</td></tr>
+{% include "emails/_parts.html" with part="button" href=admin_url text="Confirm in the admin" %}
+<tr><td align="center" style="padding:6px 32px 0; font-family:Arial,Helvetica,sans-serif; font-size:14px; color:#40536a;">
+  <a href="{{ phone_href }}" style="color:#14273a; font-weight:bold; text-decoration:none;">Call {{ b.name }}</a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="{{ list_url }}" style="color:#14273a; font-weight:bold; text-decoration:none;">All tables to confirm</a>
+</td></tr>
+{% include "emails/_parts.html" with part="note" strong="This is a request, not a confirmed booking." text="The guest is waiting for a call. Once you've spoken, set it to Confirmed: they see the status in their account." %}
+{% endblock %}
+{% block footer %}Received {{ received }} (Adelaide time) through the Le Bon website.{% endblock %}

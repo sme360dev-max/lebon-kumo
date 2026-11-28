@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { type MenuItem, formatPrice } from "@/lib/content";
 import { MAX_QTY, formatCents, toCents } from "@/lib/cart";
-import { cartActions } from "@/lib/store";
+import { cartActions, useLiveItem } from "@/lib/store";
 import { Picture } from "@/components/Picture";
 import { IconClose, IconMinus, IconPlus } from "@/components/Icons";
 
@@ -14,6 +14,8 @@ import { IconClose, IconMinus, IconPlus } from "@/components/Icons";
  */
 export function ItemSheet({ item, onClose }: { item: MenuItem; onClose: () => void }) {
   const [qty, setQty] = useState(1);
+  // live: the admin's price and today's availability (demo: menu.json)
+  const { price, available } = useLiveItem(item.id, item.price);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
   useEffect(() => {
@@ -79,7 +81,7 @@ export function ItemSheet({ item, onClose }: { item: MenuItem; onClose: () => vo
             <h2 id="item-sheet-title" className="isheet-title">
               {item.name}
             </h2>
-            <span className="isheet-price price">{formatPrice(item.price)}</span>
+            <span className="isheet-price price">{formatPrice(price)}</span>
           </div>
           {item.description && <p className="isheet-desc">{item.description}</p>}
         </div>
@@ -95,8 +97,8 @@ export function ItemSheet({ item, onClose }: { item: MenuItem; onClose: () => vo
               <IconPlus size={14} />
             </button>
           </div>
-          <button type="button" className="pill pill-ink isheet-add" onClick={add} data-testid="item-add">
-            Add to order · {formatCents(toCents(item.price) * qty)}
+          <button type="button" className="pill pill-ink isheet-add" onClick={add} disabled={!available} data-testid="item-add">
+            {available ? `Add to order · ${formatCents(toCents(price) * qty)}` : "Sold out today"}
           </button>
         </div>
       </div>

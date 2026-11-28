@@ -3,7 +3,9 @@
 import { type PointerEvent as ReactPointerEvent, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { STAMPS_FOR_REWARD, alignStampLog, canRedeem, passportNumber, stampsRemaining } from "@/lib/passport";
 import { passportRules } from "@/lib/content";
+import Link from "next/link";
 import { passportActions, stampFallback, useAccount, usePassport, usePassportHolder, useStampLog } from "@/lib/store";
+import { live } from "@/lib/api";
 import { InkDefs, PassportCover, PassportIdentity, StampPage } from "@/components/PassportParts";
 import { IconArrowRight, IconChevronLeft, IconChevronRight } from "@/components/Icons";
 import { WalletButton } from "@/components/WalletButton";
@@ -75,7 +77,8 @@ export function PassportBook() {
   const isOpen = opened || reduced; // reduced motion: the passport is simply open
   const s = isOpen ? view.s : -1;
   const side: Side = isOpen ? view.side : "R";
-  const holder = storedHolder || account?.name || "";
+  // live: the Passport belongs to the signed-in member, so it carries their name
+  const holder = (live ? account?.name : storedHolder || account?.name) || "";
   const issued = hydrated ? todayIso() : "";
   const entries = alignStampLog(log, passport.stamps, stampFallback);
 
@@ -145,10 +148,12 @@ export function PassportBook() {
     setTearing(true);
     later(
       () => {
-        passportActions.redeem();
-        setTearing(false);
-        setEnjoy(true);
-        go({ s: 1, side: "L" }); // the pages flip back to a fresh passport
+        void passportActions.redeem().then((result) => {
+          setTearing(false);
+          if (!result.ok) return;
+          setEnjoy(true);
+          go({ s: 1, side: "L" }); // the pages flip back to a fresh passport
+        });
       },
       reduced ? 0 : 900,
     );
@@ -277,6 +282,8 @@ export function PassportBook() {
                       placeholder="Your name"
                       autoComplete="name"
                       maxLength={40}
+                      readOnly={live}
+                      title={live ? "Your name comes from your account" : undefined}
                       data-testid="holder-input"
                     />
                   }
@@ -350,6 +357,27 @@ export function PassportBook() {
         <p className="pwallet-line">Keep your stamps on your phone.</p>
       </div>
 
+      {live ? (
+        <p className="pg-quiet ptools-note" data-testid="passport-live-note">
+          {account ? (
+            <>
+              Every pickup order adds a stamp. <span data-testid="redeemed-count">Free coffees redeemed: {passport.redeemed}</span>
+            </>
+          ) : (
+            <>
+              <Link href="/login/?next=/passport/" className="underline underline-offset-4">
+                Sign in
+              </Link>{" "}
+              to see your stamps, or{" "}
+              <Link href="/signup/" className="underline underline-offset-4">
+                join
+              </Link>{" "}
+              and get your first one on us.
+            </>
+          )}
+        </p>
+      ) : (
+        <>
       {/* demo tools */}
       <div className="ptools">
         <button type="button" className="pill pill-ink" onClick={addPurchase} disabled={ready || busy} data-testid="add-stamp">
@@ -368,6 +396,8 @@ export function PassportBook() {
       <p className="pg-quiet ptools-note">
         Demo tools: stamps are saved in this browser only. <span data-testid="redeemed-count">Free coffees redeemed: {passport.redeemed}</span>
       </p>
+        </>
+      )}
     </div>
   );
 }

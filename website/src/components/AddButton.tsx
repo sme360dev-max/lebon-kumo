@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { cartActions } from "@/lib/store";
+import { cartActions, useLiveItem } from "@/lib/store";
 import { IconCheck, IconPlus } from "@/components/Icons";
 
 type Props = {
@@ -15,8 +15,18 @@ type Props = {
 export function AddButton({ id, name, variant = "text", className = "" }: Props) {
   const [added, setAdded] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  // live: an item the café has marked sold out today can't be added (demo: always available)
+  const { available } = useLiveItem(id, 0);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  if (!available) {
+    return (
+      <span className={`${variant === "round" ? "add-round" : "add-text"} ${className}`} aria-label={`${name} is sold out today`} data-sold-out={id}>
+        <span>sold out</span>
+      </span>
+    );
+  }
 
   const add = () => {
     cartActions.add(id);

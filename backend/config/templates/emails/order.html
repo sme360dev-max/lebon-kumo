@@ -1,0 +1,39 @@
+{% extends "emails/base.html" %}
+{% block title %}New pickup order · {{ o.reference }}{% endblock %}
+{% block preheader %}{{ o.account.name }} · {{ item_count }} item{{ item_count|pluralize }} · {{ o.total_display }} due at pickup.{% endblock %}
+{% block eyebrow %}New pickup order · {{ o.reference }}{% endblock %}
+{% block heading %}{{ o.account.name }}{% endblock %}
+{% block subheading %}ordered {{ item_count }} item{{ item_count|pluralize }} for pickup · {{ o.total_display }} due at the counter.{% endblock %}
+{% block content %}
+<tr><td style="padding:26px 32px 0;">
+  <p style="margin:0 0 10px; font-family:Arial,Helvetica,sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#5f7186;">Items</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #dbe6ef;">
+    {% for line in lines %}
+    <tr>
+      <td width="40" valign="top" style="padding:13px 0; border-bottom:1px solid #dbe6ef; font-family:Arial,Helvetica,sans-serif; font-size:15px; font-weight:bold; color:#1d4466;">{{ line.qty }}&times;</td>
+      <td valign="top" style="padding:13px 0; border-bottom:1px solid #dbe6ef; font-family:Arial,Helvetica,sans-serif; font-size:15px; line-height:21px; color:#14273a;"><strong>{{ line.name }}</strong><br><span style="font-size:13px; color:#5f7186;">{{ line.each }} each</span></td>
+      <td align="right" valign="top" style="padding:13px 0; border-bottom:1px solid #dbe6ef; font-family:Arial,Helvetica,sans-serif; font-size:15px; color:#14273a; white-space:nowrap;">{{ line.amount }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</td></tr>
+<tr><td style="padding:14px 32px 0;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td style="padding:10px 0 0; font-family:Georgia,'Times New Roman',serif; font-size:19px; font-weight:bold; color:#14273a;">Due at pickup</td>
+      <td align="right" style="padding:10px 0 0; font-family:Georgia,'Times New Roman',serif; font-size:19px; font-weight:bold; color:#14273a;">{{ o.total_display }} AUD</td>
+    </tr>
+  </table>
+</td></tr>
+<tr><td style="padding:22px 32px 0;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #dbe6ef;">
+    {% include "emails/_parts.html" with part="row" label="Phone" value=o.account.phone href=phone_href %}
+    {% include "emails/_parts.html" with part="row" label="Email" value=o.account.email href=email_href %}
+    {% include "emails/_parts.html" with part="row" label="Passport" value=passport %}
+    {% include "emails/_parts.html" with part="quote" label="Notes" text=o.notes %}
+  </table>
+</td></tr>
+{% include "emails/_parts.html" with part="button" href=admin_url text="Open the order" %}
+{% include "emails/_parts.html" with part="note" strong="Paid at the counter." text="Move it along as you go: Preparing, Ready for pickup, Picked up. Cancelling gives the member's Passport stamp back." %}
+{% endblock %}
+{% block footer %}Received {{ received }} (Adelaide time) through the Le Bon website.{% endblock %}

@@ -1,0 +1,230 @@
+/* ==================================================================
+   Le Bon layer, loaded after admin.css (the shared admin skin from
+   lumi-lane-version2). The website's identity: ink navy and sky blue on a
+   cloud-white page, Fraunces for titles, Instrument Sans for text.
+   Flat colour only: no glows, no gradient blobs.
+   ================================================================== */
+
+:root[data-theme="light"], :root:not([data-theme]) {
+    --hv-bg: #f4f8fb;
+    --hv-surface: #ffffff;
+    --hv-surface-2: #f1f6fa;
+    --hv-surface-3: #e3edf5;
+    --hv-field-bg: #ffffff;
+    --hv-line: #dbe6ef;
+    --hv-line-strong: #bfd2e0;
+    --hv-text: #14273a;
+    --hv-text-2: #40536a;
+    --hv-muted: #5f7186;
+    --hv-accent: #14273a;
+    --hv-accent-hover: #213c57;
+    --hv-accent-ink: #ffffff;
+    --hv-accent-soft: #e3eff7;
+    --hv-accent-text: #1d4466;
+    --hv-focus: rgba(134, 180, 209, .55);
+    --hv-sidebar: #14273a;
+    --hv-sidebar-2: #1c3550;
+    --hv-sidebar-text: #f4f8fb;
+    --hv-sidebar-muted: #a6bccf;
+    --hv-sidebar-active: #a9cce3;
+    --hv-sidebar-line: rgba(244, 248, 251, .12);
+    --hv-sidebar-badge-bg: rgba(169, 204, 227, .2);
+    --hv-sidebar-badge-fg: #d3e5f1;
+    --hv-chart: #4f86b0;
+    --hv-chart-zero: #e3edf5;
+    --hv-chart-rule: #e6eef4;
+    --hv-topbar-bg: rgba(244, 248, 251, .92);
+    --hv-glow: none;
+    --hv-logo: #14273a;
+    --hv-bone: #f4f8fb;
+}
+
+:root[data-theme="dark"] {
+    --hv-bg: #0d1823;
+    --hv-surface: #13212f;
+    --hv-surface-2: #182a3b;
+    --hv-surface-3: #20364b;
+    --hv-field-bg: #101d2a;
+    --hv-line: #243a50;
+    --hv-line-strong: #34506b;
+    --hv-text: #eef4f9;
+    --hv-text-2: #c9d8e4;
+    --hv-muted: #98adbf;
+    --hv-accent: #a9cce3;
+    --hv-accent-hover: #c3dcec;
+    --hv-accent-ink: #0d1823;
+    --hv-accent-soft: rgba(169, 204, 227, .14);
+    --hv-accent-text: #b9d6ea;
+    --hv-focus: rgba(169, 204, 227, .4);
+    --hv-sidebar: #0a131c;
+    --hv-sidebar-2: #132231;
+    --hv-sidebar-text: #eef4f9;
+    --hv-sidebar-muted: #93a8ba;
+    --hv-sidebar-active: #a9cce3;
+    --hv-sidebar-line: rgba(238, 244, 249, .1);
+    --hv-sidebar-badge-bg: rgba(169, 204, 227, .18);
+    --hv-sidebar-badge-fg: #d3e5f1;
+    --hv-chart: #86b4d1;
+    --hv-chart-zero: #20364b;
+    --hv-chart-rule: #1c2f42;
+    --hv-topbar-bg: rgba(13, 24, 35, .92);
+    --hv-glow: none;
+    --hv-logo: #a9cce3;
+    --hv-bone: #eef4f9;
+}
+
+:root[data-theme] {
+    --font-family-display: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-family-primary: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --primary: var(--hv-accent);
+    --secondary: var(--hv-accent);
+    --accent: var(--hv-accent);
+    --primary-fg: var(--hv-accent-ink);
+    --body-bg: var(--hv-surface);
+    --body-fg: var(--hv-text);
+    --link-fg: var(--hv-accent-text);
+    --link-selected-fg: var(--hv-accent-text);
+    --default-button-bg: var(--hv-accent);
+    --default-button-hover-bg: var(--hv-accent-hover);
+    --object-tools-bg: var(--hv-accent);
+    --object-tools-hover-bg: var(--hv-accent-hover);
+}
+
+/* ── type ── */
+.hv-admin #content > h1,
+.hv-admin .hv-hero h1,
+.hv-admin .hv-login-card h1,
+.hv-admin .hv-login-copy h2,
+.hv-admin .hv-dash-panel h2,
+.hv-stat-value,
+.hv-upcoming-date b {
+    font-family: var(--font-family-display);
+    font-variation-settings: "SOFT" 100, "WONK" 0;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+.hv-admin #content > h1 { font-size: 1.9rem; line-height: 1.15; }
+
+/* ── sidebar: flat navy, a sky marker on the open page ── */
+.hv-sidebar { background: var(--hv-sidebar); }
+.hv-brand-mark { background: transparent; box-shadow: none; }
+.hv-brand-mark img { width: 1.7rem; height: auto; }
+.hv-brand-text strong { font-family: var(--font-family-display); font-size: 1.15rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.hv-nav-link.is-active { background: rgba(169, 204, 227, .12); color: #fff; }
+.hv-nav-link.is-active::before { background: var(--hv-sidebar-active); }
+
+/* ── overview banner: navy, the contour line art, no glow ── */
+.hv-hero {
+    background: url("../img/contours.svg") right -4rem bottom -9rem / 34rem no-repeat, #14273a;
+    color: var(--hv-bone);
+}
+.hv-hero::after { display: none; }
+.hv-admin .hv-hero h1 { color: #f4f8fb; font-size: clamp(1.9rem, 3vw, 2.5rem); }
+.hv-hero .hv-eyebrow { color: #a9cce3; letter-spacing: .16em; }
+.hv-hero .hv-lead { color: rgba(244, 248, 251, .78); }
+.hv-admin .hv-hero .hv-btn-primary, .hv-admin .hv-hero a.hv-btn-primary { border-color: #a9cce3; background: #a9cce3; color: #14273a; }
+.hv-admin .hv-hero .hv-btn-primary:hover, .hv-admin .hv-hero a.hv-btn-primary:hover { border-color: #d3e5f1; background: #d3e5f1; color: #14273a; }
+.hv-admin .hv-hero a.hv-btn-ghost { border-color: rgba(244, 248, 251, .3); background: rgba(244, 248, 251, .06); color: #f4f8fb; }
+.hv-admin .hv-hero a.hv-btn-ghost:hover { background: rgba(244, 248, 251, .14); color: #fff; }
+.hv-hero-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.hv-hero-count { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; margin-left: .35rem; padding: 0 .3rem; border-radius: 99px; background: rgba(244, 248, 251, .2); font-size: .72rem; }
+.hv-dash .hv-hero { min-height: 11rem; }
+
+/* ── sign in: the shopfront photo under a navy wash ── */
+.hv-login-art, .hv-login-art:not(:has(.hv-login-photo)) { background: #14273a; }
+.hv-login-art::before {
+    background: linear-gradient(90deg, rgba(20, 39, 58, .94) 0%, rgba(20, 39, 58, .72) 46%, rgba(20, 39, 58, .2) 80%),
+        linear-gradient(180deg, rgba(20, 39, 58, .45) 0%, transparent 30%, transparent 58%, rgba(13, 24, 35, .9) 100%);
+}
+.hv-login-brand img { width: 11rem; height: auto; }
+.hv-login-copy h2 { color: #f4f8fb; font-size: 2.1rem; line-height: 1.12; }
+.hv-login-eyebrow { color: #a9cce3; }
+.hv-login-mobile-logo { height: 2.6rem; width: auto; }
+
+/* error pages (config/templates/error.html) */
+.hv-error-card { text-align: left; }
+.hv-error-card .hv-login-kicker { color: var(--hv-accent-text); }
+.hv-error-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem; }
+
+/* ── overview: figures, then panels ── */
+.hv-dash .hv-stats { grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); }
+@media (min-width: 760px) { .hv-dash .hv-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hv-stat { transition: transform .16s ease, box-shadow .16s ease; }
+.hv-stat:hover { transform: translateY(-2px); box-shadow: var(--hv-shadow-lg); }
+.hv-dash-grid { display: grid; gap: 1rem; margin-top: 1rem; }
+@media (min-width: 1000px) { .hv-dash .hv-dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.hv-dash .hv-wide-panel { grid-column: 1 / -1; }
+.hv-dash-panel { padding: 1.2rem 1.35rem 1.3rem; border: 1px solid var(--hv-line); border-radius: var(--hv-radius); background: var(--hv-surface); box-shadow: var(--hv-shadow); }
+.hv-dash-panel > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: .6rem; }
+.hv-dash-panel h2 { margin: 0; font-size: 1.25rem; }
+.hv-dash-panel > header a { font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.hv-panel-sub { margin: .2rem 0 0; color: var(--hv-muted); font-size: .8rem; }
+.hv-empty-note { margin: .5rem 0 0; color: var(--hv-muted); }
+
+.hv-admin ul.hv-upcoming, .hv-admin ul.hv-shortcuts { margin: 0; padding: 0; list-style: none; }
+.hv-admin ul.hv-upcoming > li, .hv-admin ul.hv-shortcuts > li { margin: 0; padding-left: 0; list-style: none; }
+.hv-admin ul.hv-upcoming > li::before, .hv-admin ul.hv-shortcuts > li::before { content: none; }
+.hv-upcoming li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: .9rem; align-items: center; padding: .7rem 0; border-top: 1px solid var(--hv-line); }
+.hv-upcoming li:first-child { border-top: 0; }
+.hv-upcoming-date { display: flex; flex-direction: column; align-items: center; padding: .35rem 0; border-radius: var(--hv-radius-sm); background: var(--hv-accent-soft); color: var(--hv-accent-text); line-height: 1.15; }
+.hv-upcoming-date b { font-size: 1.3rem; }
+.hv-upcoming-date small { font-size: .64rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.hv-order-icon { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .75rem; background: var(--hv-accent-soft); color: var(--hv-accent-text); }
+.hv-order-icon .hv-i { width: 1.2rem; height: 1.2rem; }
+.hv-upcoming-who { min-width: 0; }
+.hv-upcoming-who a { display: block; overflow: hidden; color: var(--hv-text); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.hv-upcoming-who span { display: block; overflow: hidden; color: var(--hv-muted); font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
+.hv-shortcuts { display: grid; gap: .5rem; }
+.hv-admin .hv-shortcuts a, .hv-admin .hv-shortcuts a:visited { display: flex; align-items: center; gap: .8rem; padding: .7rem .85rem; border: 1px solid var(--hv-line); border-radius: var(--hv-radius-sm); background: var(--hv-surface-2); color: var(--hv-text); transition: border-color .15s ease, background-color .15s ease; }
+.hv-admin .hv-shortcuts a:hover, .hv-admin .hv-shortcuts a:focus-visible { border-color: var(--hv-accent); background: var(--hv-accent-soft); color: var(--hv-text); }
+.hv-shortcuts .hv-i { width: 1.3rem; height: 1.3rem; flex: none; color: var(--hv-accent-text); }
+.hv-shortcuts strong { display: block; font-size: .88rem; }
+.hv-shortcuts small { color: var(--hv-muted); font-size: .78rem; }
+.hv-shortcuts a:focus-visible, .hv-upcoming a:focus-visible { outline: 3px solid var(--hv-focus); outline-offset: 2px; }
+
+/* Passport card on the overview: the eight stamp circles */
+.hv-passport-dots { display: flex; gap: .3rem; }
+.hv-passport-dots i { width: .7rem; height: .7rem; border: 1.5px solid var(--hv-line-strong); border-radius: 50%; }
+.hv-passport-dots i.is-on { border-color: var(--hv-accent-text); background: var(--hv-accent-text); }
+.hv-passport-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem 1rem; align-items: center; padding: .65rem 0; border-top: 1px solid var(--hv-line); }
+.hv-passport-row:first-child { border-top: 0; }
+.hv-passport-row small { color: var(--hv-muted); font-size: .78rem; }
+
+/* ── lists ── */
+.hv-admin #changelist .results { border: 1px solid var(--hv-line); border-radius: 1rem; background: var(--hv-surface); box-shadow: var(--hv-shadow); }
+.hv-admin #changelist table thead th { background: var(--hv-surface-2); }
+.hv-admin #changelist table tbody td, .hv-admin #changelist table tbody th { padding-top: .85rem; padding-bottom: .85rem; vertical-align: middle; }
+.hv-admin #changelist table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--hv-surface-2) 55%, transparent); }
+.hv-admin #changelist table tbody tr:hover { background: var(--hv-accent-soft); }
+/* status chips: plain coloured text, no dot (Le Bon's design rules: no status dots anywhere) */
+.hv-admin .hv-chip::before, .hv-admin .hv-party-size::before { content: none; display: none; }
+.hv-admin .hv-chip-good, .hv-admin .hv-chip-live { background: var(--hv-good-bg); color: var(--hv-good-fg); }
+.hv-admin .hv-chip-info { background: var(--hv-info-bg); color: var(--hv-info-fg); }
+.hv-admin .hv-chip-warn { background: var(--hv-warn-bg); color: var(--hv-warn-fg); }
+.hv-admin .hv-chip-bad { background: var(--hv-bad-bg); color: var(--hv-bad-fg); }
+.hv-admin .hv-chip-quiet { background: var(--hv-quiet-bg); color: var(--hv-quiet-fg); }
+.hv-admin .hv-cell-sub { display: block; max-width: 30rem; margin-top: .18rem; color: var(--hv-muted); font-size: .8rem; overflow-wrap: anywhere; }
+.hv-admin .hv-money { color: var(--hv-text); font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hv-admin .hv-ref { color: var(--hv-accent-text); font-family: var(--font-family-monospace); font-size: .82rem; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
+.hv-admin #result_list input[type="number"], .hv-admin #result_list input[name$="-price"] { width: 6.5rem; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.hv-admin #result_list select { min-width: 9rem; }
+
+/* order lines on the order page */
+.hv-order-lines { display: grid; gap: .55rem; width: min(100%, 30rem); margin: 0; padding: 0; list-style: none; }
+.hv-order-lines li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .65rem .8rem; border: 1px solid var(--hv-line); border-radius: .7rem; background: var(--hv-surface-2); }
+.hv-order-lines li::before { content: none; }
+.hv-order-lines li b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hv-order-lines li.is-total { border-color: var(--hv-accent-text); background: var(--hv-accent-soft); }
+
+/* forms */
+.hv-admin input:focus, .hv-admin select:focus, .hv-admin textarea:focus { border-color: var(--hv-accent-text); box-shadow: 0 0 0 3px var(--hv-focus); }
+.hv-admin fieldset.module .description { max-width: 54rem; padding-bottom: .35rem; line-height: 1.55; }
+
+@media (max-width: 640px) {
+    .hv-dash .hv-hero { padding: 1.35rem; }
+    .hv-dash .hv-hero h1 { font-size: 1.75rem; }
+    .hv-hero-actions { width: 100%; }
+    .hv-hero-actions .hv-btn { flex: 1 1 100%; justify-content: center; }
+    .hv-upcoming li { grid-template-columns: 2.8rem minmax(0, 1fr); }
+    .hv-upcoming li > .hv-chip { grid-column: 2; justify-self: start; }
+}

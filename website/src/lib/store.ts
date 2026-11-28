@@ -1,16 +1,27 @@
 "use client";
 
 /**
- * Browser-only demo state. Everything lives in localStorage on the visitor's
- * own device: there is no backend, no account server and no payment.
+ * Site state, behind small hooks the components use.
+ *
+ * Two modes (lib/api `live`):
+ *  - demo (no NEXT_PUBLIC_API_BASE_URL): everything lives in localStorage on the visitor's own
+ *    device: no backend, no account server, no payment. The e2e tests run this way.
+ *  - live: the Django backend is the source of truth for accounts, bookings, enquiries, orders and
+ *    the Passport. The stores below are then a local cache of what the server last said, filled by
+ *    syncAccount() (components/LiveSync.tsx). The cart stays in the browser in both modes; the
+ *    server prices it when the order is placed.
  */
 import { useSyncExternalStore } from "react";
 import { type Cart, addItem, removeItem, sanitizeCart, setQty } from "@/lib/cart";
 import { type Passport, type StampEntry, addStamp, emptyPassport, redeem, alignStampLog, removeStamp, sanitizePassport } from "@/lib/passport";
 import type { Booking } from "@/lib/booking";
 import { menuItem, menuItems, passportRules } from "@/lib/content";
+import { type ApiErrors, api, live, tokenStore } from "@/lib/api";
 
 type Listener = () => void;
+
+/** live builds keep their cache under other keys, so a demo build on the same origin never mixes in */
+const NS = live ? "lebon.live" : "lebon";
 
 function createStore<T>(key: string | null, fallback: T, sanitize: (value: unknown) => T) {
   let cache: T = fallback;
@@ -69,10 +80,32 @@ function createStore<T>(key: string | null, fallback: T, sanitize: (value: unkno
   return { get, set, use };
 }
 
+export type Result = { ok: true } | { ok: false; error: string; errors?: ApiErrors };
+
+/* ───────────── live menu: prices and availability edited in the admin ───────────── */
+
+type LiveItem = { price: number; available: boolean };
+const EMPTY_LIVE_MENU: Record<string, LiveItem> = {};
+const liveMenuStore = createStore<Record<string, LiveItem>>(null, EMPTY_LIVE_MENU, (value) => value as Record<string, LiveItem>);
+
+/** React: a menu item's current price (the admin's once the live menu has loaded, else menu.json's)
+ *  and whether it can be ordered today. */
+export function useLiveItem(id: string, fallbackPrice: number): LiveItem {
+  const entry = liveMenuStore.use()[id];
+  return entry ?? { price: fallbackPrice, available: true };
+}
+export const useLiveMenu = liveMenuStore.use;
+
+export async function loadLiveMenu() {
+  if (!live) return;
+  const res = await api<{ items: { id: string; price: number; available: boolean }[] }>("/api/menu/");
+  if (res.ok) liveMenuStore.set(Object.fromEntries(res.data.items.map((item) => [item.id, { price: item.price, available: item.available }])));
+}
+
 /* ───────────── cart ───────────── */
 
 const EMPTY_CART: Cart = [];
-const cartStore = createStore<Cart>("lebon.cart.v1", EMPTY_CART, (value) =>
+const cartStore = createStore<Cart>(`${NS}.cart.v1`, EMPTY_CART, (value) =>
   sanitizeCart(value, (id) => menuItem(id) !== undefined),
 );
 
@@ -87,20 +120,20 @@ export const cartActions = {
 /* ───────────── passport ───────────── */
 
 const target = passportRules.stampsForReward;
-const passportStore = createStore<Passport>("lebon.passport.v1", emptyPassport, (value) =>
+const passportStore = createStore<Passport>(`${NS}.passport.v1`, emptyPassport, (value) =>
   sanitizePassport(value, target),
 );
 
 // what each stamp says (the item and the day): decoration only, the count above is the truth
 const EMPTY_LOG: StampEntry[] = [];
-const stampLogStore = createStore<StampEntry[]>("lebon.passport.stamps.v1", EMPTY_LOG, (value) =>
+const sanitizeLog = (value: unknown): StampEntry[] =>
   Array.isArray(value)
     ? value
         .filter((entry): entry is StampEntry => typeof entry === "object" && entry !== null && typeof (entry as StampEntry).item === "string" && typeof (entry as StampEntry).date === "string")
         .slice(0, target)
-    : EMPTY_LOG,
-);
-const holderStore = createStore<string>("lebon.passport.holder.v1", "", (value) => (typeof value === "string" ? value.slice(0, 40) : ""));
+    : EMPTY_LOG;
+const stampLogStore = createStore<StampEntry[]>(`${NS}.passport.stamps.v1`, EMPTY_LOG, sanitizeLog);
+const holderStore = createStore<string>(`${NS}.passport.holder.v1`, "", (value) => (typeof value === "string" ? value.slice(0, 40) : ""));
 
 const todayIso = () => {
   const now = new Date();
@@ -113,12 +146,19 @@ const STAMP_ITEMS = ["Flat White", "Iced Latte", "Chilli Eggs", "Cappuccino", "S
 );
 export const stampFallback = (index: number): StampEntry => ({ item: STAMP_ITEMS[index % STAMP_ITEMS.length] ?? "Coffee", date: todayIso() });
 
+type ServerPassport = { stamps: number; redeemed: number; target: number; log: StampEntry[] };
+function applyPassport(passport: ServerPassport) {
+  passportStore.set(sanitizePassport(passport, target));
+  stampLogStore.set(sanitizeLog(passport.log));
+}
+
 export const usePassport = passportStore.use;
 export const useStampLog = stampLogStore.use;
 export const usePassportHolder = holderStore.use;
 export const passportActions = {
-  /** One purchase = one stamp. `item` is what the stamp will say. */
+  /** One purchase = one stamp. `item` is what the stamp will say. Live: the server stamps orders. */
   stamp: (item?: string) => {
+    if (live) return;
     const before = passportStore.get();
     const after = addStamp(before, target);
     if (after === before) return;
@@ -126,24 +166,34 @@ export const passportActions = {
     const log = alignStampLog(stampLogStore.get(), after.stamps - 1, stampFallback);
     stampLogStore.set([...log, item ? { item, date: todayIso() } : stampFallback(after.stamps - 1)]);
   },
-  redeem: () => {
+  redeem: async (): Promise<Result> => {
+    if (live) {
+      const res = await api<{ passport: ServerPassport }>("/api/passport/redeem/", { method: "POST" });
+      if (!res.ok) return { ok: false, error: res.error };
+      applyPassport(res.data.passport);
+      return { ok: true };
+    }
     const before = passportStore.get();
     const after = redeem(before, target);
-    if (after === before) return;
+    if (after === before) return { ok: false, error: "Your card isn't full yet." };
     passportStore.set(after);
     stampLogStore.set(EMPTY_LOG);
+    return { ok: true };
   },
-  /** demo tools */
+  /** demo tools (hidden in live mode) */
   undo: () => {
+    if (live) return;
     const after = removeStamp(passportStore.get());
     passportStore.set(after);
     stampLogStore.set(stampLogStore.get().slice(0, after.stamps));
   },
   load: (stamps: number) => {
+    if (live) return;
     passportStore.set((passport) => ({ ...passport, stamps: Math.max(0, Math.min(target, Math.floor(stamps))) }));
     stampLogStore.set(EMPTY_LOG);
   },
   reset: () => {
+    if (live) return;
     passportStore.set(emptyPassport);
     stampLogStore.set(EMPTY_LOG);
   },
@@ -152,10 +202,10 @@ export const passportActions = {
 
 /* ───────────── bookings ───────────── */
 
-export type SavedBooking = Booking & { reference: string; createdAt: string };
+export type SavedBooking = Booking & { reference: string; createdAt: string; statusLabel?: string };
 
 const EMPTY_BOOKINGS: SavedBooking[] = [];
-const bookingStore = createStore<SavedBooking[]>("lebon.bookings.v1", EMPTY_BOOKINGS, (value) =>
+const bookingStore = createStore<SavedBooking[]>(`${NS}.bookings.v1`, EMPTY_BOOKINGS, (value) =>
   Array.isArray(value)
     ? value.filter(
         (entry): entry is SavedBooking =>
@@ -175,6 +225,15 @@ export function saveBooking(booking: Booking): SavedBooking {
   return saved;
 }
 
+/** Send a table request: to the café (live), or kept in this browser (demo). */
+export async function submitBooking(booking: Booking): Promise<{ ok: true; saved: SavedBooking } | { ok: false; error: string; errors: ApiErrors }> {
+  if (!live) return { ok: true, saved: saveBooking(booking) };
+  const res = await api<{ booking: SavedBooking }>("/api/bookings/", { body: booking });
+  if (!res.ok) return { ok: false, error: res.error, errors: res.errors };
+  bookingStore.set((list) => [res.data.booking, ...list.filter((b) => b.reference !== res.data.booking.reference)].slice(0, 20));
+  return { ok: true, saved: res.data.booking };
+}
+
 /* ───────────── function & catering enquiries (quote requests) ───────────── */
 
 /** A quote request: nothing is confirmed, the café calls back with a quote. */
@@ -182,6 +241,7 @@ export type SavedEnquiry = {
   kind: "function" | "catering";
   reference: string;
   createdAt: string;
+  statusLabel?: string;
   /** one line for lists, e.g. "Birthday for 20 guests, Brunch Table package" */
   summary: string;
   people: number;
@@ -195,7 +255,7 @@ export type SavedEnquiry = {
 };
 
 const EMPTY_ENQUIRIES: SavedEnquiry[] = [];
-const enquiryStore = createStore<SavedEnquiry[]>("lebon.enquiries.v1", EMPTY_ENQUIRIES, (value) =>
+const enquiryStore = createStore<SavedEnquiry[]>(`${NS}.enquiries.v1`, EMPTY_ENQUIRIES, (value) =>
   Array.isArray(value)
     ? value.filter(
         (entry): entry is SavedEnquiry =>
@@ -218,10 +278,58 @@ export function saveEnquiry(enquiry: Omit<SavedEnquiry, "reference" | "createdAt
   return saved;
 }
 
-/* ───────────── demo account ───────────── */
+export async function submitEnquiry(
+  enquiry: Omit<SavedEnquiry, "reference" | "createdAt">,
+): Promise<{ ok: true; saved: SavedEnquiry } | { ok: false; error: string; errors: ApiErrors }> {
+  if (!live) return { ok: true, saved: saveEnquiry(enquiry) };
+  const res = await api<{ enquiry: SavedEnquiry }>("/api/enquiries/", { body: enquiry });
+  if (!res.ok) return { ok: false, error: res.error, errors: res.errors };
+  enquiryStore.set((list) => [res.data.enquiry, ...list.filter((e) => e.reference !== res.data.enquiry.reference)].slice(0, 20));
+  return { ok: true, saved: res.data.enquiry };
+}
+
+/* ───────────── pickup orders (live) ───────────── */
+
+export type OrderLine = { id: string; name: string; qty: number; priceCents: number; subtotalCents: number };
+export type SavedOrder = { reference: string; createdAt: string; status: string; statusLabel: string; lines: OrderLine[]; totalCents: number; notes: string };
+
+const EMPTY_ORDERS: SavedOrder[] = [];
+const orderStore = createStore<SavedOrder[]>(`${NS}.orders.v1`, EMPTY_ORDERS, (value) => (Array.isArray(value) ? (value as SavedOrder[]) : EMPTY_ORDERS));
+export const useOrders = orderStore.use;
+
+export type PlacedOrder = { stamped: boolean; stamps: number; reference?: string; totalCents?: number };
+
+/**
+ * Place the cart as an order. Demo: one stamp, the cart clears, nothing is sent.
+ * Live: a pickup order for the café (paid at the counter), priced by the server, stamped by it.
+ */
+export async function placeOrder(cart: Cart): Promise<({ ok: true } & PlacedOrder) | { ok: false; error: string }> {
+  if (!live) {
+    const before = passportStore.get().stamps;
+    passportActions.stamp(menuItem(cart[0]?.id ?? "")?.name);
+    cartActions.clear();
+    const stamped = before < target;
+    return { ok: true, stamped, stamps: stamped ? before + 1 : before };
+  }
+  const res = await api<{ order: SavedOrder; stamped: boolean; passport: ServerPassport }>("/api/orders/", {
+    body: { lines: cart.map((line) => ({ id: line.id, qty: line.qty })) },
+  });
+  if (!res.ok) {
+    if (res.status === 401) signedOut();
+    // a price or availability changed since the page loaded
+    if (res.status === 409 || res.status === 400) void loadLiveMenu();
+    return { ok: false, error: res.error };
+  }
+  applyPassport(res.data.passport);
+  orderStore.set((list) => [res.data.order, ...list].slice(0, 20));
+  cartActions.clear();
+  return { ok: true, stamped: res.data.stamped, stamps: res.data.passport.stamps, reference: res.data.order.reference, totalCents: res.data.order.totalCents };
+}
+
+/* ───────────── account ───────────── */
 
 /** The signed-in person. phone and birthday are optional profile details; `since` is the day the
- *  demo account was made (YYYY-MM-DD), for "Member since" on the /login ticket. */
+ *  account was made (YYYY-MM-DD), for "Member since" on the /login ticket. */
 export type Account = { name: string; email: string; phone?: string; birthday?: string; since?: string };
 type StoredUser = Account & { passwordHash: string };
 
@@ -246,7 +354,7 @@ const usersStore = createStore<StoredUser[]>("lebon.users.v1", [], (value) =>
     : [],
 );
 
-const sessionStore = createStore<Account | null>("lebon.session.v1", null, (value) => {
+const sessionStore = createStore<Account | null>(`${NS}.session.v1`, null, (value) => {
   if (typeof value !== "object" || value === null) return null;
   const { name, email } = value as Partial<Account>;
   return typeof name === "string" && typeof email === "string" ? cleanAccount(value as Partial<Account>) : null;
@@ -261,22 +369,61 @@ async function digest(email: string, password: string): Promise<string> {
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-type Result = { ok: true } | { ok: false; error: string };
 const publicPart = (user: StoredUser): Account => cleanAccount({ name: user.name, email: user.email, phone: user.phone, birthday: user.birthday, since: user.since });
 
+type Dashboard = { account: Account; passport: ServerPassport; bookings: SavedBooking[]; enquiries: SavedEnquiry[]; orders: SavedOrder[] };
+
+/** Live: forget the member on this device (their data stays on the server). */
+function signedOut() {
+  tokenStore.set(null);
+  sessionStore.set(null);
+  passportStore.set(emptyPassport);
+  stampLogStore.set(EMPTY_LOG);
+  bookingStore.set(EMPTY_BOOKINGS);
+  enquiryStore.set(EMPTY_ENQUIRIES);
+  orderStore.set(EMPTY_ORDERS);
+}
+
+/** Live: refresh the member's account, Passport, bookings and orders from the server. */
+export async function syncAccount(): Promise<void> {
+  if (!live || !tokenStore.get()) return;
+  const res = await api<Dashboard>("/api/account/dashboard/");
+  if (!res.ok) {
+    if (res.status === 401) signedOut();
+    return;
+  }
+  sessionStore.set(cleanAccount(res.data.account));
+  applyPassport(res.data.passport);
+  bookingStore.set(res.data.bookings);
+  enquiryStore.set(res.data.enquiries);
+  orderStore.set(res.data.orders);
+}
+
+async function liveSignIn(path: string, body: Record<string, string>): Promise<Result> {
+  const res = await api<{ token: string; account: Account; passport?: ServerPassport }>(path, { body });
+  if (!res.ok) return { ok: false, error: res.error, errors: res.errors };
+  tokenStore.set(res.data.token);
+  sessionStore.set(cleanAccount(res.data.account));
+  if (res.data.passport) applyPassport(res.data.passport);
+  await syncAccount();
+  return { ok: true };
+}
+
 export const accountActions = {
-  async signUp(name: string, email: string, password: string): Promise<Result> {
+  async signUp(name: string, email: string, password: string, birthday?: string): Promise<Result> {
+    if (live) return liveSignIn("/api/account/register/", { name: name.trim(), email: email.trim(), password, ...(birthday ? { birthday } : {}) });
     const key = email.trim().toLowerCase();
     if (usersStore.get().some((user) => user.email === key)) {
       return { ok: false, error: "There's already a demo account with that email on this device. Try signing in." };
     }
     const passwordHash = await digest(key, password);
     const since = todayIso();
-    usersStore.set((users) => [...users, { name: name.trim(), email: key, passwordHash, since }]);
-    sessionStore.set({ name: name.trim(), email: key, since });
+    usersStore.set((users) => [...users, { name: name.trim(), email: key, passwordHash, since, ...(birthday ? { birthday } : {}) }]);
+    sessionStore.set(cleanAccount({ name: name.trim(), email: key, since, birthday }));
     return { ok: true };
   },
   async logIn(email: string, password: string): Promise<Result> {
+    if (live) return liveSignIn("/api/account/login/", { email: email.trim(), password });
     const key = email.trim().toLowerCase();
     const user = usersStore.get().find((entry) => entry.email === key);
     if (!user || user.passwordHash !== (await digest(key, password))) {
@@ -290,14 +437,34 @@ export const accountActions = {
     sessionStore.set(publicPart(user));
     return { ok: true };
   },
-  logOut: () => sessionStore.set(null),
-  /** Profile edits: name, email, phone, birthday. The email stays unique on this device. */
-  updateProfile(patch: Partial<Account>): Result {
+  async logOut(): Promise<void> {
+    if (live) {
+      void api("/api/account/logout/", { method: "POST", timeoutMs: 8000 });
+      signedOut();
+      return;
+    }
+    sessionStore.set(null);
+  },
+  /** Profile edits: name, email, phone, birthday. The email stays unique. */
+  async updateProfile(patch: Partial<Account>): Promise<Result> {
     const current = sessionStore.get();
     if (!current) return { ok: false, error: "Please sign in first." };
     const next = cleanAccount({ ...current, ...patch, email: (patch.email ?? current.email).trim().toLowerCase() });
     if (next.name.trim().length < 2) return { ok: false, error: "Please tell us your name." };
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(next.email)) return { ok: false, error: "Enter a valid email address." };
+    if (live) {
+      // phone and birthday are sent even when empty, so a cleared field is really cleared
+      const res = await api<{ account: Account }>("/api/account/me/", {
+        method: "PATCH",
+        body: { name: next.name, email: next.email, phone: next.phone ?? "", birthday: next.birthday ?? "" },
+      });
+      if (!res.ok) {
+        if (res.status === 401) signedOut();
+        return { ok: false, error: res.error, errors: res.errors };
+      }
+      sessionStore.set(cleanAccount(res.data.account));
+      return { ok: true };
+    }
     if (next.email !== current.email && usersStore.get().some((user) => user.email === next.email)) {
       return { ok: false, error: "Another demo account on this device already uses that email." };
     }

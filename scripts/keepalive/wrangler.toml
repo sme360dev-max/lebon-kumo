@@ -1,0 +1,11 @@
+# Cloudflare Worker that pings the Le Bon API every 5 minutes (see worker.js).
+name = "lebon-keepalive"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+# the Render service's address (change it if Render gives the service another name)
+BACKEND_URL = "https://lebon-api.onrender.com"

@@ -1,0 +1,13 @@
+New table request {{ b.reference }}
+
+{{ b.name }} would like a table for {{ guests_label }}.
+When:   {{ date_long }}, {{ time_label }} ({{ when_label }})
+Phone:  {{ b.phone }}
+Email:  {{ b.email|default:"-" }}
+Member: {{ member|default:"-" }}
+Notes:  {{ b.notes|default:"-" }}
+
+This is a request, not a confirmed booking: call the guest, then set it to Confirmed.
+{{ admin_url }}
+
+Received {{ received }} (Adelaide time) through the Le Bon website.

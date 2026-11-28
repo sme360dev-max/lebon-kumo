@@ -1,0 +1,15 @@
+New pickup order {{ o.reference }}
+
+{{ o.account.name }} ordered {{ item_count }} item{{ item_count|pluralize }} for pickup.
+{% for line in lines %}  {{ line.qty }} x {{ line.name }}  {{ line.amount }}
+{% endfor %}Due at pickup: {{ o.total_display }} AUD
+
+Phone:    {{ o.account.phone|default:"-" }}
+Email:    {{ o.account.email }}
+Passport: {{ passport }}
+Notes:    {{ o.notes|default:"-" }}
+
+Paid at the counter. Update the status as you go:
+{{ admin_url }}
+
+Received {{ received }} (Adelaide time) through the Le Bon website.

@@ -1,0 +1,39 @@
+{% load static admin_ui %}<!DOCTYPE html>
+{% comment %}
+  Error pages (400, 403, 404, 500, expired form) in the admin's look: the signed-out card layout,
+  standalone so it works even when the database is the problem. Views: config/errors.py.
+{% endcomment %}
+<html lang="en-AU" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>{{ status }} · {{ eyebrow }} · Le Bon admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="NONE,NOARCHIVE">
+<script src="{% static 'admin_ui/js/admin-theme.js' %}"></script>
+<link rel="icon" type="image/svg+xml" href="{% static 'admin_ui/img/favicon.svg' %}">
+<link rel="stylesheet" href="{% static 'admin_ui/css/admin.css' %}">
+<link rel="stylesheet" href="{% static 'admin_ui/css/lebon.css' %}">
+<script src="{% static 'admin_ui/js/admin.js' %}" defer></script>
+</head>
+<body class="hv-admin hv-login hv-login-single">
+  <main class="hv-login-panel" id="content-start">
+    <div class="hv-login-top">
+      <img class="hv-login-mobile-logo hv-show-light" src="{% static 'admin_ui/img/logo.svg' %}" alt="Le Bon">
+      <img class="hv-login-mobile-logo hv-show-dark" src="{% static 'admin_ui/img/logo-light.svg' %}" alt="Le Bon">
+      <button type="button" class="hv-icon-btn hv-theme-toggle" data-hv-theme-toggle aria-label="Toggle light or dark theme" title="Toggle theme">
+        {% icon 'moon' 'hv-show-light' %}{% icon 'sun' 'hv-show-dark' %}
+      </button>
+    </div>
+    <div class="hv-login-card hv-login-done hv-error-card" data-status="{{ status }}">
+      <p class="hv-login-kicker">{{ status }} · {{ eyebrow }}</p>
+      <h1>{{ title }}</h1>
+      <p class="hv-login-lead">{{ line }}</p>
+      <div class="hv-error-actions">
+        <a class="hv-btn hv-btn-primary" href="/admin/">Back to the admin {% icon 'arrow-right' %}</a>
+        <button type="button" class="hv-btn hv-btn-ghost" onclick="history.back()">Go back</button>
+      </div>
+    </div>
+    <p class="hv-login-foot">© {% now "Y" %} Le Bon Coffee House &amp; Bar</p>
+  </main>
+</body>
+</html>

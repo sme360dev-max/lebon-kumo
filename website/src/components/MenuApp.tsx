@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { type MenuItem, type MenuSection, formatPrice } from "@/lib/content";
+import { type MenuItem, type MenuSection } from "@/lib/content";
 import { type MenuView, type Sort, SORTS, defaultView, highlightParts, isGrouped, matches, parseView, sortItems, viewToSearch } from "@/lib/menu-view";
 import { Picture } from "@/components/Picture";
 import { AddButton } from "@/components/AddButton";
+import { LivePrice } from "@/components/LivePrice";
 import { ItemSheet } from "@/components/ItemSheet";
 import { IconClose, IconSearch } from "@/components/Icons";
 
@@ -78,7 +79,9 @@ function Row({ item, query, showCategory, onOpen }: { item: MenuItem; query: str
               <Mark text={item.name} query={query} />
             </button>
           </h3>
-          <span className="mrow-price price">{formatPrice(item.price)}</span>
+          <span className="mrow-price price">
+            <LivePrice id={item.id} price={item.price} />
+          </span>
         </div>
         {item.description && (
           <p className="mrow-desc">
@@ -249,7 +252,9 @@ export function MenuApp({ sections, signatures }: { sections: MenuSection[]; sig
               <button type="button" className="msig-card" onClick={() => store.set({ item: item.id }, true)} aria-haspopup="dialog" data-testid={`signature-${item.id}`}>
                 {item.photo && <Picture image={item.photo} sizes="200px" alt="" className="msig-photo" eager />}
                 <span className="msig-name">{item.name}</span>
-                <span className="msig-price price">{formatPrice(item.price)}</span>
+                <span className="msig-price price">
+                  <LivePrice id={item.id} price={item.price} />
+                </span>
               </button>
             </li>
           ))}

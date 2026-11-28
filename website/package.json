@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev -p 3210",
     "build": "next build && node scripts/postbuild.mjs",
+    "build:demo": "node scripts/build-demo.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -12,7 +13,7 @@
     "images": "node scripts/build-images.mjs && node scripts/prune-webp.mjs",
     "e2e": "playwright test",
     "shots": "node scripts/qa-capture.mjs",
-    "gate": "npm run typecheck && npm run lint && npm test && npm run build && npm run e2e"
+    "gate": "npm run typecheck && npm run lint && npm test && npm run build:demo && npm run e2e"
   },
   "dependencies": {
     "gsap": "^3.15.1",

@@ -8,6 +8,7 @@ import { WalletButton } from "@/components/WalletButton";
 import { AuthPassport, type BookPose, type CoverSeal } from "@/components/AuthPassport";
 import { STAMPS_FOR_REWARD, passportNumber } from "@/lib/passport";
 import { passportActions, usePassport } from "@/lib/store";
+import { live } from "@/lib/api";
 
 type Mode = "login" | "signup";
 type Field = "name" | "email" | "password" | "birthday";
@@ -130,8 +131,8 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
     const found = validate();
     if (Object.keys(found).length > 0) return fail(found);
     setBusy(true);
-    const result = mode === "signup" ? await auth.signUp(values.name, values.email, values.password) : await auth.signIn(values.email, values.password);
-    if (result.ok && mode === "signup" && values.birthday) await auth.updateProfile({ birthday: values.birthday });
+    const result =
+      mode === "signup" ? await auth.signUp(values.name, values.email, values.password, values.birthday || undefined) : await auth.signIn(values.email, values.password);
     if (!result.ok) {
       setBusy(false);
       return fail({ form: result.error });
@@ -164,7 +165,8 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
       return;
     }
 
-    // a new member: the first stamp is on us, on the card itself (/passport reads 1 / 8 from the store)
+    // a new member: the first stamp is on us, on the card itself (/passport reads 1 / 8 from the store).
+    // Live, the server has already given it (and this call does nothing).
     passportActions.stamp("Welcome");
     setPhase("signup");
     setBusy(false);
@@ -390,7 +392,7 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
                 {signup ? "Press to emboss" : "Sign in"}
               </button>
               {signup && <p className="login-hint">Click, or press and hold.</p>}
-              <p className="demo-note">Demo account: saved in this browser only. Don&rsquo;t reuse a real password.</p>
+              {!live && <p className="demo-note">Demo account: saved in this browser only. Don&rsquo;t reuse a real password.</p>}
             </form>
           </>
         )}

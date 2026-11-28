@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { cartTotalCents, countItems, formatCents } from "@/lib/cart";
 import { menuItem } from "@/lib/content";
-import { cartDrawer, useCart } from "@/lib/store";
+import { cartDrawer, useCart, useLiveMenu } from "@/lib/store";
 import { IconBag } from "@/components/Icons";
 
 /**
@@ -13,6 +13,7 @@ import { IconBag } from "@/components/Icons";
  */
 export function CartButton({ floating = false }: { floating?: boolean }) {
   const cart = useCart();
+  const liveMenu = useLiveMenu();
   const count = countItems(cart);
   // the floating order bar tells the page it is there, so the nav pill can sit above it
   const bar = floating && count > 0;
@@ -24,7 +25,7 @@ export function CartButton({ floating = false }: { floating?: boolean }) {
   if (floating && count === 0) return null;
   const label = count === 0 ? "Open your order (empty)" : `Open your order (${count} ${count === 1 ? "item" : "items"})`;
   if (floating) {
-    const total = formatCents(cartTotalCents(cart, (id) => menuItem(id)?.price));
+    const total = formatCents(cartTotalCents(cart, (id) => liveMenu[id]?.price ?? menuItem(id)?.price));
     return (
       <button type="button" className="cart-fab" onClick={cartDrawer.open} aria-label={`${label}, ${total}`} data-testid="cart-fab">
         <IconBag size={20} />

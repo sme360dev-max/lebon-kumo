@@ -1,0 +1,186 @@
+{% extends "admin/base_site.html" %}
+{% load admin_ui %}
+
+{% block bodyclass %}{{ block.super }} dashboard hv-dash{% endblock %}
+{% block breadcrumbs %}
+  <div class="breadcrumbs"><span>Overview</span></div>
+{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+{% lebon_dashboard as d %}
+<div class="hv-page">
+  <header class="hv-hero">
+    <div class="hv-hero-text">
+      <p class="hv-eyebrow">Le Bon · Dernancourt · {% today_label %}</p>
+      <h1>{% greeting %}, {% firstof user.first_name user.get_username %}</h1>
+      <p class="hv-lead">Today at a glance: tables to confirm, pickup orders to make, and who is close to a free coffee.</p>
+    </div>
+    <div class="hv-hero-actions">
+      {% if perms.orders.view_order %}
+        <a class="hv-btn hv-btn-primary" href="{% url 'admin:orders_order_changelist' %}?status__in=received,preparing,ready">
+          {% icon 'clipboard' %}Open orders{% if d.orders_open %}<span class="hv-hero-count">{{ d.orders_open }}</span>{% endif %}
+        </a>
+      {% endif %}
+      {% if perms.bookings.view_tablebooking %}
+        <a class="hv-btn hv-btn-ghost" href="{% url 'admin:bookings_tablebooking_changelist' %}?status__exact=new">
+          {% icon 'calendar' %}Tables to confirm{% if d.bookings_new %}<span class="hv-hero-count">{{ d.bookings_new }}</span>{% endif %}
+        </a>
+      {% endif %}
+      {% if perms.menu.change_menuitem %}
+        <a class="hv-btn hv-btn-ghost" href="{% url 'admin:menu_menuitem_changelist' %}{% if d.sold_out %}?is_available__exact=0{% endif %}">{% icon 'bowl' %}{% if d.sold_out %}Sold out<span class="hv-hero-count">{{ d.sold_out }}</span>{% else %}Menu &amp; prices{% endif %}</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="hv-stats hv-dash-stats" aria-label="At a glance">
+    <article class="hv-stat{% if d.orders_open %} hv-stat-alert{% endif %}">
+      <p class="hv-stat-label">{% icon 'clipboard' %}Open orders</p>
+      <p class="hv-stat-value">{{ d.orders_open }}</p>
+      <p class="hv-stat-note">Received, preparing or ready</p>
+    </article>
+    <article class="hv-stat">
+      <p class="hv-stat-label">{% icon 'wallet' %}Today's orders</p>
+      <p class="hv-stat-value">{{ d.takings_today }}</p>
+      <p class="hv-stat-note">{{ d.orders_today }} order{{ d.orders_today|pluralize }}, paid at the counter</p>
+    </article>
+    <article class="hv-stat{% if d.bookings_new %} hv-stat-alert{% endif %}">
+      <p class="hv-stat-label">{% icon 'calendar' %}Tables today</p>
+      <p class="hv-stat-value">{{ d.tables_today }}</p>
+      <p class="hv-stat-note">{{ d.guests_today }} guest{{ d.guests_today|pluralize }} · {{ d.bookings_new }} to confirm</p>
+    </article>
+    <article class="hv-stat{% if d.enquiries_new %} hv-stat-alert{% endif %}">
+      <p class="hv-stat-label">{% icon 'megaphone' %}Quote requests</p>
+      <p class="hv-stat-value">{{ d.enquiries_new }}</p>
+      <p class="hv-stat-note">Functions and catering to call back</p>
+    </article>
+    <article class="hv-stat">
+      <p class="hv-stat-label">{% icon 'users' %}Members</p>
+      <p class="hv-stat-value">{{ d.members|digits }}</p>
+      <p class="hv-stat-note">{{ d.members_week }} joined this week</p>
+    </article>
+    <article class="hv-stat">
+      <p class="hv-stat-label">{% icon 'star' %}Passport</p>
+      <p class="hv-stat-value">{{ d.stamps_week }}</p>
+      <p class="hv-stat-note">Stamps this week · {{ d.redeemed_week }} free coffee{{ d.redeemed_week|pluralize }}</p>
+    </article>
+  </section>
+
+  <div class="hv-dash-grid">
+    {% if perms.orders.view_order %}
+    <section class="hv-dash-panel hv-wide-panel" aria-labelledby="hv-orders-title">
+      <header>
+        <div><h2 id="hv-orders-title">Latest pickup orders</h2><p class="hv-panel-sub">Paid at the counter when collected</p></div>
+        <a href="{% url 'admin:orders_order_changelist' %}">All orders</a>
+      </header>
+      {% if d.orders %}
+        <ul class="hv-upcoming">
+          {% for order in d.orders %}
+            <li>
+              <span class="hv-order-icon">{% icon 'clipboard' %}</span>
+              <span class="hv-upcoming-who">
+                <a href="{% url 'admin:orders_order_change' order.pk %}">{{ order.account.name }} · {{ order.reference }}</a>
+                <span>{{ order.created_at|date:"j M, g:i A" }} · {{ order.total_display }} · {% for line in order.lines %}{{ line.qty }} × {{ line.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+              </span>
+              <span class="hv-chip hv-chip-{{ order.status|status_tone }}">{{ order.get_status_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="hv-empty-note">No pickup orders yet.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if perms.bookings.view_tablebooking %}
+    <section class="hv-dash-panel" aria-labelledby="hv-upcoming-title">
+      <header>
+        <div><h2 id="hv-upcoming-title">Coming up</h2><p class="hv-panel-sub">Table requests from today on</p></div>
+        <a href="{% url 'admin:bookings_tablebooking_changelist' %}">All tables</a>
+      </header>
+      {% if d.upcoming %}
+        <ul class="hv-upcoming">
+          {% for booking in d.upcoming %}
+            <li>
+              <span class="hv-upcoming-date"><b>{{ booking.date|date:"j" }}</b><small>{{ booking.date|date:"M" }}</small></span>
+              <span class="hv-upcoming-who">
+                <a href="{% url 'admin:bookings_tablebooking_change' booking.pk %}">{{ booking.name }}</a>
+                <span>{{ booking.date|date:"l" }}, {{ booking.time|time:"g:i A" }} · {{ booking.guests }} guest{{ booking.guests|pluralize }} · {{ booking.phone }}</span>
+              </span>
+              <span class="hv-chip hv-chip-{{ booking.status|status_tone }}">{{ booking.get_status_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="hv-empty-note">No upcoming table requests.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if perms.bookings.view_enquiry %}
+    <section class="hv-dash-panel" aria-labelledby="hv-enquiries-title">
+      <header>
+        <div><h2 id="hv-enquiries-title">Functions &amp; catering</h2><p class="hv-panel-sub">Quote requests to call back</p></div>
+        <a href="{% url 'admin:bookings_enquiry_changelist' %}">All requests</a>
+      </header>
+      {% if d.enquiries %}
+        <ul class="hv-upcoming">
+          {% for e in d.enquiries %}
+            <li>
+              <span class="hv-upcoming-date"><b>{{ e.date|date:"j" }}</b><small>{{ e.date|date:"M" }}</small></span>
+              <span class="hv-upcoming-who">
+                <a href="{% url 'admin:bookings_enquiry_change' e.pk %}">{{ e.summary }}</a>
+                <span>{{ e.get_kind_display }} · {{ e.people }} people · {{ e.phone }}</span>
+              </span>
+              <span class="hv-chip hv-chip-{{ e.status|status_tone }}">{{ e.get_status_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="hv-empty-note">No function or catering requests yet.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if perms.accounts.view_account %}
+    <section class="hv-dash-panel" aria-labelledby="hv-passport-title">
+      <header>
+        <div><h2 id="hv-passport-title">Closest to a free coffee</h2><p class="hv-panel-sub">Stamps on each member's current card, {{ d.target }} for a free coffee</p></div>
+        <a href="{% url 'admin:accounts_account_changelist' %}">All members</a>
+      </header>
+      {% if d.cards %}
+        {% for card in d.cards %}
+          <div class="hv-passport-row">
+            <span class="hv-upcoming-who">
+              <a href="{% url 'admin:accounts_account_change' card.account.pk %}">{{ card.account.name }}</a>
+              <small>{{ card.stamps }} of {{ d.target }}{% if card.full %} · card full, free coffee ready{% endif %}</small>
+            </span>
+            <span class="hv-passport-dots" aria-hidden="true">{% for on in card.dots %}<i{% if on %} class="is-on"{% endif %}></i>{% endfor %}</span>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="hv-empty-note">No stamps collected yet.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="hv-dash-panel" aria-labelledby="hv-shortcuts-title">
+      <header><h2 id="hv-shortcuts-title">Quick actions</h2></header>
+      <ul class="hv-shortcuts">
+        {% if perms.bookings.add_tablebooking %}
+          <li><a href="{% url 'admin:bookings_tablebooking_add' %}">{% icon 'plus' %}<span><strong>Add a phone booking</strong><small>Record a table taken by phone</small></span></a></li>
+        {% endif %}
+        {% if perms.menu.change_menuitem %}
+          <li><a href="{% url 'admin:menu_menuitem_changelist' %}">{% icon 'tag' %}<span><strong>Change prices</strong><small>Edit prices or mark an item sold out</small></span></a></li>
+        {% endif %}
+        {% if perms.passport.add_stamp %}
+          <li><a href="{% url 'admin:passport_stamp_add' %}">{% icon 'star' %}<span><strong>Give a stamp</strong><small>For a purchase made at the counter</small></span></a></li>
+        {% endif %}
+        {% if perms.auth.view_user %}
+          <li><a href="{% url 'admin:auth_user_changelist' %}">{% icon 'shield-user' %}<span><strong>Staff accounts</strong><small>Who can sign in to this admin</small></span></a></li>
+        {% endif %}
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -2,8 +2,9 @@
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { type HeroDrink, type HeroScene, formatPrice } from "@/lib/content";
+import { type HeroDrink, type HeroScene } from "@/lib/content";
 import { Picture } from "@/components/Picture";
+import { LivePrice } from "@/components/LivePrice";
 import { IconChevronLeft, IconChevronRight } from "@/components/Icons";
 import { LiquidSwirl } from "@/lib/liquid-swirl";
 
@@ -556,7 +557,9 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
                 aria-live="polite"
               >
                 <span className="hero-label-name">{named.label}</span>
-                <span className="hero-label-price price">{formatPrice(named.item.price)}</span>
+                <span className="hero-label-price price">
+                  <LivePrice id={named.item.id} price={named.item.price} />
+                </span>
               </div>
             </div>
           </div>
