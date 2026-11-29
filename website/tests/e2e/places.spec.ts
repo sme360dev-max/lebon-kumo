@@ -37,7 +37,7 @@ test.describe("about: the good, taken literally", () => {
     expect(await page.locator('meta[name="description"]').getAttribute("content")).not.toMatch(/short for Lebanon/i);
     // only A1-A7, once each: no video, none of the old stills (the band's face outline is decoration)
     await expect(page.locator("main video")).toHaveCount(0);
-    const sources = await page.locator("main picture img").evaluateAll((imgs) => imgs.map((img) => (img.getAttribute("src") ?? "").match(/about-([a-z0-9]+)-\d+\.webp$/)?.[1]));
+    const sources = await page.locator("main picture img").evaluateAll((imgs) => imgs.map((img) => (img.getAttribute("src") ?? "").match(/about-([a-z0-9]+)-v2-\d+\.webp$/)?.[1]));
     expect(sources).toEqual(["brunch", "pour", "0730", "1000", "1230", "1500", "spread"]);
     expect(await page.locator(".aday-photo img").first().getAttribute("loading")).toBe("lazy");
   });
@@ -139,15 +139,16 @@ test.describe("about: the good, taken literally", () => {
     expect(face!.x + face!.width).toBeGreaterThan(1440);
   });
 
-  test("decoration, rationed: four ink ornaments that draw once, two handwritten notes, hairlines; no gradients", async ({ page }) => {
+  test("decoration, rationed: three ink ornaments that draw once, two lamp-lit scenes beside Our story, two handwritten notes, hairlines; no gradients", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/about/");
     await page.locator(".about[data-armed]").waitFor();
     const ornaments = page.getByTestId("about-ornament");
-    await expect(ornaments).toHaveCount(4);
-    for (let i = 0; i < 4; i++) {
+    await expect(ornaments).toHaveCount(3);
+    expect(await ornaments.evaluateAll((els) => els.map((el) => el.getAttribute("class")))).toEqual(["aorn aorn--cup", "aorn aorn--plate", "aorn aorn--glass"]);
+    for (let i = 0; i < 3; i++) {
       const box = (await ornaments.nth(i).boundingBox())!;
-      expect(Math.max(box.width, box.height)).toBeGreaterThanOrEqual(56);
+      expect(Math.max(box.width, box.height)).toBeGreaterThanOrEqual(40);
       expect(Math.max(box.width, box.height)).toBeLessThanOrEqual(150);
     }
     // each draws itself once, as it enters the view (the ink's outline, 900ms), and then stays
@@ -161,6 +162,8 @@ test.describe("about: the good, taken literally", () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(200);
     await expect(cup).toHaveAttribute("data-shown", "");
+    // no scroll-linked scenes any more
+    await expect(page.getByTestId("about-scene")).toHaveCount(0);
     // two handwritten notes, in the home prints' hand, turned 3 degrees, no arrows
     const notes = page.locator(".about-note");
     await expect(notes).toHaveText(["the good corner", "filled fresh, every morning"]);
@@ -178,7 +181,7 @@ test.describe("about: the good, taken literally", () => {
     await expect(photo).toHaveAttribute("data-shown", "");
   });
 
-  test("tablet 2 x 2, no sideways overflow at 768; phones: one column, only the pendant ornament, the nav pill covers nothing at the end", async ({ page }) => {
+  test("tablet 2 x 2, no sideways overflow at 768; phones: one column, the story scenes above and below the text, the nav pill covers nothing at the end", async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto("/about/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
@@ -195,8 +198,15 @@ test.describe("about: the good, taken literally", () => {
     expect(new Set(boxes.map((b) => b.x)).size).toBe(1);
     for (let i = 1; i < 4; i++) expect(boxes[i].y).toBeGreaterThan(boxes[i - 1].y);
     expect(parseFloat(await page.locator(".about-h1").evaluate((el) => getComputedStyle(el).fontSize))).toBeCloseTo(44, 0);
-    const shown = await page.getByTestId("about-ornament").evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").map((el) => el.getAttribute("class")));
-    expect(shown).toEqual(["aorn aorn--pendant"]);
+    const story = await page.getByTestId("about-story").evaluate((el) => {
+      const y = (sel: string) => el.querySelector(sel)!.getBoundingClientRect();
+      return { guest: y('[data-scene="guest"]'), barista: y('[data-scene="barista"]'), label: y(".about-label"), copy: y(".about-copy") };
+    });
+    expect(story.guest.bottom).toBeLessThanOrEqual(story.label.top);
+    expect(story.barista.top).toBeGreaterThanOrEqual(story.copy.bottom);
+    expect(story.guest.width).toBeLessThanOrEqual(200);
+    // the ornaments step aside on phones
+    expect(await page.getByTestId("about-ornament").evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").length)).toBe(0);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.mouse.wheel(0, -40);
     await page.waitForTimeout(400);
@@ -214,6 +224,78 @@ test.describe("about: the good, taken literally", () => {
     expect(covered).toEqual([]);
   });
 
+  for (const [w, h] of [[1440, 900], [1280, 800], [1024, 768], [768, 1024], [390, 844]] as const) {
+    test(`${w}: the story scenes and the ornaments never cover a photo or any text`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto("/about/");
+      const hits = await page.evaluate(() => {
+        const boxes: Array<{ name: string; r: DOMRect }> = [];
+        const main = document.querySelector("main.about")!;
+        const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          if (!n.textContent?.trim() || n.parentElement?.closest("svg")) continue;
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const r of range.getClientRects()) boxes.push({ name: n.textContent.trim().slice(0, 24), r });
+        }
+        main.querySelectorAll(".aphoto").forEach((el) => boxes.push({ name: el.className, r: el.getBoundingClientRect() }));
+        const out: string[] = [];
+        document.querySelectorAll(".sstory, .aorn").forEach((scene) => {
+          if (getComputedStyle(scene).display === "none") return;
+          const s = scene.getBoundingClientRect();
+          const name = scene.getAttribute("data-scene") ?? scene.getAttribute("class");
+          if (s.left < 0 || s.right > innerWidth) out.push(`${name} off-screen`);
+          for (const { name, r } of boxes) if (r.width && s.left < r.right - 1 && s.right > r.left + 1 && s.top < r.bottom - 1 && s.bottom > r.top + 1) out.push(`${scene.getAttribute("data-scene") ?? scene.getAttribute("class")} over ${name}`);
+        });
+        return out;
+      });
+      expect(hits).toEqual([]);
+    });
+  }
+
+  test("Our story: a guest and a barista under straight pendants, one each side; on entering the view the cord tugs, the bulb flickers on, the cone and the figure fade in; then they loop; leaving switches them off", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/about/");
+    const scenes = page.getByTestId("story-scene");
+    await expect(scenes).toHaveCount(2);
+    const [guest, barista] = [page.locator('[data-scene="guest"]'), page.locator('[data-scene="barista"]')];
+    await expect(guest).toHaveAttribute("data-state", "off");
+    // the drawings: the straight pendant (off and lit), P2 sipping, S1 pouring at the counter
+    const ids = async (el: typeof guest) => el.locator("use").evaluateAll((uses) => [...new Set(uses.map((u) => (u.getAttribute("href") ?? "").split("#")[1]))].sort());
+    expect(await ids(guest)).toEqual(["P2-sip-down", "P2-sip-up", "prop-chair", "prop-pendant-on", "prop-pendant-straight", "prop-round-table"]);
+    expect(await ids(barista)).toEqual(["S1-pour-a", "S1-pour-b", "prop-counter-machine", "prop-pendant-on", "prop-pendant-straight"]);
+    // either side of the text, symmetrical, clear of it
+    await page.getByTestId("about-story").evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await expect(guest).toHaveAttribute("data-state", "on");
+    await expect(barista).toHaveAttribute("data-state", "on");
+    const [g, b, h, c] = await Promise.all([guest.boundingBox(), barista.boundingBox(), page.locator("#about-story").boundingBox(), page.getByTestId("about-story").locator(".about-copy").boundingBox()]);
+    expect(g!.x + g!.width).toBeLessThan(Math.min(h!.x, c!.x));
+    expect(b!.x).toBeGreaterThan(Math.max(h!.x + h!.width, c!.x + c!.width));
+    expect(Math.abs(720 - (g!.x + g!.width) - (b!.x - 720))).toBeLessThan(4);
+    expect(Math.abs(g!.y - b!.y)).toBeLessThan(2);
+    // the sequence: tug (300ms), flicker (400ms), the cone (500ms), the figure (500ms); the barista 500ms later
+    const anim = (el: typeof guest, sel: string) => el.locator(sel).first().evaluate((n) => [getComputedStyle(n).animationName, getComputedStyle(n).animationDuration, getComputedStyle(n).animationDelay]);
+    expect(await anim(guest, ".sstory-cord")).toEqual(["ss-tug", "0.3s", "0s"]);
+    expect(await anim(guest, ".sstory-on")).toEqual(["ss-flicker", "0.4s", "0.3s"]);
+    expect(await anim(guest, ".sstory-cone")).toEqual(["ss-cone", "0.5s", "0.7s"]);
+    expect(await anim(guest, ".sstory-figure")).toEqual(["ss-rise", "0.5s", "1.2s"]);
+    expect(await anim(barista, ".sstory-cord")).toEqual(["ss-tug", "0.3s", "0.5s"]);
+    // lit: a flat cream cone at about 50%, no blur anywhere
+    await expect.poll(() => guest.locator(".sstory-cone").evaluate((n) => getComputedStyle(n).opacity)).toBe("0.5");
+    await expect(page.locator(".sstory filter, .sstory [filter]")).toHaveCount(0);
+    // then the loops: the poses swap, the steam rises; the two sides are out of step
+    expect(await anim(guest, ".sstory-pose--b")).toEqual(["ss-pose-b", "3.7s", expect.any(String)]);
+    expect(await anim(barista, ".sstory-pose--b")).toEqual(["ss-pose-b", "3.05s", expect.any(String)]);
+    expect((await anim(guest, ".sstory-steam path"))[0]).toBe("ss-steam");
+    const offsets = await scenes.evaluateAll((els) => els.map((el) => (el as SVGElement).style.getPropertyValue("--loop")));
+    expect(offsets[0]).not.toBe(offsets[1]);
+    // leaving the view: the light goes off and the figure fades; the loops stop
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(guest).toHaveAttribute("data-state", "off");
+    expect((await anim(guest, ".sstory-on"))[0]).toBe("ss-out");
+    expect((await anim(guest, ".sstory-pose--b"))[0]).toBe("none");
+  });
+
   test("reduced motion: everything is static (no wipe, no drawing, no parallax)", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -221,7 +303,16 @@ test.describe("about: the good, taken literally", () => {
     await page.waitForTimeout(400);
     await expect(page.locator(".about[data-armed]")).toHaveCount(0);
     expect(await page.locator(".aday-photo picture").first().evaluate((el) => getComputedStyle(el).clipPath)).toBe("none");
+    // the scenes show their final frame and never move
     expect(await page.locator(".aorn--cup .aorn-ink").evaluate((el) => [getComputedStyle(el).strokeDasharray, getComputedStyle(el).fillOpacity])).toEqual(["none", "1"]);
+    // the story scenes: the final lit state, still
+    await page.getByTestId("about-story").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    for (const scene of await page.getByTestId("story-scene").all()) {
+      await expect(scene).toHaveAttribute("data-state", "still");
+      expect(await scene.locator(".sstory-on").evaluate((n) => [getComputedStyle(n).opacity, getComputedStyle(n).animationName])).toEqual(["1", "none"]);
+      expect(await scene.locator(".sstory-cone").evaluate((n) => getComputedStyle(n).opacity)).toBe("0.5");
+    }
     for (const sel of [".aphotos-side img", ".astate-photo img"]) expect(await page.locator(sel).evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   });
 });

@@ -118,7 +118,7 @@ export function MenuApp({ sections, signatures }: { sections: MenuSection[]; sig
   const query = view.q.trim();
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const toolbarRef = useRef<HTMLDivElement>(null);
+  const chipsNavRef = useRef<HTMLElement>(null);
   const chipsRef = useRef<HTMLUListElement>(null);
   const [spy, setSpy] = useState(sections[0]?.slug ?? "");
   const [chipEdges, setChipEdges] = useState({ start: true, end: false });
@@ -137,10 +137,18 @@ export function MenuApp({ sections, signatures }: { sections: MenuSection[]; sig
   const active = grouped ? spy : view.cat;
   const openItem = allItems.find((item) => item.id === view.item);
 
+  /** Where the page's sticky top edge ends: under the phone / tablet chip row, or under the floating
+   *  nav pill on desktop (where the sidebar is sticky instead). */
+  const stickyLine = () => {
+    const chips = chipsNavRef.current;
+    if (chips && getComputedStyle(chips).display !== "none") return Math.max(0, chips.getBoundingClientRect().bottom);
+    return window.innerWidth >= 768 ? 92 : 0;
+  };
+
   const scrollToSection = (slug: string, behavior: ScrollBehavior = "smooth") => {
     const target = slug ? document.getElementById(slug) : rootRef.current?.querySelector<HTMLElement>(".mlist");
     if (!target) return;
-    const offset = (toolbarRef.current?.offsetHeight ?? 0) + 16;
+    const offset = stickyLine() + 16;
     window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - offset, behavior });
   };
 
@@ -169,7 +177,7 @@ export function MenuApp({ sections, signatures }: { sections: MenuSection[]; sig
     let frame = 0;
     const update = () => {
       frame = 0;
-      const line = (toolbarRef.current?.getBoundingClientRect().bottom ?? 0) + 40;
+      const line = stickyLine() + 40;
       let current = sections[0]?.slug ?? "";
       for (const section of sections) {
         const el = document.getElementById(section.slug);
@@ -261,8 +269,9 @@ export function MenuApp({ sections, signatures }: { sections: MenuSection[]; sig
         </ul>
       </section>
 
-      {/* sticky toolbar: search, sort, count; on small screens the category chips ride with it */}
-      <div ref={toolbarRef} className="mtool" data-testid="menu-toolbar">
+      {/* the toolbar (search, sort, count) scrolls away with the page; on small screens the category
+          chips under it stick to the top (below the nav pill when it floats there) */}
+      <div className="mtool" data-testid="menu-toolbar">
         <div className="container mtool-inner">
           <div className="msearch">
             <IconSearch size={18} className="msearch-icon" />
@@ -297,12 +306,12 @@ export function MenuApp({ sections, signatures }: { sections: MenuSection[]; sig
             {grouped ? `${shown} items` : `${shown} ${shown === 1 ? "result" : "results"}`}
           </p>
         </div>
-        <nav className="mchips" aria-label="Menu categories" data-testid="menu-chips" data-at-start={chipEdges.start || undefined} data-at-end={chipEdges.end || undefined}>
-          <ul ref={chipsRef} className="mchips-row">
-            {categoryButtons("chip")}
-          </ul>
-        </nav>
       </div>
+      <nav ref={chipsNavRef} className="mchips" aria-label="Menu categories" data-testid="menu-chips" data-at-start={chipEdges.start || undefined} data-at-end={chipEdges.end || undefined}>
+        <ul ref={chipsRef} className="mchips-row">
+          {categoryButtons("chip")}
+        </ul>
+      </nav>
 
       <div className="container mlayout">
         <nav className="mside" aria-label="Menu categories" data-testid="menu-sidebar">

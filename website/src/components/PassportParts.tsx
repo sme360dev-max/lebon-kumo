@@ -3,9 +3,8 @@ import { STAMPS_FOR_REWARD, type StampEntry, mrzLine, passportNumber } from "@/l
 import { PassportStamp, stampDate } from "@/components/PassportStamp";
 
 /**
- * The Le Bon Passport's pieces, shared by the booklet on /passport
- * (PassportBook) and the one on /login and /signup (AuthPassport): the same
- * cover, identity page, stamp page and ink, so both look exactly alike.
+ * The Le Bon Passport's pieces for the booklet on /passport
+ * (PassportBook): the cover, identity page, stamp page and ink.
  * Markup and class names are the booklet's own (app/passport.css).
  */
 

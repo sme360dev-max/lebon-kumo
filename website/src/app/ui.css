@@ -128,9 +128,10 @@
   html[data-order-bar] .nav-pill {
     bottom: calc(86px + env(safe-area-inset-bottom));
   }
-  /* room at the very bottom of every page for the pill */
+  /* room at the very bottom of every page for the pill (it comes back as soon as the page moves up, so the
+     demo note, the last line, stays clear of it then too) */
   .lfooter {
-    padding-bottom: 76px;
+    padding-bottom: 124px;
   }
 }
 @media (max-width: 359px) {
@@ -138,19 +139,20 @@
     padding: 0 9px;
   }
 }
-/* the menu's sticky toolbar steps down while the pill floats over the top of the page */
+/* the menu's sticky chip row (tablets) steps down while the pill floats over the top of the page,
+   so it never hides under it */
 @media (min-width: 768px) {
-  .mtool {
+  .mchips {
     transition: transform 0.5s var(--ease-kumo);
   }
-  html[data-nav-float]:not([data-nav-hidden]) .mtool {
+  html[data-nav-float]:not([data-nav-hidden]) .mchips {
     transform: translateY(84px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-pill,
   .nav-pill[data-ready] .nav-indicator,
-  .mtool {
+  .mchips {
     transition: none;
   }
 }

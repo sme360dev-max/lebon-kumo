@@ -4,6 +4,7 @@ import { business, formatPrice, image, menu, menuItem, slugify } from "@/lib/con
 import { SiteHeader } from "@/components/SiteHeader";
 import { Picture } from "@/components/Picture";
 import { AboutMotion, Ornament } from "@/components/AboutMotion";
+import { StoryScenes } from "@/components/StoryScenes";
 import { IconArrowRight, IconArrowUpRight, IconCup, IconGlass, IconPlate } from "@/components/Icons";
 
 export const metadata: Metadata = {
@@ -77,7 +78,8 @@ const offer = [
  *   4. the statement, then the shared table full-bleed
  *   5. the navy band: Coffee / Kitchen / Bar, one large outline of the logo's face bleeding off the edge
  *   6. Come say hello: the address and hours from business.json, directions and booking
- * Decoration, sparingly: four ink ornaments that draw themselves once, two handwritten notes, hairlines.
+ * Decoration, sparingly: two lamp-lit line scenes either side of "Our story" (components/StoryScenes.tsx),
+ * three ink ornaments that draw themselves once, two handwritten notes, hairlines.
  */
 export default function AboutPage() {
   const brunch = image("about-brunch");
@@ -113,7 +115,7 @@ export default function AboutPage() {
 
       {/* 2) our story */}
       <section className="astory container" aria-labelledby="about-story" data-testid="about-story">
-        <Ornament id="ctx-pendant-a" className="aorn--pendant" />
+        <StoryScenes />
         <p className="about-label">OUR STORY</p>
         <h2 id="about-story" className="about-h2">
           A name with two meanings.

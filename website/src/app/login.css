@@ -1,8 +1,7 @@
-/* ───────────────────────── /login: the Passport Atelier ─────────────────────────
-   /passport is the stamp pages; /login is the same passport as an object: the booklet in the centre of
-   the page's light-blue field, and under it a form dock (one centred column). No split screen, no box
-   around anything. */
-
+/* ───────────────────────── /login: "Le Bon Guest Book" ─────────────────────────
+   The sign-in lives inside a notebook built in code (components/GuestBook.tsx, components/AuthForm.tsx):
+   closed on load, its cover swings open on the spine; the left page has the title and the tabs, the right
+   page the fields and an ink-stamp button. Phones: one page at a time. No box around anything. */
 .login-page {
   background: var(--color-sky);
   overflow-x: clip;
@@ -10,626 +9,878 @@
 .login-page .site-header--paper {
   background: transparent;
 }
+/* clear of the nav: the tabs stick out above the book */
 .login {
-  padding-block: 0 var(--rhythm);
-}
-.login-grid {
   display: grid;
   justify-items: center;
-  gap: 0.75rem;
-}
-/* the form dock */
-.login-form {
-  width: 100%;
-  max-width: 440px;
-}
-.login .pg-h1 {
-  font-size: 3rem;
-  text-align: center;
-}
-.login-form .pg-line {
-  text-align: center;
-}
-.login-tabs {
-  display: flex;
-  justify-content: center;
-  gap: 1.75rem;
-  margin-block: 1rem 0.6rem;
-  border-bottom: 1px solid rgb(20 39 58 / 0.22);
-}
-.login-tabs button {
-  position: relative;
-  min-height: 44px;
-  padding: 0;
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: rgb(20 39 58 / 0.55);
-  cursor: pointer;
-  transition: color 0.2s;
-}
-.login-tabs button[aria-selected="true"] {
-  color: var(--color-ink);
-}
-.login-tabs button[aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  background: var(--color-ink);
-}
-.login-tabs button:focus-visible,
-.login-submit:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
-}
-.login-fields {
-  display: grid;
-  gap: 1rem;
+  padding-block: clamp(44px, 6vh, 64px) var(--rhythm);
 }
 /* errors are plain text, no red boxes */
 .login-error {
-  margin-top: 0.4rem;
-  font-size: 0.86rem;
+  margin-top: 0.3rem;
+  font-size: 0.84rem;
+  line-height: 1.35;
   color: var(--color-ink-soft);
 }
-.login .uline input[aria-invalid="true"] {
-  border-color: rgb(20 39 58 / 0.45);
-}
-.login-submit {
-  width: 100%;
-  min-height: 52px;
-  margin-top: 0.5rem;
-  font-size: 1rem;
-  transition: transform 0.15s var(--ease-kumo), box-shadow 0.15s, background-color 0.2s;
-}
-/* pressed: while it works (and as it is clicked or held) the button sits down into the page */
-.login-submit:active,
-.login-submit[data-pressed] {
-  transform: scale(0.97) translateY(1px);
-  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35);
-}
-.login-submit[data-pressed]:disabled {
-  opacity: 1;
-}
-/* "Press to emboss" can be held: no text selection, no long-press menu, no double-tap zoom */
-.login-emboss {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-  touch-action: manipulation;
-}
-.login-hint,
 .login-page .demo-note {
   font-size: 0.75rem;
   line-height: 1.45;
-  text-align: center;
   color: rgb(20 39 58 / 0.66);
-}
-.login-hint {
-  margin-top: -0.35rem;
 }
 .login-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 0.5rem;
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 }
 .login-wallet {
   display: flex;
-  justify-content: center;
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 }
 
-/* ── the stage: the booklet in the centre, the hero's giant "LE BON" split around it (light blue on
-   light blue), a soft contact shadow under it ── */
-.login-stage {
-  --ph: min(300px, 100svh - 468px);
-  --pw: calc(max(var(--ph), 200px) / 1.42);
+/* ── the book: about 900px on desktop, the pages in its own width (cqw) ── */
+.gb-stage {
+  --rule: 3.5cqw;
+  --top: 8cqw;
+  --pad: 5.5cqw;
   position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: calc(var(--pw) * 1.42 + 104px);
-  padding-bottom: 40px;
-  perspective: 1600px;
-  container-type: size;
-}
-.login-brand {
-  position: absolute;
-  inset: 0 0 40px;
-  z-index: 0;
-  width: 100%;
-  height: calc(100% - 40px);
-  overflow: visible;
-  pointer-events: none;
-  transform: translate(calc(var(--mx, 0) * -20px), calc(var(--my, 0) * -20px));
-  transition: opacity 0.4s ease, transform 0.6s var(--ease-kumo);
-}
-/* until the display font is in, so the letters never move once seen (CLS 0) */
-.login-brand:not([data-ready]) {
-  visibility: hidden;
-  opacity: 0;
-}
-.login-brand-word {
-  --side: calc(var(--pw) / 2 + 44px);
-  font-family: var(--font-display);
-  font-variation-settings: "SOFT" 100, "opsz" 144, "WONK" 0;
-  font-weight: 600;
-  font-size: min(12cqw, 150px);
-  letter-spacing: 0.04em;
-  dominant-baseline: central;
-  fill: #98c0dc;
-  transition: transform 0.5s cubic-bezier(0.6, 0.05, 0.2, 1);
-}
-/* both are set from the stage's middle: "LE" ends to the booklet's left, "BON" starts to its right */
-.login-brand-le {
-  text-anchor: end;
-  transform: translateX(calc(var(--side) * -1 + 0.04em));
-}
-.login-brand-bon {
-  text-anchor: start;
-  transform: translateX(var(--side));
-}
-/* open, the spread is twice as wide: the two words step aside */
-.login-stage[data-open] .login-brand-word {
-  --side: calc(var(--pw) + 44px);
-}
-.login-contact {
-  position: absolute;
-  z-index: 0;
-  left: 50%;
-  top: calc(50% - 20px + var(--pw) * 0.71 + 26px);
-  width: calc(var(--pw) * 2.15);
-  height: 30px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(20 39 58 / 0.2), rgb(20 39 58 / 0.09) 55%, rgb(20 39 58 / 0));
-  transform: translate(-50%, -50%) scaleX(0.52);
-  transition: transform 0.5s cubic-bezier(0.6, 0.05, 0.2, 1);
-  animation: login-contact 5s ease-in-out infinite;
-  pointer-events: none;
-}
-.login-stage[data-open] .login-contact {
-  transform: translate(-50%, -50%) scaleX(1);
-}
-.login-float {
-  position: relative;
-  z-index: 1;
-  justify-self: start;
-  left: 50%;
-  margin-left: calc(var(--pw) * -1);
-  animation: login-float 5s ease-in-out infinite;
-}
-@keyframes login-float {
-  0%,
-  100% {
-    translate: 0 5px;
-  }
-  50% {
-    translate: 0 -5px;
-  }
-}
-@keyframes login-contact {
-  0%,
-  100% {
-    scale: 1;
-    opacity: 1;
-  }
-  50% {
-    scale: 0.88;
-    opacity: 0.74;
-  }
-}
-/* under the finished passport */
-.login-caption {
-  position: absolute;
-  inset: auto 0 0;
-  font-family: var(--font-display);
-  font-variation-settings: "SOFT" 100, "opsz" 48, "WONK" 0;
-  font-style: italic;
-  font-size: 1.15rem;
-  text-align: center;
+  width: min(900px, 92vw);
+  container-type: inline-size;
   color: var(--color-ink);
-  animation: apass-fade-in 0.5s ease-out both;
 }
-
-/* ── the booklet (components/AuthPassport.tsx; the leaf mechanics are app/passport.css) ── */
-.apass {
+.gb-book {
   position: relative;
-  width: calc(var(--pw) * 2);
-  height: calc(var(--pw) * 1.42);
-  perspective: 1800px;
+  aspect-ratio: 1.6;
+  margin-bottom: 4cqw;
+  transition: translate 0.9s cubic-bezier(0.45, 0.05, 0.25, 1);
 }
-.apass-enter {
+/* closed, only the right half (the cover) shows: centre it */
+.gb-stage:is([data-state="closed"], [data-state="band"]) .gb-book {
+  translate: -25% 0;
+}
+/* the back board: navy linen round the pages */
+.gb-book::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-}
-.apass-tilt {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transform: rotateX(calc(7deg + var(--tx, 0deg))) rotateY(var(--ty, 0deg)) rotateZ(-3deg);
-  transition: transform 0.6s var(--ease-kumo);
-}
-/* a new passport: it turns 12 degrees toward the viewer */
-.apass[data-pose="won"] .apass-tilt {
-  transform: rotateX(calc(4deg + var(--tx, 0deg))) rotateY(calc(-12deg + var(--ty, 0deg))) rotateZ(-1deg);
-  transition-duration: 0.5s;
-}
-/* closed, the cover sits in the middle; open, the whole spread does */
-.apass .pbook {
-  left: 0;
-  width: 100%;
-  height: 100%;
-  margin-left: 0;
-  transform: translateX(calc(var(--pw) * -0.5));
-  transition: transform 0.5s cubic-bezier(0.6, 0.05, 0.2, 1);
-}
-.apass[data-open] .pbook {
-  transform: none;
-}
-/* the cover: hinged at the spine. Sign in: it lifts a little with the email's length; each password dot
-   gives its edge a tiny nudge. Create account: it lies open. Sign-in success: 25 degrees toward the viewer. */
-@property --nudge {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-.apass .apass-cover {
-  z-index: 4;
-  transform: rotateY(calc(var(--lift, 0) * -24deg - var(--nudge) * 4deg));
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.apass[data-open] .apass-cover {
-  transform: rotateY(-180deg);
-  transition: transform 0.5s cubic-bezier(0.6, 0.05, 0.2, 1);
-}
-.apass[data-pose="hello"] .apass-cover {
-  transform: rotateY(-25deg);
-  transition: transform 0.55s cubic-bezier(0.3, 0.8, 0.3, 1);
-}
-.apass[data-nudge="a"][data-pose="peek"] {
-  animation: apass-nudge-a 0.32s ease-out;
-}
-.apass[data-nudge="b"][data-pose="peek"] {
-  animation: apass-nudge-b 0.32s ease-out;
-}
-@keyframes apass-nudge-a {
-  40% {
-    --nudge: 1;
-  }
-}
-@keyframes apass-nudge-b {
-  40% {
-    --nudge: 1;
-  }
-}
-/* a wrong sign-in: one small shake */
-.apass[data-shake="a"] .apass-tilt {
-  animation: apass-shake-a 0.38s ease-in-out;
-}
-.apass[data-shake="b"] .apass-tilt {
-  animation: apass-shake-b 0.38s ease-in-out;
-}
-@keyframes apass-shake-a {
-  30% {
-    transform: rotateX(calc(7deg + var(--tx, 0deg))) rotateY(var(--ty, 0deg)) rotateZ(-3deg) translateX(-6px);
-  }
-  68% {
-    transform: rotateX(calc(7deg + var(--tx, 0deg))) rotateY(var(--ty, 0deg)) rotateZ(-3deg) translateX(4px);
-  }
-}
-@keyframes apass-shake-b {
-  30% {
-    transform: rotateX(calc(7deg + var(--tx, 0deg))) rotateY(var(--ty, 0deg)) rotateZ(-3deg) translateX(-6px);
-  }
-  68% {
-    transform: rotateX(calc(7deg + var(--tx, 0deg))) rotateY(var(--ty, 0deg)) rotateZ(-3deg) translateX(4px);
-  }
-}
-/* the identity page: the first page of the booklet. In Create account it slides forward out of the
-   booklet, toward the viewer (the cover, the page, the page stack: a small exploded view), and back */
-.apass-idpage {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  width: 50%;
-  height: 100%;
-  transition: transform 0.5s cubic-bezier(0.6, 0.05, 0.2, 1);
-}
-.apass-idpage .pface {
-  transition: box-shadow 0.5s ease;
-}
-.apass[data-pose="open"] .apass-idpage {
-  transform: translate3d(-5%, -4%, 64px);
-}
-.apass[data-pose="open"] .apass-idpage .pface {
-  box-shadow: 0 34px 38px -22px rgb(20 39 58 / 0.5), 0 0 0 0.5px rgb(20 39 58 / 0.1);
-}
-/* "Press to emboss", held: the page sinks back and the cover starts down, for as long as it is held
-   (0.8s to the end); let go early and both spring back */
-.apass[data-pose="open"][data-hold] .apass-idpage {
-  transform: translate3d(0, 0, 2px);
-  transition: transform 0.8s linear;
-}
-.apass[data-pose="open"][data-hold] .apass-cover {
-  transform: rotateY(-128deg);
-  transition: transform 0.8s linear;
-}
-.apass[data-pose="open"]:not([data-hold]) .apass-idpage,
-.apass[data-pose="open"]:not([data-hold]) .apass-cover {
-  transition-timing-function: cubic-bezier(0.3, 1.3, 0.5, 1);
-}
-/* the press: the shut booklet dips 4px, and its shadow squashes */
-.apass[data-press] .apass-enter {
-  animation: apass-dip 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-}
-.login-stage:has(.apass[data-press]) .login-contact {
-  animation: login-contact 5s ease-in-out infinite, apass-squash 0.42s ease-out;
-}
-@keyframes apass-dip {
-  0% {
-    transform: none;
-  }
-  30% {
-    transform: translateY(4px) scale(0.994);
-  }
-  100% {
-    transform: none;
-  }
-}
-@keyframes apass-squash {
-  30% {
-    scale: 1.1 0.8;
-    opacity: 1;
-  }
-}
-
-/* entrance, once per visit (html[data-pass-enter] is set before first paint by the inline script in
-   AuthPage and cleared when it ends): the booklet drops in from above while turning over from its back
-   cover to its front, and lands with a small squash on its contact shadow */
-html[data-pass-enter] .apass-enter {
-  animation: apass-enter 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) both;
-}
-/* its fade-in is on the flat wrapper that floats it, not on the 3D one (opacity there would flatten the
-   layers of the booklet mid-flight). The idle float starts once it has landed. */
-html[data-pass-enter] .login-float {
-  animation: apass-fade-in 0.14s ease-out both, login-float 5s 0.9s ease-in-out infinite;
-}
-@keyframes apass-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-html[data-pass-enter] .login-contact {
-  animation: apass-shadow-in 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) both, login-contact 5s 0.9s ease-in-out infinite;
-}
-@keyframes apass-enter {
-  0% {
-    transform: translateY(-115%) rotateY(-180deg) rotateZ(7deg);
-  }
-  72% {
-    transform: translateY(0) rotateY(0deg) rotateZ(0deg);
-  }
-  84% {
-    transform: translateY(4px) scale(1.025, 0.955);
-  }
-  100% {
-    transform: none;
-  }
-}
-@keyframes apass-shadow-in {
-  0% {
-    opacity: 0;
-    scale: 0.35;
-  }
-  72% {
-    opacity: 1;
-    scale: 1;
-  }
-  84% {
-    scale: 1.12 0.9;
-  }
-  100% {
-    scale: 1;
-  }
-}
-/* the back cover: plain navy leather behind the booklet, facing away (seen while it turns over) */
-.apass-backcover {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 50%;
-  height: 100%;
-  border-radius: 14px 3px 3px 14px;
-  background: radial-gradient(120% 90% at 70% 20%, #1e3a56, #14273a 60%, #0d1b2a);
-  transform: translateZ(-5px) rotateY(180deg);
-  backface-visibility: hidden;
-}
-/* real thickness: the page block. Leaf on leaf (each a hair lower and further out, cream and its shadow
-   in turn), then the navy back board; it slides a little with the tilt */
-.apass-pages {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 50%;
-  height: 100%;
-  border-radius: 3px 14px 14px 3px;
-  background: #f8f3e4;
+  inset: -2.2cqw;
+  z-index: 0;
+  border-radius: 1.4cqw;
+  background: var(--linen);
+  background-blend-mode: soft-light, normal, normal, normal;
   box-shadow:
-    1px 1px 0 #e4dcc6,
-    2px 2px 0 #fbf8ee,
-    3px 3px 0 #dad1ba,
-    4px 4px 0 #f7f2e3,
-    5px 5px 0 #cfc5ab,
-    6.5px 6.5px 0 #14273a,
-    10px 20px 24px -12px rgb(20 39 58 / 0.5);
-  transform: translate3d(calc(1px + var(--mx, 0) * 2px), calc(1px + var(--my, 0) * 2px), -1px);
-  transition: transform 0.6s var(--ease-kumo);
+    0 2.4cqw 4cqw -2.4cqw rgb(20 39 58 / 0.6),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  clip-path: inset(-6cqw -6cqw -6cqw -6cqw);
+  transition: clip-path 0.9s cubic-bezier(0.45, 0.05, 0.25, 1);
 }
-/* the ribbon bookmark: sewn in at the spine, hanging out at the bottom. Light-blue satin (a highlight
-   down its length, a fine weave), a V cut at its end; it sways a degree or two with the tilt */
-.apass-ribbon {
-  position: absolute;
-  top: calc(100% - 3px);
-  left: 54.5%;
-  width: 3.5%;
-  height: 15%;
-  background:
-    repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.09) 0 1px, rgb(20 39 58 / 0.05) 1px 2px),
-    linear-gradient(to right, #5d93b8, #9cc4de 26%, #c8e0ef 40%, #86b4d1 58%, #5a8fb4 86%, #4b7fa5);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-  transform-origin: 50% 0;
-  transform: translateZ(-3px) rotate(calc(var(--mx, 0) * -3.6deg));
-  transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1);
+.gb-stage:is([data-state="closed"], [data-state="band"]) .gb-book::before {
+  clip-path: inset(-6cqw -6cqw -6cqw 52%);
 }
-
-/* ── the cover: navy leather, pressed and gold-foiled ── */
-/* (no drop shadow on the cover's own face: the page block carries the booklet's shadow, and a shadow
-   here upsets the depth order at the spine while the cover is lifted) */
-.apass .pface--cover {
-  box-shadow: none;
+.gb-stage {
+  --linen:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' surfaceScale='1.6' diffuseConstant='1' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 120px 120px,
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, rgb(0 0 0 / 0) 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.09) 0 1px, rgb(0 0 0 / 0) 1px 3px),
+    #1d3550;
 }
-/* a fine pebbled grain: noise lit from the upper left (an emboss), about 5% contrast on the navy */
-.apass .pcover-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' surfaceScale='1.6' diffuseConstant='1' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-size: 120px 120px;
-  opacity: 0.3;
-  mix-blend-mode: soft-light;
-}
-/* the frame is blind-pressed (no foil): a dark line with a lit lower lip */
-.apass .pcover::after {
-  inset: 5cqw 5cqw 5cqw 7.5cqw;
-  border-color: rgb(4 12 22 / 0.5);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.07), inset 0 1px 0 rgb(255 255 255 / 0.05);
-}
-/* the spine: the groove of the hinge, where the board bends */
-.lp-spine {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 6cqw;
-  background: linear-gradient(to right, rgb(0 0 0 / 0.36), rgb(0 0 0 / 0.04) 40%, rgb(255 255 255 / 0.06) 58%, rgb(0 0 0 / 0.22) 74%, rgb(0 0 0 / 0));
-}
-/* the seam: ivory thread, stitch by stitch, each with its own small shadow */
-.lp-stitch {
-  position: absolute;
-  inset: 4.5cqw auto 4.5cqw 3.4cqw;
-  width: 1.5px;
-  border-radius: 1px;
-  background: repeating-linear-gradient(to bottom, #efe7d3 0 4.5px, #0000 4.5px 8px);
-  filter: drop-shadow(0.7px 0.9px 0 rgb(0 0 0 / 0.6));
-}
-/* pressed into the leather, then foiled: a dark edge above, a lit lip below */
-.apass .pcover-foil {
-  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.62)) drop-shadow(0 1px 0 rgb(255 236 190 / 0.22));
-}
-/* gold foil: a narrow band of light crosses only the foil (each foil shape carries its own light, masked
-   to a band; the light on the crest is clipped by the mask of the crest). --foil is where the band is:
-   the pointer moves it, every typed character nudges it a step; phones sweep it slowly every 6s */
-.apass .pcover-title::after,
-.apass .pcover-word::after {
+.gb-pages {
   position: absolute;
   inset: 0;
-  -webkit-mask: linear-gradient(105deg, #0000 44%, #000 50%, #0000 56%) var(--foil, -20%) 0 / 300% 100% no-repeat;
-  mask: linear-gradient(105deg, #0000 44%, #000 50%, #0000 56%) var(--foil, -20%) 0 / 300% 100% no-repeat;
-  transition: -webkit-mask-position 0.5s var(--ease-kumo), mask-position 0.5s var(--ease-kumo);
-  pointer-events: none;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 0.5cqw;
+  /* the page block's edges */
+  box-shadow:
+    0 0.35cqw 0 #ece4cf,
+    0 0.7cqw 0 #ddd3bb,
+    0 0.9cqw 0.6cqw rgb(20 39 58 / 0.25);
 }
-.apass .pcover-title::after {
-  content: "Le Bon";
-  color: #fffdf2;
-}
-.apass .pcover-word::after {
-  content: "Passport";
-  color: #fffdf2;
-}
-@media (hover: none), (pointer: coarse) {
-  .apass .pcover-title::after,
-  .apass .pcover-word::after {
-    animation: apass-foil-idle 6s 1.4s ease-in-out infinite;
-  }
-  .apass[data-foil="a"] .pcover-title::after,
-  .apass[data-foil="a"] .pcover-word::after {
-    animation: apass-foil-a 0.7s ease-out, apass-foil-idle 6s 3s ease-in-out infinite;
-  }
-  .apass[data-foil="b"] .pcover-title::after,
-  .apass[data-foil="b"] .pcover-word::after {
-    animation: apass-foil-b 0.7s ease-out, apass-foil-idle 6s 3s ease-in-out infinite;
-  }
-  /* no pointer to follow: the ribbon sways on its own, a degree and a half */
-  .apass-ribbon {
-    animation: apass-ribbon 5s ease-in-out infinite;
-  }
-}
-@keyframes apass-ribbon {
-  0%,
-  100% {
-    transform: translateZ(-3px) rotate(1.5deg);
-  }
-  50% {
-    transform: translateZ(-3px) rotate(-1.5deg);
-  }
-}
-@keyframes apass-foil-idle {
-  0%,
-  72% {
-    -webkit-mask-position: -20% 0;
-    mask-position: -20% 0;
-  }
-  100% {
-    -webkit-mask-position: 120% 0;
-    mask-position: 120% 0;
-  }
-}
-@keyframes apass-foil-a {
-  from {
-    -webkit-mask-position: 20% 0;
-    mask-position: 20% 0;
-  }
-  to {
-    -webkit-mask-position: 80% 0;
-    mask-position: 80% 0;
-  }
-}
-@keyframes apass-foil-b {
-  from {
-    -webkit-mask-position: 20% 0;
-    mask-position: 20% 0;
-  }
-  to {
-    -webkit-mask-position: 80% 0;
-    mask-position: 80% 0;
-  }
-}
-
-/* ── the pages: cream cotton paper ── */
-/* a soft shadow into the gutter; the security print, a fine light-blue guilloche (under 10% on the
-   cream); faint fibres (long, fine, about 3% contrast) */
-.lp-paper {
+/* cream cotton paper (round 10's fibres) with faint light-blue rules */
+.gb-page {
+  position: relative;
+  min-width: 0;
   background:
-    linear-gradient(to right, rgb(20 39 58 / 0.16), rgb(20 39 58 / 0.05) 5%, rgb(20 39 58 / 0) 13%),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'><g fill='none' stroke='%2386b4d1' stroke-opacity='0.17' stroke-width='1'><path d='M0 24C20 4 40 44 60 24S100 4 120 24'/><path d='M0 24C20 44 40 4 60 24S100 44 120 24'/><path d='M0 12C20 -4 40 28 60 12S100 -4 120 12'/><path d='M0 36C20 20 40 52 60 36S100 20 120 36'/><path d='M0 12C20 28 40 -4 60 12S100 28 120 12'/><path d='M0 36C20 52 40 20 60 36S100 52 120 36'/></g></svg>") 0 0 / 60px 24px,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03 0.7' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.22  0 0 0 0.2 -0.07'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 240px 240px,
     #f8f3e4;
 }
-.lp-paper--left {
+.gb-page--left {
+  border-radius: 0.5cqw 0 0 0.5cqw;
+  transition: opacity 0.2s ease 0.45s;
+}
+.gb-page--right {
+  overflow: clip;
+  overflow-clip-margin: 4cqw;
+  border-radius: 0 0.5cqw 0.5cqw 0;
+}
+/* the phones' turning leaf has no place in the spread */
+.gb-phone-leaf {
+  display: none;
+}
+/* closed: only the right half of the page block, and the left page waits under the cover's swing */
+/* (open, the clip reaches well past the bookmark tabs that stick out above the page) */
+.gb-pages {
+  transition: clip-path 0.9s cubic-bezier(0.45, 0.05, 0.25, 1);
+  clip-path: inset(-120px -120px -120px -120px);
+}
+.gb-stage:is([data-state="closed"], [data-state="band"]) .gb-pages {
+  clip-path: inset(-120px -120px -120px 50%);
+}
+.gb-stage:is([data-state="closed"], [data-state="band"]) .gb-page--left {
+  opacity: 0;
+  transition: none;
+}
+.gb-head {
+  font-size: max(9px, 1.15cqw);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: rgb(20 39 58 / 0.72);
+}
+/* the stitched spine: the gutter's shadow and the thread */
+.gb-spine {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 6cqw;
+  translate: -50% 0;
+  background: linear-gradient(to right, rgb(20 39 58 / 0), rgb(20 39 58 / 0.1) 38%, rgb(20 39 58 / 0.22) 50%, rgb(20 39 58 / 0.1) 62%, rgb(20 39 58 / 0));
+  pointer-events: none;
+}
+.gb-spine::after {
+  content: "";
+  position: absolute;
+  inset: 2.6cqw auto 2.6cqw 50%;
+  width: 1.5px;
+  background: repeating-linear-gradient(to bottom, #b5a37f 0 5px, rgb(0 0 0 / 0) 5px 10px);
+}
+/* the ribbon: light-blue satin from the spine, over the right page, a V cut below the book */
+.gb-ribbon {
+  position: absolute;
+  top: -0.4cqw;
+  left: calc(50% + 1.4cqw);
+  z-index: 3;
+  width: 1.9cqw;
+  height: calc(100% + 3.2cqw);
   background:
-    linear-gradient(to left, rgb(20 39 58 / 0.16), rgb(20 39 58 / 0.05) 5%, rgb(20 39 58 / 0) 13%),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'><g fill='none' stroke='%2386b4d1' stroke-opacity='0.17' stroke-width='1'><path d='M0 24C20 4 40 44 60 24S100 4 120 24'/><path d='M0 24C20 44 40 4 60 24S100 44 120 24'/><path d='M0 12C20 -4 40 28 60 12S100 -4 120 12'/><path d='M0 36C20 20 40 52 60 36S100 20 120 36'/><path d='M0 12C20 28 40 -4 60 12S100 28 120 12'/><path d='M0 36C20 52 40 20 60 36S100 52 120 36'/></g></svg>") 0 0 / 60px 24px,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03 0.7' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.22  0 0 0 0.2 -0.07'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 240px 240px,
+    repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.09) 0 1px, rgb(20 39 58 / 0.05) 1px 2px),
+    linear-gradient(to right, #5d93b8, #9cc4de 26%, #c8e0ef 40%, #86b4d1 58%, #5a8fb4 86%, #4b7fa5);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 97%, 0 100%);
+  pointer-events: none;
+}
+
+/* ── the cover: navy linen, Le Bon's logo debossed in pale gold; it swings open on the spine (900ms) ── */
+.gb-cover {
+  position: absolute;
+  top: -2.2cqw;
+  bottom: -2.2cqw;
+  left: 50%;
+  right: -2.2cqw;
+  z-index: 6;
+  transform-origin: 0 50%;
+  transform: perspective(2400px) rotateY(0deg);
+  backface-visibility: hidden;
+  transition:
+    transform 0.9s cubic-bezier(0.45, 0.05, 0.25, 1),
+    visibility 0s linear 0.9s;
+  pointer-events: none;
+}
+.gb-cover-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.6cqw 1.4cqw 1.4cqw 0.6cqw;
+  background: var(--linen);
+  background-blend-mode: soft-light, normal, normal, normal;
+  box-shadow:
+    0 2.4cqw 4cqw -2.4cqw rgb(20 39 58 / 0.6),
+    inset 3cqw 0 3cqw -2.4cqw rgb(0 0 0 / 0.35),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+/* the logo, pressed in and gold: a dark edge above, a lit lip below */
+.gb-cover-logo {
+  position: absolute;
+  left: 46%;
+  top: 46%;
+  width: 62%;
+  translate: -50% -50%;
+  color: #d9c48f;
+  opacity: 0.92;
+  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.6)) drop-shadow(0 1px 0 rgb(255 236 190 / 0.25));
+}
+.gb-cover-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.45));
+  opacity: 0;
+}
+.gb-stage:is([data-state="opening"], [data-state="open"]) .gb-cover {
+  transform: perspective(2400px) rotateY(-180deg);
+  visibility: hidden;
+}
+.gb-stage[data-state="opening"] .gb-cover-shade {
+  animation: gb-shade 0.9s ease-in-out both;
+}
+@keyframes gb-shade {
+  50% {
+    opacity: 1;
+  }
+}
+/* the shade the swinging cover throws on the page under it */
+.gb-page--right::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(to right, rgb(20 39 58 / 0.28), rgb(20 39 58 / 0) 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+.gb-stage[data-state="opening"] .gb-page--right::after {
+  animation: gb-shade 0.9s ease-in-out both;
+}
+/* the elastic band round the closed book; it slips off before the cover opens */
+.gb-band {
+  position: absolute;
+  top: -3.4cqw;
+  bottom: -3.4cqw;
+  right: 6cqw;
+  z-index: 7;
+  width: 1.5cqw;
+  border-radius: 0.5cqw;
+  background: repeating-linear-gradient(to bottom, #0f1d2c 0 2px, #16283b 2px 4px);
+  box-shadow: -0.3cqw 0 0.6cqw rgb(0 0 0 / 0.35);
+  transition:
+    translate 0.35s ease-in,
+    opacity 0.35s ease-in;
+  pointer-events: none;
+}
+.gb-stage:not([data-state="closed"]) .gb-band {
+  translate: 5cqw 1cqw;
+  opacity: 0;
+}
+
+/* ── the left page: the title, the heading, the line, the tabs ── */
+.gb-left {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 3.4cqw 4.6cqw 3cqw 5.2cqw;
+}
+.gb-title {
+  margin-top: 2.4cqw;
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 144, "WONK" 0;
+  font-weight: 560;
+  font-size: clamp(2rem, 5.4cqw, 3.1rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.gb-lede {
+  margin-top: 1.1rem;
+  max-width: 28ch;
+  font-size: clamp(1rem, 1.9cqw, 1.12rem);
+  line-height: 1.5;
+  color: rgb(20 39 58 / 0.8);
+}
+.gb-left .demo-note {
+  margin-top: auto;
+  max-width: 34ch;
+}
+/* the tabs: paper bookmarks sticking out of the page's top edge */
+.gb-tabs {
+  position: absolute;
+  left: 5cqw;
+  bottom: 100%;
+  display: flex;
+  gap: 4px;
+}
+.gb-tabs button {
+  position: relative;
+  min-height: 44px;
+  margin-bottom: -6px;
+  padding: 0 1.1rem 6px;
+  border-radius: 10px 10px 0 0;
+  background: #e9e0c8;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 -2px 6px -3px rgb(20 39 58 / 0.25);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: rgb(20 39 58 / 0.62);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    translate 0.2s;
+}
+.gb-tabs button[aria-selected="true"] {
+  z-index: 1;
+  background: #f8f3e4;
+  color: var(--color-ink);
+  translate: 0 -4px;
+}
+.gb-tabs button:focus-visible,
+.gb-stamp:focus-visible,
+.gb-to-writing:focus-visible,
+.gb-back:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+/* the bookmarks only show once the book is open */
+.gb-tabs {
+  transition: opacity 0.25s ease 0.6s;
+}
+.gb-stage:is([data-state="closed"], [data-state="band"]) .gb-tabs {
+  opacity: 0;
+  transition: none;
+}
+/* phones only: turn to the writing page, and back */
+.gb-to-writing,
+.gb-back {
+  display: none;
+}
+
+/* ── the right page: the fields as ruled lines, the text in the handwriting font ── */
+.gb-right {
+  position: relative;
+  height: 100%;
+  padding: 3.6cqw 5cqw 3cqw 5.6cqw;
+}
+.gb-form {
+  display: grid;
+  gap: 1.4cqw;
+}
+.gb-field {
+  position: relative;
+}
+.gb-label-wrap {
+  display: block;
+}
+.gb-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(20 39 58 / 0.62);
+}
+.gb-field input {
+  display: block;
+  width: 100%;
+  height: 2em;
+  padding: 0 0.15em;
+  border: 0;
+  border-bottom: 1.5px solid rgb(134 180 209 / 0.85);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-hand), "Segoe Print", cursive;
+  font-size: clamp(1.45rem, 3cqw, 1.8rem);
+  line-height: 2em;
+  color: var(--color-ink);
+  outline: none;
+  transition: border-color 0.2s;
+}
+/* focus: the line turns to ink, twice as heavy */
+.gb-field input:focus {
+  border-bottom-color: var(--color-ink);
+  box-shadow: 0 1.5px 0 var(--color-ink);
+}
+.gb-field input[aria-invalid="true"] {
+  border-bottom-color: rgb(20 39 58 / 0.6);
+}
+.gb-field input:disabled {
+  opacity: 1;
+  -webkit-text-fill-color: var(--color-ink);
+}
+.gb-field input[type="date"] {
+  font-size: clamp(1.2rem, 2.4cqw, 1.45rem);
+}
+/* the padlock, doodled in the margin by the password */
+.gb-field .gb-padlock {
+  position: absolute;
+  right: -3.6cqw;
+  bottom: 0.4em;
+  width: 2.6cqw;
+  height: 2.6cqw;
+  min-width: 20px;
+  min-height: 20px;
+}
+.gb-field .gb-scribble {
+  left: -1%;
+  top: 1.55rem;
+  width: 92%;
+  height: 1.7rem;
+}
+.gb-field .gb-scribble path {
+  stroke-width: 2.4;
+}
+.gb-field .gb-underline {
+  left: 0;
+  width: 70%;
+  top: auto;
+  bottom: -0.2rem;
+}
+.gb-notes {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.6rem;
+}
+.gb-note {
+  font-family: var(--font-hand), "Segoe Print", cursive;
+  font-size: clamp(1.45rem, 3cqw, 1.8rem);
+  line-height: 1.2;
+  white-space: pre;
+  color: var(--color-ink);
+}
+.gb-notes .gb-cup {
+  position: static;
+  width: 2.4rem;
+  height: 2.4rem;
+}
+/* the button: an ink stamp, a double rule, pressed a little crooked */
+.gb-stamp {
+  justify-self: start;
+  min-height: 50px;
+  padding: 0 1.7rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: inset 0 0 0 3px #f8f3e4, inset 0 0 0 4.5px var(--color-ink);
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 0, "opsz" 24, "WONK" 0;
+  font-weight: 650;
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  rotate: -2deg;
+  cursor: pointer;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 2.05'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23s)'/%3E%3C/svg%3E") 0 0 / 120px 120px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 2.05'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23s)'/%3E%3C/svg%3E") 0 0 / 120px 120px;
+  transition:
+    scale 0.12s,
+    background-color 0.2s;
+}
+.gb-stamp:hover {
+  background: rgb(20 39 58 / 0.05);
+}
+.gb-stamp:active,
+.gb-stamp[data-pressed] {
+  scale: 0.96;
+  background: rgb(20 39 58 / 0.1);
+}
+.gb-stamp:disabled {
+  cursor: default;
+}
+
+/* the member's page (signed in, or just signed): written lines on the rules */
+.gb-right--signed .gb-line {
+  left: var(--pad);
+}
+.gb-right--signed .gb-flourish {
+  left: var(--pad);
+}
+
+/* the writing: the handwriting font, on the rules. Each glyph reveals with a short stroke-like clip */
+.gb-line {
+  position: absolute;
+  left: var(--pad);
+  top: calc(var(--top) + var(--rule) * (var(--row) + 1) + var(--rule) * 0.1);
+  max-width: calc(100% - var(--pad) - 4cqw);
+  font-family: var(--font-hand), "Segoe Print", cursive;
+  font-size: calc(var(--rule) * 1.02);
+  line-height: var(--rule);
+  white-space: pre;
+  color: var(--color-ink);
+}
+.gb-line[data-size="small"] {
+  font-size: calc(var(--rule) * 0.78);
+}
+.gb-text {
+  display: block;
+}
+.gb-g {
+  display: inline-block;
+  white-space: pre;
+  /* the clip only while it reveals (backwards fill): Caveat's slanted ascenders reach past the glyph box */
+  animation: gb-ink 90ms linear backwards;
+}
+.gb-g[data-still] {
+  animation: none;
+}
+@keyframes gb-ink {
+  from {
+    clip-path: inset(-80% 100% -80% -60%);
+  }
+  to {
+    clip-path: inset(-80% -150% -80% -60%);
+  }
+}
+/* marks and doodles: ink lines that draw themselves */
+.gb-mark,
+.gb-doodle {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* (stroke widths in each drawing's own units: about 1.6px on the page) */
+.gb-mark path,
+.gb-doodle path {
+  stroke-width: 5;
+  stroke-dasharray: 1;
+  animation: gb-draw 0.5s ease-out both;
+}
+/* the underline: a pen line drawn left to right under the text */
+.gb-underline {
+  position: absolute;
+  left: -2%;
+  top: 94%;
+  width: 104%;
+  height: max(1.6px, 0.2cqw);
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: 0 50%;
+  rotate: -0.4deg;
+  animation: gb-line 0.3s ease-out both;
+}
+@keyframes gb-line {
+  from {
+    scale: 0 1;
+  }
+}
+.gb-scribble {
+  left: -3%;
+  top: 8%;
+  width: 106%;
+  height: 84%;
+}
+.gb-scribble path {
+  stroke-width: 2.6;
+  animation-duration: 0.25s;
+}
+.gb-padlock {
+  top: calc(var(--top) + var(--rule) * 0.2);
+  right: 3cqw;
+  width: 3.6cqw;
+  height: 3.6cqw;
+}
+.gb-cup {
+  top: calc(var(--top) + var(--rule) * 2.85);
+  left: calc(var(--pad) + 19.5cqw);
+  width: 4.4cqw;
+  height: 4.4cqw;
+}
+.gb-flourish {
+  top: calc(var(--top) + var(--rule) * 3.15);
+  left: var(--pad);
+  width: 17cqw;
+  height: 4.2cqw;
+}
+.gb-flourish path {
+  stroke-width: 2.6;
+  animation-duration: 0.45s;
+}
+.gb-seal {
+  position: absolute;
+  top: calc(var(--top) + var(--rule) * 4.5);
+  left: calc(var(--pad) + 2cqw);
+  width: 10.5cqw;
+  height: 10.5cqw;
+  color: var(--color-ink);
+}
+/* the seal is drawn slowly, in ink */
+.gb-seal .seal[data-draw] .seal-line {
+  animation-duration: 0.9s;
+}
+@keyframes gb-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* a page turn: the right page curls over toward the spine and is gone at the halfway point */
+.gb-leaf {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  background:
+    linear-gradient(to left, rgb(20 39 58 / 0.14), rgb(20 39 58 / 0) 30%),
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / 0) 0 calc(var(--rule) - 1px), rgb(134 180 209 / 0.5) calc(var(--rule) - 1px) var(--rule)) 0 var(--top) / 100% calc(100% - var(--top) - 3cqw) no-repeat,
     #f8f3e4;
+  animation: gb-turn 0.7s cubic-bezier(0.45, 0.05, 0.3, 1) both;
+  pointer-events: none;
 }
-.apass .pcover {
-  gap: 5.5cqw;
+@keyframes gb-turn {
+  from {
+    transform: perspective(1600px) rotateY(0deg);
+    border-radius: 0;
+  }
+  to {
+    transform: perspective(1600px) rotateY(-100deg);
+    border-radius: 0 40% 40% 0 / 0 8% 8% 0;
+  }
 }
-.apass .pcover-title {
-  font-size: 10cqw;
+/* a wrong try: one small shake */
+.gb-stage[data-shake="a"] .gb-book {
+  animation: gb-shake-a 0.4s ease-in-out;
 }
-.apass .pcover-word {
-  font-size: 5.6cqw;
+.gb-stage[data-shake="b"] .gb-book {
+  animation: gb-shake-b 0.4s ease-in-out;
+}
+@keyframes gb-shake-a {
+  20%,
+  60% {
+    translate: -0.5cqw 0;
+  }
+  40%,
+  80% {
+    translate: 0.5cqw 0;
+  }
+}
+@keyframes gb-shake-b {
+  20%,
+  60% {
+    translate: -0.5cqw 0;
+  }
+  40%,
+  80% {
+    translate: 0.5cqw 0;
+  }
+}
+
+/* the member's page carries the rules its lines sit on */
+.gb-right--signed::before {
+  content: "";
+  position: absolute;
+  inset: var(--top) 0 3cqw;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0) 0 calc(var(--rule) - 1px), rgb(134 180 209 / 0.5) calc(var(--rule) - 1px) var(--rule));
+  pointer-events: none;
+}
+.gb-field .gb-padlock {
+  top: auto;
+}
+
+/* the pen: a small fountain pen, its nib on the writing */
+.gb-pen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  width: max(34px, 4.6cqw);
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0.4cqw 0.6cqw 0.5cqw rgb(20 39 58 / 0.25));
+  transition: transform 0.12s ease-out;
+}
+.gb-pen-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gb-pen[data-hidden] {
+  display: none;
+}
+
+/* ── phones: one page at a time (the title page, then the writing page), larger text ── */
+@media (max-width: 767px) {
+  .gb-stage {
+    --rule: 7cqw;
+    --top: 16cqw;
+    --pad: 7cqw;
+    width: 92vw;
+  }
+  .gb-book {
+    aspect-ratio: 0.66;
+    margin-bottom: 6cqw;
+  }
+  .gb-stage:is([data-state="closed"], [data-state="band"]) .gb-book {
+    translate: 0 0;
+  }
+  .gb-stage:is([data-state="closed"], [data-state="band"]) .gb-book::before {
+    clip-path: inset(-6cqw);
+  }
+  .gb-stage:is([data-state="closed"], [data-state="band"]) .gb-pages {
+    clip-path: inset(-120px);
+  }
+  .gb-pages {
+    grid-template-columns: 1fr;
+  }
+  .gb-page {
+    grid-area: 1 / 1;
+    border-radius: 1cqw;
+  }
+  .gb-page--right {
+    overflow-clip-margin: 8cqw;
+  }
+  .gb-stage[data-page="left"] .gb-page--right,
+  .gb-stage[data-page="right"] .gb-page--left {
+    visibility: hidden;
+  }
+  .gb-stage:is([data-state="closed"], [data-state="band"]) .gb-page--left {
+    opacity: 1;
+  }
+  .gb-spine,
+  .gb-ribbon {
+    display: none;
+  }
+  .gb-cover {
+    left: -2.2cqw;
+  }
+  .gb-head {
+    font-size: 2.6cqw;
+  }
+  .gb-left {
+    padding: 7cqw 7cqw 6cqw;
+  }
+  .gb-title {
+    margin-top: 5cqw;
+    font-size: 11cqw;
+  }
+  .gb-lede {
+    font-size: 4.5cqw;
+  }
+  .gb-tabs {
+    left: 6cqw;
+  }
+  .gb-right {
+    padding: 6cqw 8cqw 6cqw 7cqw;
+  }
+  .gb-form {
+    gap: 3.2cqw;
+  }
+  .gb-label {
+    font-size: 3cqw;
+  }
+  .gb-field input,
+  .gb-note {
+    font-size: 7cqw;
+  }
+  .gb-field input[type="date"] {
+    font-size: 5.6cqw;
+  }
+  .gb-field .gb-padlock {
+    right: -6.5cqw;
+    width: 5cqw;
+    height: 5cqw;
+  }
+  .gb-to-writing,
+  .gb-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .gb-to-writing {
+    align-self: flex-start;
+    margin-top: 6cqw;
+    padding: 0 1.2rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 10px;
+  }
+  .gb-back {
+    margin: -2cqw 0 1cqw -1cqw;
+    padding: 0 0.3rem;
+    font-size: 0.9rem;
+    color: rgb(20 39 58 / 0.7);
+  }
+  /* turning to the writing page: the title page's leaf swings over */
+  .gb-phone-leaf {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: 1cqw;
+    background: #f8f3e4;
+    transform-origin: 0 50%;
+    backface-visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .gb-stage[data-page="right"] .gb-phone-leaf {
+    animation: gb-phone-turn 0.45s cubic-bezier(0.45, 0.05, 0.3, 1) both;
+  }
+  .gb-pen {
+    width: 9cqw;
+  }
+  .gb-seal {
+    width: 22cqw;
+    height: 22cqw;
+  }
+  .gb-flourish {
+    width: 36cqw;
+    height: 9cqw;
+  }
+}
+@keyframes gb-phone-turn {
+  from {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(-100deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gb-book,
+  .gb-book::before,
+  .gb-cover,
+  .gb-band,
+  .gb-page--left {
+    transition: none !important;
+  }
+  .gb-cover,
+  .gb-band,
+  .gb-phone-leaf,
+  .gb-leaf,
+  .gb-pen {
+    display: none !important;
+  }
+  .gb-g,
+  .gb-underline,
+  .gb-mark path,
+  .gb-doodle path,
+  .gb-stage[data-shake] .gb-book {
+    animation: none;
+  }
+  .gb-mark path,
+  .gb-doodle path {
+    stroke-dasharray: none;
+  }
+  .seal[data-draw] .seal-line,
+  .seal[data-draw] .seal-dots,
+  .seal[data-draw] .seal-mono {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+/* already open for good (reduced motion, or someone signed in): no cover */
+.gb-stage[data-still] .gb-cover,
+.gb-stage[data-still] .gb-band {
+  display: none;
+}
+
+.gb-stage[data-still] .gb-book {
+  translate: 0 0 !important;
+  transition: none;
+}
+.gb-stage[data-still] .gb-book::before,
+.gb-stage[data-still] .gb-pages {
+  clip-path: none !important;
+}
+.gb-stage[data-still] .gb-page--left {
+  opacity: 1 !important;
 }
 
 /* ── the Le Bon Seal (components/Seal.tsx, lib/seal.ts) ── */
@@ -648,7 +899,7 @@ html[data-pass-enter] .login-contact {
 }
 /* the ring of dots fades in with a drawn seal */
 .seal[data-draw] .seal-dots {
-  animation: apass-fade-in 0.4s ease-out both;
+  animation: seal-fade 0.4s ease-out both;
 }
 /* new lines draw themselves (400ms) */
 .seal[data-draw] .seal-line {
@@ -656,7 +907,7 @@ html[data-pass-enter] .login-contact {
   animation: seal-draw 0.4s ease-out both;
 }
 .seal[data-draw] .seal-mono {
-  animation: apass-fade-in 0.3s 0.15s ease-out both;
+  animation: seal-fade 0.3s 0.15s ease-out both;
 }
 @keyframes seal-draw {
   from {
@@ -667,282 +918,9 @@ html[data-pass-enter] .login-contact {
   }
 }
 
-/* the seal on the cover, between LE BON and PASSPORT */
-.cseal {
-  position: relative;
-  width: 47cqw;
-  aspect-ratio: 1;
-}
-.cseal-layer {
-  position: absolute;
-  inset: 0;
-}
-/* pressed blind: no colour, only relief (the lines sink: a dark edge above, a lit lip below) */
-.cseal-blind {
-  color: rgb(5 14 26 / 0.62);
-  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.13));
-}
-.cseal-mark {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 15%;
-  translate: -50% -50%;
-}
-.cseal-generic {
-  transition: opacity 0.6s ease;
-}
-.apass:not([data-seal="generic"]) .cseal-generic {
-  opacity: 0;
-}
-/* the member's seal draws in over 600ms as the generic one fades */
-.cseal-member .seal[data-draw] .seal-line {
-  animation-duration: 0.6s;
-}
-/* gold foil flows into the recesses from the centre outward (500ms); the monogram foils in after it */
-@property --flow {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 0%;
-}
-.cseal-gold {
-  --flow: 0%;
-  color: #d6b869;
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 calc(var(--flow) - 10%), #0000 var(--flow));
-  mask-image: radial-gradient(circle at 50% 50%, #000 calc(var(--flow) - 10%), #0000 var(--flow));
-  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.55));
-}
-.apass[data-seal="foil"] .cseal-gold {
-  --flow: 125%;
-  transition: --flow 0.5s cubic-bezier(0.3, 0.6, 0.3, 1);
-}
-.cseal-gold .seal-mono {
-  opacity: 0;
-}
-.apass[data-seal="foil"] .cseal-gold .seal-mono {
-  opacity: 1;
-  transition: opacity 0.3s 0.3s ease-out;
-}
-.apass[data-still] .cseal-gold,
-.apass[data-still] .cseal-gold .seal-mono {
-  transition: none;
-}
-/* the light: a band across the seal's own lines, at --foil (the pointer moves it, typing steps it).
-   On the blind seal it is faint, so the relief only catches the light; on the foil it is bright */
-.cseal-light {
-  color: #cfe0ee;
-  opacity: 0.5;
-  -webkit-mask: linear-gradient(105deg, #0000 42%, #000 50%, #0000 58%) var(--foil, -20%) 0 / 300% 100% no-repeat;
-  mask: linear-gradient(105deg, #0000 42%, #000 50%, #0000 58%) var(--foil, -20%) 0 / 300% 100% no-repeat;
-  transition: -webkit-mask-position 0.5s var(--ease-kumo), mask-position 0.5s var(--ease-kumo), opacity 0.4s, color 0.4s;
-}
-.apass[data-seal="morph"] .cseal-light {
-  opacity: 0;
-}
-.apass[data-seal="foil"] .cseal-light {
-  color: #fffdf2;
-  opacity: 1;
-}
-/* one pass of light over the fresh foil (the seal, and the lettering with it) */
-.apass[data-sheen] .cseal-light,
-.apass[data-sheen] .pcover-title::after,
-.apass[data-sheen] .pcover-word::after {
-  animation: apass-sheen 0.55s ease-in-out both;
-}
-@keyframes apass-sheen {
-  from {
-    -webkit-mask-position: -20% 0;
-    mask-position: -20% 0;
-  }
-  to {
-    -webkit-mask-position: 120% 0;
-    mask-position: 120% 0;
-  }
-}
-
-/* ── the identity page ── */
-.lp-id .ppage-head span:last-child {
-  letter-spacing: 0.1em;
-  white-space: nowrap;
-}
-.lp-id-body {
-  position: relative;
-  display: grid;
-  grid-template-columns: 41% 1fr;
-  align-items: start;
-  gap: 5cqw;
-  margin-top: 7cqw;
-}
-/* the seal's place: an empty dotted circle at first; then the member's seal, in navy ink */
-.lp-sealbox {
-  position: relative;
-  aspect-ratio: 1;
-  color: var(--color-ink);
-}
-.lp-sealbox::before {
-  content: "";
-  position: absolute;
-  inset: 3%;
-  border: 1px dotted rgb(20 39 58 / 0.42);
-  border-radius: 50%;
-  transition: opacity 0.3s;
-}
-.lp-sealbox:not([data-empty])::before {
-  opacity: 0;
-}
-/* labels in small caps, values in the serif of the site */
-.lp-fields {
-  display: grid;
-  align-content: start;
-  gap: 0.8em;
-  min-width: 0;
-}
-.lp-fields dt {
-  font-size: 0.68em;
-  font-weight: 650;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgb(20 39 58 / 0.58);
-}
-.lp-fields dd {
-  min-height: 1.3em;
-  overflow: hidden;
-  font-family: var(--font-display);
-  font-variation-settings: "SOFT" 0, "opsz" 24, "WONK" 0;
-  font-weight: 600;
-  font-size: 1.16em;
-  line-height: 1.3;
-  letter-spacing: 0.03em;
-  font-variant-numeric: lining-nums tabular-nums;
-  white-space: nowrap;
-  /* letterpress: the ink sits in the paper (a lit lower edge, a shadow above) */
-  text-shadow: 0 1px 0 rgb(255 255 255 / 0.85), 0 -0.5px 0 rgb(20 39 58 / 0.3);
-}
-/* each new letter is pressed in: 120ms, no cursor */
-.lp-char {
-  display: inline-block;
-  animation: lp-press 0.12s ease-out both;
-}
-.lp-set {
-  display: inline-block;
-  animation: apass-fade-in 0.3s ease-out both;
-}
-@keyframes lp-press {
+@keyframes seal-fade {
   from {
     opacity: 0;
-    transform: translateY(-1.5px) scale(1.06);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-/* the inside of the cover: endpaper, the mark pressed into it (relief only) */
-.lp-endpaper {
-  align-items: center;
-  justify-content: center;
-}
-.lp-endmark {
-  width: 24cqw;
-  margin-top: auto;
-  color: #f4eedd;
-  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.9)) drop-shadow(0 -1px 0 rgb(20 39 58 / 0.22));
-}
-
-/* off-screen: the idle animations rest */
-.login-stage[data-offscreen] .login-float,
-.login-stage[data-offscreen] .login-contact,
-.login-stage[data-offscreen] .apass-ribbon,
-.login-stage[data-offscreen] .pcover-title::after,
-.login-stage[data-offscreen] .pcover-word::after {
-  animation-play-state: paused;
-}
-
-/* ── phones: the booklet smaller (under 260px tall) above the heading, the tabs and the first field ── */
-@media (max-width: 767px) {
-  .login-stage {
-    --pw: min(38vw, 158px);
-    height: calc(var(--pw) * 1.42 + 78px);
-    padding-bottom: 36px;
-  }
-  .login-brand {
-    inset: 0 0 36px;
-    height: calc(100% - 36px);
-  }
-  .login-brand-word {
-    --side: calc(var(--pw) / 2 + 10px);
-    font-size: 21vw;
-  }
-  .login-contact {
-    top: calc(50% - 18px + var(--pw) * 0.71 + 22px);
-    height: 24px;
-  }
-  .apass[data-pose="open"] .apass-idpage {
-    transform: translate3d(-9%, -3%, 34px);
-  }
-  /* open, the spread fills the screen: the wordmark steps back */
-  .login-stage[data-open] .login-brand[data-ready] {
-    opacity: 0;
-  }
-  .login .pg-h1 {
-    font-size: 2.25rem;
-  }
-  .login-tabs {
-    margin-block: 0.6rem 0.4rem;
-  }
-  .login-grid {
-    gap: 0.25rem;
-  }
-}
-
-/* ── reduced motion: no lifts, slides or morphs; every state is simply there ── */
-@media (prefers-reduced-motion: reduce) {
-  .apass-tilt,
-  .apass .pbook,
-  .apass .apass-cover,
-  .apass[data-open] .apass-cover,
-  .apass[data-pose] .apass-cover,
-  .apass-idpage,
-  .apass[data-pose] .apass-idpage,
-  .apass-idpage .pface,
-  .login-contact,
-  .login-brand,
-  .login-brand-word,
-  .apass-pages,
-  .apass-ribbon,
-  .cseal-generic,
-  .cseal-light,
-  .apass[data-seal] .cseal-gold,
-  .apass[data-seal] .cseal-gold .seal-mono,
-  .login-submit {
-    transition: none !important;
-  }
-  .login-float,
-  .login-contact,
-  .login-caption,
-  .apass[data-nudge],
-  .apass[data-shake] .apass-tilt,
-  .apass-ribbon,
-  .lp-char,
-  .lp-set,
-  .seal[data-draw] .seal-line,
-  .seal[data-draw] .seal-mono,
-  .apass[data-press] .apass-enter,
-  .login-stage:has(.apass[data-press]) .login-contact,
-  .apass[data-sheen] .cseal-light,
-  .cseal-light {
-    animation: none !important;
-  }
-  .apass-enter,
-  .apass .pcover-title::after,
-  .apass .pcover-word::after {
-    animation: none !important;
-  }
-  .seal[data-draw] .seal-line {
-    stroke-dasharray: none;
-  }
-  .login-brand {
-    transform: none;
   }
 }
 

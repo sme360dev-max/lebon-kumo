@@ -1,0 +1,34 @@
+{
+  "skyTop": {
+    "left": "#fcede1",
+    "right": "#fdeee1"
+  },
+  "skyBottom": {
+    "left": "#fcede0",
+    "right": "#fdeee0"
+  },
+  "pavingColor": {
+    "left": "#ab978c",
+    "right": "#b09d94"
+  },
+  "kerbColor": {
+    "left": "#d1bca9",
+    "right": "#e8d2bb"
+  },
+  "roadColor": {
+    "left": "#a29593",
+    "right": "#7b7271"
+  },
+  "pavingTopY": {
+    "left": 0.8994140625,
+    "right": 0.8174
+  },
+  "kerbY": {
+    "left": 0.970703125,
+    "right": 0.9638671875
+  },
+  "roadY": {
+    "left": 0.9755859375,
+    "right": 0.9814453125
+  }
+}

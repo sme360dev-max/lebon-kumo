@@ -19,7 +19,11 @@ test.describe("menu page", () => {
     await expect(page.locator(".menu-section .mrow")).toHaveCount(91);
     await expect(page.getByTestId("menu-count")).toHaveText("91 items");
     await expect(page.getByTestId("uber-link")).toHaveAttribute("href", /ubereats\.com/);
-    await expect(page.getByTestId("menu-toolbar")).toHaveCSS("position", "sticky");
+    // the search + sort row scrolls away with the page: not sticky, no backdrop
+    await expect(page.getByTestId("menu-toolbar")).toHaveCSS("position", "static");
+    await expect(page.getByTestId("menu-toolbar")).toHaveCSS("backdrop-filter", "none");
+    await page.evaluate(() => window.scrollTo({ top: 1800, behavior: "instant" }));
+    expect((await page.getByTestId("menu-toolbar").boundingBox())!.y + 60).toBeLessThan(0);
     // the old hero, dish tabs and pill row are gone
     await expect(page.getByTestId("breakfast")).toHaveCount(0);
     await expect(page.locator(".product, .product-grid, .filter-row")).toHaveCount(0);
@@ -163,6 +167,23 @@ test.describe("menu page", () => {
     await expect(page.locator("#salads .mgroup-title")).toBeInViewport();
   });
 
+  test("tablet: the sticky chip row never hides under the nav pill", async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 900 });
+    await open(page, "/menu/");
+    await page.mouse.wheel(0, 2400);
+    await page.waitForTimeout(400);
+    await page.mouse.wheel(0, -300); // scrolling up brings the pill back
+    await page.waitForTimeout(700);
+    const pill = page.getByTestId("nav-pill");
+    if (await pill.isVisible()) {
+      const p = (await pill.boundingBox())!;
+      const c = (await page.getByTestId("menu-chips").boundingBox())!;
+      expect(c.y).toBeGreaterThanOrEqual(p.y + p.height - 1);
+    }
+    const c = (await page.getByTestId("menu-chips").boundingBox())!;
+    expect(c.y).toBeGreaterThanOrEqual(0);
+  });
+
   test("phones: a sticky chip row that spies the scroll and never overflows the page; one column; a bottom sheet", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await open(page, "/menu/");
@@ -173,8 +194,10 @@ test.describe("menu page", () => {
     const row = chips.locator(".mchips-row");
     expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true); // it scrolls inside itself
     await expect(chips).toHaveAttribute("data-at-start", "true");
+    await expect(chips).toHaveCSS("position", "sticky");
 
-    await page.locator("#loose-leaf-teas").evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 150, behavior: "instant" }));
+    // (just under the sticky chip row: the search + sort row has scrolled away)
+    await page.locator("#loose-leaf-teas").evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: "instant" }));
     const chip = page.getByTestId("chip-loose-leaf-teas");
     await expect(chip).toHaveAttribute("aria-current", "true");
     // the active chip scrolls fully into view inside the row

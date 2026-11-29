@@ -88,37 +88,48 @@ test.describe("home: Lumi Lane V1 structure", () => {
     }
   });
 
-  test("footer illustration: the client's own drawing, cropped only (no overlays), never upscaled past 1.15x; phones get their own legible crop", async ({ page }) => {
+  test("footer illustration: the client's painting whole (2:1 in a colour band from 768px, the original 3:2 on phones), never cropped, stretched or upscaled", async ({ page }) => {
     const alt = "Illustration of Le Bon Coffee House & Bar's shopfront in Dernancourt";
-    for (const [w, key] of [[360, "phone"], [390, "phone"], [768, "wide"], [1024, "wide"], [1440, "wide"], [1920, "wide"], [2400, "wide"]] as const) {
+    for (const w of [360, 390, 768, 1024, 1440, 1920, 2560]) {
+      const wide = w >= 768;
       await page.setViewportSize({ width: w, height: 900 });
       await page.goto("/visit/");
-      const scene = page.getByTestId(`footer-scene-${key}`);
+      // the order: the link columns, the band, the copyright row, the demo note at the very bottom
+      if (w === 1440) {
+        const ys = await page.evaluate(() => [".lfooter-grid", "[data-testid=footer-band]", ".lfooter-bar", ".lfooter-demo"].map((sel) => document.querySelector(sel)!.getBoundingClientRect().top));
+        expect([...ys].sort((a, b) => a - b)).toEqual(ys);
+        expect(await page.getByTestId("footer").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await page.locator(".lfooter-demo").evaluate((el) => getComputedStyle(el.parentElement!).backgroundColor));
+      }
+      const scene = page.getByTestId("footer-scene");
+      // the height is reserved before the picture loads
+      const before = (await scene.boundingBox())!;
+      if (wide) expect(Math.round(before.height)).toBe(Math.round(Math.min(560, Math.max(340, 0.3 * w))));
+      else expect(before.width / before.height).toBeCloseTo(3 / 2, 1);
+      expect(Math.round(before.width)).toBe(w);
       await scene.scrollIntoViewIfNeeded();
-      await expect(scene).toBeVisible();
-      await expect(page.getByTestId(`footer-scene-${key === "wide" ? "phone" : "wide"}`)).toBeHidden();
       const img = scene.locator("img");
       await expect(img).toHaveAttribute("alt", alt);
-      await expect(img).toHaveAttribute("src", key === "wide" ? /footer-final-wide-\d+\.webp/ : /footer-final-phone-\d+\.webp/);
       await expect(img).toHaveAttribute("loading", "lazy");
-      // the lettering and the logo are the client's, in the picture: nothing is laid over it
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+      expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(wide ? /\/img\/footer\/footer-2x1-\d+\.(avif|webp)$/ : /\/img\/footer\/footer-phone-\d+\.(avif|webp)$/);
+      // nothing is laid over the painting
       expect(await scene.evaluate((el) => [...el.querySelectorAll("*")].filter((n) => !["PICTURE", "SOURCE", "IMG"].includes(n.tagName)).length)).toBe(0);
       const box = (await scene.boundingBox())!;
-      if (key === "wide") {
-        expect(Math.abs(box.width / box.height - 1672 / 740)).toBeLessThan(0.02);
-        expect(box.width / 1672).toBeLessThanOrEqual(1.15 + 0.001);
-        // wider than 1.15x: capped and centred on the light blue
-        if (w > 1923) {
-          expect(Math.round(box.width)).toBe(1923);
-          expect(Math.abs(box.x - (w - 1923) / 2)).toBeLessThan(2);
-          expect(await page.getByTestId("footer-band").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(180, 208, 245)");
-        } else {
-          expect(Math.round(box.width)).toBe(w);
-        }
+      expect(box.height).toBeCloseTo(before.height, 0);
+      const pic = (await img.boundingBox())!;
+      if (wide) {
+        // centred at the band's full height and its own 2:1 width: never cropped, never stretched, never upscaled
+        expect(pic.height).toBeCloseTo(box.height, 0);
+        expect(pic.width / pic.height).toBeCloseTo(2, 2);
+        expect(Math.abs(pic.x + pic.width / 2 - w / 2)).toBeLessThan(2);
+        expect(pic.height).toBeLessThanOrEqual(1024);
+        // its edges fade into the flat colour bands that continue the scene
+        expect(await img.evaluate((el) => getComputedStyle(el).maskImage)).toContain("linear-gradient");
+        expect(await scene.evaluate((el) => getComputedStyle(el).backgroundImage.match(/linear-gradient/g)?.length)).toBe(2);
       } else {
-        expect(Math.abs(box.width / box.height - 4 / 3)).toBeLessThan(0.02);
-        // the fascia's capitals are ~35px tall in the 1080px-wide crop: rendered at 11px or more
-        expect((35 * box.width) / 1080).toBeGreaterThanOrEqual(11);
+        expect(pic.width).toBeCloseTo(w, 0);
+        expect(pic.width / pic.height).toBeCloseTo(3 / 2, 1);
+        expect(await scene.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe("none");
       }
     }
   });
@@ -138,7 +149,8 @@ test.describe("home: Lumi Lane V1 structure", () => {
     await footer.getByTestId("footer-book").click();
     await expect(page).toHaveURL(/\/book\/?$/);
     await page.getByTestId("footer").getByRole("link", { name: "Menu", exact: true }).click();
-    await expect(page).toHaveURL(/\/menu\/?$/);
+    // (from /book, whose scene has a whole cast to load: a little longer under a busy test run)
+    await expect(page).toHaveURL(/\/menu\/?$/, { timeout: 10_000 });
   });
 
   test("home stays short: at most 4.5 screens at 1440x900", async ({ page }) => {

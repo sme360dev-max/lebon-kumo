@@ -2,8 +2,8 @@
    Top to bottom, plain scrolling: no pinned, sticky or sideways sections. The opening (headline left,
    intro right) and an asymmetric photo row; Our story, centred; A day at Le Bon, four staggered photo
    cards; the statement and the shared table full-bleed; the navy band; Come say hello.
-   Photos A1-A7 (scripts/build-about.mjs). Decoration is rationed: four ink ornaments that draw
-   themselves once, two handwritten notes, hairlines between sections. */
+   Photos A1-A7 (scripts/build-about.mjs). Decoration is rationed: the two lamp-lit scenes beside "Our
+   story", three ink ornaments that draw themselves once, two handwritten notes, hairlines. */
 
 /* ── shared editorial pieces ── */
 .about-label {
@@ -144,15 +144,15 @@
   opacity: 1;
   transition: opacity 0.4s 0.85s ease;
 }
+/* below 768px the ornaments step aside */
+@media (max-width: 767px) {
+  .aorn {
+    display: none;
+  }
+}
 /* nothing on this page may widen it */
 .about {
   overflow-x: clip;
-}
-/* below 768px only the pendant stays */
-@media (max-width: 767px) {
-  .aorn:not(.aorn--pendant) {
-    display: none;
-  }
 }
 
 /* ── 1. the opening: the kicker, the headline left, the intro right (top-aligned) ── */
@@ -236,17 +236,202 @@
   max-width: 640px;
   margin-top: 1.5rem;
 }
-/* the wicker pendant hangs beside the headline, from the top of the section */
-.aorn--pendant {
-  top: 0;
-  right: 2%;
-  width: clamp(74px, 9vw, 118px);
+/* the two "Our story" scenes (components/StoryScenes.tsx). Wide screens: one each side of the centred
+   heading and paragraph; narrower: the guest above the label, the barista under the paragraph, smaller.
+   State (on the svg): still (reduced motion / before the script), off (out of view), on (in view). */
+.sstory-row {
+  display: contents;
 }
-@media (min-width: 768px) {
-  .aorn--pendant {
-    right: auto;
-    left: max(4%, calc(50% - 540px));
+.sstory {
+  display: block;
+  width: clamp(150px, 40vw, 200px);
+  color: var(--color-ink);
+  overflow: visible;
+  pointer-events: none;
+  --start: 0s;
+  --loop: 0s;
+  --steam: 0s;
+}
+.sstory--guest {
+  order: -1;
+  margin-bottom: 0.75rem;
+}
+.sstory--barista {
+  order: 10;
+  margin-top: 1.5rem;
+  --start: 0.5s;
+}
+@media (min-width: 1200px) {
+  .sstory {
+    position: absolute;
+    top: 50%;
+    width: clamp(180px, calc(50% - 450px), 260px);
+    margin: 0;
+    translate: 0 -50%;
   }
+  .sstory--guest {
+    right: calc(50% + 410px);
+  }
+  .sstory--barista {
+    left: calc(50% + 410px);
+  }
+}
+.sstory-cone {
+  opacity: 0.5;
+}
+.sstory-on {
+  opacity: 1;
+}
+.sstory-pose--b {
+  opacity: 0;
+}
+.sstory-steam path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+/* in view: the cord tugs (300ms), the bulb flickers on (400ms), the cone fades in from the top (500ms),
+   the figure fades and rises in (500ms); then the loops */
+.sstory[data-state="on"] .sstory-cord {
+  animation: ss-tug 0.3s ease-out calc(var(--start) + 0s) both;
+}
+.sstory[data-state="on"] .sstory-on {
+  animation: ss-flicker 0.4s linear calc(var(--start) + 0.3s) both;
+}
+.sstory[data-state="on"] .sstory-cone {
+  animation: ss-cone 0.5s ease-out calc(var(--start) + 0.7s) both;
+}
+.sstory[data-state="on"] .sstory-figure {
+  animation: ss-rise 0.5s ease-out calc(var(--start) + 1.2s) both;
+}
+.sstory--guest[data-state="on"] .sstory-pose--a {
+  animation: ss-pose-a 3.7s linear calc(var(--start) + 1.7s + var(--loop)) infinite;
+}
+.sstory--guest[data-state="on"] .sstory-pose--b {
+  animation: ss-pose-b 3.7s linear calc(var(--start) + 1.7s + var(--loop)) infinite;
+}
+.sstory--barista[data-state="on"] .sstory-pose--a {
+  animation: ss-pose-a 3.05s linear calc(var(--start) + 1.7s + var(--loop)) infinite;
+}
+.sstory--barista[data-state="on"] .sstory-pose--b {
+  animation: ss-pose-b 3.05s linear calc(var(--start) + 1.7s + var(--loop)) infinite;
+}
+.sstory[data-state="on"] .sstory-steam path {
+  animation: ss-steam 4s ease-in-out calc(var(--start) + 1.7s + var(--steam) + var(--i) * 0.45s) infinite;
+}
+.sstory-steam--wand path {
+  animation-duration: 3.4s !important;
+}
+@keyframes ss-tug {
+  40% {
+    transform: translateY(110px);
+  }
+  75% {
+    transform: translateY(-14px);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes ss-flicker {
+  0%,
+  30%,
+  60% {
+    opacity: 0;
+  }
+  15%,
+  45%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ss-cone {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 0.5;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes ss-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* the two poses swap with a short cross-fade (about 250ms) and hold in between */
+@keyframes ss-pose-a {
+  0%,
+  43%,
+  93%,
+  100% {
+    opacity: 1;
+  }
+  50%,
+  86% {
+    opacity: 0;
+  }
+}
+@keyframes ss-pose-b {
+  0%,
+  43%,
+  93%,
+  100% {
+    opacity: 0;
+  }
+  50%,
+  86% {
+    opacity: 1;
+  }
+}
+@keyframes ss-steam {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  55% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+/* out of view: the light goes off and the figure fades */
+.sstory[data-state="off"] .sstory-on,
+.sstory[data-state="off"] .sstory-figure {
+  animation: ss-out 0.4s ease-in both;
+}
+.sstory[data-state="off"] .sstory-cone {
+  animation: ss-cone-out 0.4s ease-in both;
+}
+@keyframes ss-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ss-cone-out {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* still: the final lit state */
+.sstory[data-state="still"] .sstory-steam path {
+  stroke-dashoffset: 0;
+  opacity: 0.85;
 }
 
 /* ── 3. a day at Le Bon: four photo cards in a staggered row ── */
@@ -362,6 +547,12 @@
   left: 0.05em;
   top: calc(100% + 0.4em);
   width: clamp(104px, 9vw, 128px);
+}
+/* until the headline and the paragraph sit side by side, the paragraph is right under it: no plate */
+@media (max-width: 899px) {
+  .aorn--plate {
+    display: none;
+  }
 }
 .astate-photo {
   height: clamp(240px, 56vh, 620px);

@@ -40,39 +40,55 @@ test.describe("/book: Table · Function · Catering", () => {
     await expect(page.getByTestId("menu-functions")).toHaveAttribute("href", "/book/?type=function");
   });
 
-  test("function: 9-40 guests at a party (about 60% seated, 40% standing, never more than 14 drawn); under 9 a table, over 40 a call; packages are priced from the menu", async ({ page }) => {
+  test("function: 9-40 guests, one painted guest per guest (one per click, the last added goes first) up to the room's places, then the caption counts; under 9 a table, over 40 a call; packages are priced from the menu", async ({ page }) => {
     await page.goto("/book/?type=function");
     await ready(page, "function");
     const scene = page.getByTestId("function-scene");
-    await expect(scene.locator("picture, img")).toHaveCount(0);
+    const people = () => scene.locator("[data-person]").count();
+    // a birthday by default (the cake, not a person): 16 places round the room
+    const fit = (n: number) => Math.min(n, 16);
+    await expect(scene.locator('[data-layer="base"] img')).toHaveCount(1);
     await expect(page.getByTestId("people-value")).toHaveText("20 guests");
     await expect(page.getByTestId("scene-caption")).toHaveText("20 guests");
-    // 20 guests: 12 figures, 7 at the table and 5 standing around it
-    await expect(scene).toHaveAttribute("data-drawn", "12");
-    await expect.poll(() => scene.locator(".bs-guest").count()).toBe(7);
-    await expect(scene.locator(".bs-stander")).toHaveCount(5);
-    await expect(scene).not.toHaveAttribute("data-zoomed", "true");
-    // the party's own things: the garland behind, a clothed table, the gifts
-    for (const id of ["ctx-party", "prop-long-table-cloth", "prop-gift-pile"]) await expect(scene.locator(`use[href$="#${id}"]`)).toHaveCount(1);
+    await expect.poll(people).toBe(fit(20));
     for (let i = 0; i < 11; i++) await page.getByTestId("people-minus").click();
     await expect(page.getByTestId("people-value")).toHaveText("9 guests");
     await expect(page.getByTestId("scene-caption")).toHaveText("9 guests");
-    await expect(scene).toHaveAttribute("data-drawn", "7");
+    await expect.poll(people).toBe(9);
+    // the near-row chairs fill first; nobody sits on the far side of the table
+    await expect(scene.locator('[data-person][data-pose="seat"]')).toHaveCount(5);
     // below 9: the stepper stops and suggests a table
     await page.getByTestId("people-minus").click();
     await expect(page.getByTestId("people-value")).toHaveText("9 guests");
     await expect(page.getByTestId("suggest-table")).toContainText("Fewer than 9? Book a table");
+    // every click: exactly one more (the next place), or one fewer (the last one added)
+    for (let n = 10; n <= 20; n++) {
+      await page.getByTestId("people-plus").click();
+      await expect(page.getByTestId("scene-caption")).toHaveText(`${n} guests`);
+      await expect.poll(people).toBe(fit(n));
+      expect(await scene.locator("[data-person]").last().getAttribute("data-slot")).toBe(String(fit(n) - 1));
+    }
+    for (let n = 19; n >= 12; n--) {
+      await page.getByTestId("people-minus").click();
+      await expect.poll(people).toBe(fit(n));
+      expect(await scene.locator("[data-person]").last().getAttribute("data-slot")).toBe(String(fit(n) - 1));
+    }
+    for (let i = 0; i < 8; i++) await page.getByTestId("people-plus").click();
+    await expect.poll(people).toBe(16);
+    // sixteen different people
+    const who = await scene.locator("[data-person]").evaluateAll((els) => els.map((el) => el.getAttribute("data-who")));
+    expect(new Set(who).size).toBe(16);
+    for (let i = 0; i < 14; i++) await page.getByTestId("people-plus").click();
     // above 40: the stepper stops; talk to us (the venue's phone from business.json)
-    for (let i = 0; i < 32; i++) await page.getByTestId("people-plus").click();
+    for (let i = 0; i < 8; i++) await page.getByTestId("people-plus").click();
     await expect(page.getByTestId("people-value")).toHaveText("40 guests");
     await expect(page.getByTestId("suggest-call")).toContainText("Over 40? Talk to us");
     await expect(page.getByTestId("suggest-call-link")).toHaveAttribute("href", /^tel:\+61451111440$/);
-    // a big crowd: still 14 figures at most; the camera eases out and the back row thins to half ink
-    await expect(scene).toHaveAttribute("data-drawn", "14");
-    await expect(scene).toHaveAttribute("data-zoomed", "true");
-    await expect.poll(() => scene.locator(".bs-guest").count(), { timeout: 8000 }).toBe(8);
-    await expect(scene.locator(".bs-stander")).toHaveCount(6);
-    await expect(scene.locator('.bs-back[data-thin]')).toHaveCSS("opacity", "0.5");
+    await expect(page.getByTestId("scene-caption")).toHaveText("40 guests");
+    await expect.poll(people).toBe(16);
+    // and a click past the limit gives the scene one small shake
+    await expect(scene).toHaveAttribute("data-bump", /^[ab]$/);
+    expect(await scene.locator(".pscene-stage").evaluate((el) => getComputedStyle(el).animationName)).toMatch(/ps-bump-[ab]/);
     // hosting at home instead
     await expect(page.getByTestId("suggest-catering")).toContainText("Hosting at home instead? Let us cater it");
     await expect(page.getByTestId("token-occasion").locator("option")).toHaveText(["birthday", "baby shower", "work event", "catch-up", "other"]);
@@ -82,24 +98,28 @@ test.describe("/book: Table · Function · Catering", () => {
     await expect(page.getByTestId("function-form")).toContainText("Demo pricing");
   });
 
-  test("function: the occasion drives one moment: a birthday cake is carried in and the standing guests clap; a work event gets a toast", async ({ page }) => {
+  test("function: a birthday shows the cake, any other occasion a raised glass (that guest is one of the party); on submit it pulses once", async ({ page }) => {
+    await page.clock.setFixedTime(THURSDAY_1015);
     await page.goto("/book/?type=function");
     await ready(page, "function");
     const scene = page.getByTestId("function-scene");
-    // a birthday (the default): the cake walks in, is set down, the standing guests clap
-    await expect(page.getByTestId("scene-cake-walk")).toHaveCount(1, { timeout: 9000 });
-    await expect(scene.locator('use[href$="#prop-cake-candles"]')).toHaveCount(1, { timeout: 4000 });
-    const clapping = await scene.locator(".bs-stander use").evaluateAll((uses) => uses.map((u) => u.getAttribute("href") ?? ""));
-    expect(clapping.length).toBeGreaterThan(0);
-    for (const pose of clapping) expect(pose).toMatch(/-clap$/);
-    // and it passes: the cake is gone again within the loop
-    await expect(scene.locator('use[href$="#prop-cake-candles"]')).toHaveCount(0, { timeout: 7000 });
-    // a work event: no cake; someone gives a toast and the glasses go up
+    await expect(scene.locator('[data-layer="cake"]')).toHaveAttribute("data-on", "true");
+    await expect(scene.locator('[data-layer="toast"]')).not.toHaveAttribute("data-on", "true");
     await page.getByTestId("token-occasion").selectOption("work event");
-    await expect(scene.locator('use[href$="#P1-toast-speech"]')).toHaveCount(1, { timeout: 9000 });
-    await expect(scene.locator('use[href$="#prop-cake-candles"], [data-testid=scene-cake-walk]')).toHaveCount(0);
-    const raised = await scene.locator(".bs-guest .bs-sit").evaluateAll((uses) => uses.map((u) => u.getAttribute("href") ?? ""));
-    for (const pose of raised) expect(pose).toMatch(/raise-glass$/);
+    await expect(scene.locator('[data-layer="toast"]')).toHaveAttribute("data-on", "true");
+    await expect(scene.locator('[data-layer="cake"]')).not.toHaveAttribute("data-on", "true");
+    // the toast is given by one of the party: 16 places round the room, and the toast
+    await expect.poll(() => scene.locator("[data-person]").count()).toBe(17);
+    await expect(scene.locator('[data-layer="toast"]')).toHaveAttribute("data-person", "true");
+    await page.getByTestId("token-date").click();
+    await page.locator('[data-day="2026-11-29"]').click();
+    await page.locator('[data-slot="11:00"]').click();
+    await page.getByLabel("Phone").fill("0412 345 678");
+    await page.getByTestId("enquiry-submit").click();
+    await expect(page.getByTestId("enquiry-sent")).toBeVisible();
+    const sent = page.getByTestId("function-scene");
+    await expect(sent).toHaveAttribute("data-done", "true");
+    expect(await sent.locator('[data-layer="toast"] img').evaluate((el) => [getComputedStyle(el).animationName, getComputedStyle(el).animationIterationCount])).toEqual(["ps-pulse", "1"]);
   });
 
   test("a function quote request is stored and shows in My bookings", async ({ page }) => {
@@ -143,84 +163,87 @@ test.describe("/book: Table · Function · Catering", () => {
     await expect(page.getByTestId("my-booking")).toContainText("Baby shower for 20 guests");
   });
 
-  test("catering: three panels the scene pans across (kitchen, on the way, your place); boards follow the platters; pick-up vs delivery", async ({ page }) => {
+  test("catering: the guests queue behind the customer taking the boxes (one per click, 8 at most, then +N more), a platter per 10 people, the box stacks; delivery is the van, pick-up the hand-over; on submit the van drives off", async ({ page }) => {
     await page.clock.setFixedTime(THURSDAY_1015);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/book/?type=catering");
     await ready(page, "catering");
     const scene = page.getByTestId("platter-scene");
-    const pan = page.getByTestId("scene-pan");
-    const panel = (n: number) => scene.locator(`.bs-panel[data-panel="${n}"]`);
-    const boards = (n: number) => panel(n).locator('use[href$="#prop-board-full-spot"]');
-    await expect(scene.locator("picture, img")).toHaveCount(0);
-    // 1. the kitchen: one board per platter on the order (1-4), the boxes stack with the head count
-    await expect(pan).toHaveAttribute("data-panel", "0");
-    await expect(panel(0).locator('use[href$="#ctx-kitchen"]')).toHaveCount(1);
-    await expect(panel(0).locator('use[href$="#S1-carry-platter"]')).toHaveCount(1);
-    await expect(boards(0)).toHaveCount(2);
-    await page.getByTestId("platter-plus-sweets").click();
-    await page.getByTestId("platter-plus-sweets").click();
-    await expect(page.getByTestId("platter-note")).toContainText("4 platters chosen");
-    await expect(boards(0)).toHaveCount(4);
-    await page.getByTestId("platter-plus-sweets").click();
-    await expect(boards(0)).toHaveCount(4); // never more than four drawn
-    for (let i = 0; i < 3; i++) await page.getByTestId("platter-minus-sweets").click();
-    await expect(boards(0)).toHaveCount(2);
-    await expect(panel(0).locator('use[href$="#prop-kraft-boxes"]')).toHaveCount(1);
+    const on = (prefix: string) => scene.locator(`[data-layer^="${prefix}"][data-on]`).count();
+    await expect(scene.locator('[data-layer="base"] img')).toHaveCount(1);
+    await expect(scene.locator('[data-layer="staff"]')).toHaveAttribute("data-on", "true");
+    const people = () => scene.locator("[data-person]").count();
+    const more = page.getByTestId("scene-more");
+    // 20 people: the queue is full (8), the rest counted, two platters
+    await expect.poll(people).toBe(8);
+    await expect(more).toHaveText("+12 more");
+    await expect(scene.locator('[data-person][data-pose="queue"]')).toHaveCount(8);
+    await expect.poll(() => on("board-")).toBe(2);
+    for (let n = 21; n <= 25; n++) {
+      await page.getByTestId("people-plus").click();
+      await expect(page.getByTestId("people-value")).toHaveText(`${n} people`);
+      await expect(more).toHaveText(`+${n - 8} more`);
+      await expect.poll(people).toBe(8);
+    }
+    await expect.poll(() => on("board-")).toBe(3);
+    for (let n = 24; n >= 20; n--) {
+      await page.getByTestId("people-minus").click();
+      await expect(more).toHaveText(`+${n - 8} more`);
+    }
+    await expect.poll(() => on("board-")).toBe(2);
+    await expect.poll(() => on("boxes-")).toBe(1);
     for (let i = 0; i < 10; i++) await page.getByTestId("people-plus").click();
     await expect(page.getByTestId("people-value")).toHaveText("30 people");
-    await expect(panel(0).locator('use[href$="#prop-kraft-boxes"]')).toHaveCount(2);
+    await expect.poll(() => on("boxes-")).toBe(2);
+    await expect.poll(() => on("board-")).toBe(3);
+    for (let i = 0; i < 15; i++) await page.getByTestId("people-plus").click();
+    await expect(page.getByTestId("people-value")).toHaveText("45 people");
+    await expect.poll(people).toBe(8);
+    await expect(more).toHaveText("+37 more");
+    await expect.poll(() => on("board-")).toBe(4);
+    for (let i = 0; i < 15; i++) await page.getByTestId("people-minus").click();
     for (let i = 0; i < 20; i++) await page.getByTestId("people-minus").click();
     await expect(page.getByTestId("people-value")).toHaveText("10 people");
     await expect(page.getByTestId("people-minus")).toBeDisabled(); // minimum 10
+    await expect.poll(people).toBe(8);
+    await expect(more).toHaveText("+2 more");
+    await expect.poll(() => on("board-")).toBe(1);
+    // the queue: each one a step further back (to the right), a little higher and smaller
+    await expect.poll(() => scene.locator("[data-person]").last().evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    const boxes = await scene.locator("[data-person]").evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => ({ x: r.left, bottom: r.bottom })));
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i].x).toBeGreaterThan(boxes[i - 1].x);
+      expect(boxes[i].bottom).toBeLessThan(boxes[i - 1].bottom);
+    }
+    await page.getByTestId("platter-plus-sweets").click();
+    await page.getByTestId("platter-plus-sweets").click();
+    await expect(page.getByTestId("platter-note")).toContainText("platters chosen");
     await page.getByTestId("platter-plus-croissant").click();
     await expect(page.getByTestId("platter-qty-croissant")).toHaveText("1");
     await expect(page.getByTestId("platter-list")).toContainText("Sandwich & Bagel");
     await expect(page.getByTestId("platter-list")).toContainText("from $12.50 pp");
-
-    // 2. on the way: delivery is the van (the driver in the window, Le Bon's mark on its side) on a moving street
+    // pick-up (the default): the hand-over at the counter; delivery: the van outside
+    await expect(scene.locator('[data-layer="catering-handover-guest"]')).toHaveAttribute("data-on", "true");
+    await expect(scene.locator('[data-layer="catering-handover-staff"]')).toHaveAttribute("data-on", "true");
+    await expect(scene.locator('[data-layer="van"]')).not.toHaveAttribute("data-on", "true");
     await page.getByTestId("token-method").selectOption("delivery");
-    await expect(pan).toHaveAttribute("data-panel", "1");
-    await expect(page.getByTestId("scene-van")).toHaveCount(1);
-    await expect(panel(1).locator('use[href$="#S1-drive"]')).toHaveCount(1);
-    await expect(panel(1).locator('use[href$="#ctx-street"]')).toHaveCount(2);
-    expect(await panel(1).locator(".bs-street").evaluate((el) => getComputedStyle(el).animationName)).toBe("bs-street");
-    // the camera pans (a transform on the scene's own group); the page does not scroll sideways
-    await expect.poll(() => pan.evaluate((el) => Math.round(new DOMMatrix(getComputedStyle(el).transform).m41))).toBe(-2400);
+    await expect(scene.locator('[data-layer="van"]')).toHaveAttribute("data-on", "true");
+    await expect(scene.locator('[data-layer="catering-handover-guest"]')).not.toHaveAttribute("data-on", "true");
+    // no customer at the counter: the queue starts there, still 8
+    await expect.poll(people).toBe(8);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
-    // pick-up: a hand-over at the counter instead
-    await page.getByTestId("token-method").selectOption("pick-up");
-    await expect(page.getByTestId("scene-van")).toHaveCount(0);
-    await expect(panel(1).locator('use[href$="#S1-hand-over-box"]')).toHaveCount(1);
-    await expect(panel(1).locator('use[href$="#P2-reach-food"]')).toHaveCount(1);
-    await page.getByTestId("token-method").selectOption("delivery");
-
-    // 3. your place: plays when the day and the time are set, and again on submit
+    // submit: the van drives off to the right
     await page.getByTestId("token-date").click();
     await page.locator('[data-day="2026-11-30"]').click();
     await page.locator('[data-slot="12:00"]').click();
-    await expect(pan).toHaveAttribute("data-panel", "2");
-    for (const id of ["ctx-garden", "prop-house-front", "prop-garden-table"]) await expect(panel(2).locator(`use[href$="#${id}"]`)).toHaveCount(1);
-    expect(await panel(2).locator(".bs-stander").count()).toBeGreaterThanOrEqual(3);
     await page.getByLabel("Phone").fill("0412345678");
     await page.getByTestId("enquiry-submit").click();
     await expect(page.getByTestId("enquiry-sent")).toContainText("Platters for 10 people, delivery");
-    await expect(page.getByTestId("scene-pan")).toHaveAttribute("data-panel", "2");
-    await expect(page.locator('.bs-panel[data-panel="2"] [data-testid=tent-title]')).toHaveText("QUOTE REQUESTED");
-    await expect(page.locator('.bs-panel[data-panel="2"] .bs-card')).toHaveAttribute("data-flipped", "true");
-    // the card's words stay on the card once it has turned
-    await page.waitForTimeout(800);
-    const off = await page.locator('.bs-panel[data-panel="2"] .bs-card').evaluate((card) => {
-      // where the card's face is on screen (the drawing's point 510, 612), against where the words are
-      const use = card.querySelector("use") as SVGGraphicsElement;
-      const face = new DOMPoint(510, 612).matrixTransform(use.getScreenCTM()!);
-      const words = (card.querySelector(".bs-card-text") as SVGGraphicsElement).getBoundingClientRect();
-      const tile = use.getScreenCTM()!.a; // screen pixels per drawing unit
-      return { dx: (words.left + words.width / 2 - face.x) / tile, dy: (words.top + words.height / 2 - face.y) / tile };
-    });
-    expect(Math.abs(off.dx)).toBeLessThan(12);
-    expect(Math.abs(off.dy)).toBeLessThan(12);
+    const van = page.getByTestId("platter-scene").locator('[data-layer="van"]');
+    expect(await van.evaluate((el) => getComputedStyle(el).animationName)).toBe("ps-drive");
+    await expect.poll(() => van.evaluate((el) => getComputedStyle(el).opacity), { timeout: 4000 }).toBe("0");
   });
+
 });
 
 test.describe("/book: limits, suggestions and carry-over", () => {
@@ -278,127 +301,104 @@ test.describe("/book: limits, suggestions and carry-over", () => {
     await expect(page.getByLabel("Phone")).toHaveValue("0412 345 678");
   });
 
-  test("the scenes: ink on ivory paper; guests arrive seated in pairs (back row from 5), three people in turn, each with a blue cup or a plate; a sent function raises every glass", async ({ page }) => {
-    await page.clock.setFixedTime(THURSDAY_1015);
+  test("the painted scenes: aligned layers on one aspect-locked stage, guests fade and rise in and fade out, always gently alive", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/book/");
     await ready(page, "booking");
     const scene = page.getByTestId("table-scene");
-    // printed on good paper: warm ivory, a hairline navy border at 15%, a soft inner shadow; no light-blue panel
-    const paper = await scene.evaluate((el) => {
-      const cs = getComputedStyle(el);
-      return { color: cs.backgroundColor, border: cs.borderTopColor, shadow: cs.boxShadow, sil: cs.getPropertyValue("--sil").trim() };
-    });
-    expect(paper.color).toBe("rgb(247, 243, 234)");
-    expect(paper.border).toBe("rgba(20, 39, 58, 0.15)");
-    expect(paper.shadow).toContain("inset");
-    expect(paper.sil).toBe("#f7f3ea");
-    // the café behind: the window, and two pendants that sway
-    await expect(scene.locator('use[href$="#ctx-cafe"]')).toHaveCount(1);
-    await expect(scene.locator(".bs-pendant")).toHaveCount(2);
-    expect(await scene.locator(".bs-pendant").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("bs-sway");
-    // depth: the layers follow the pointer (the context lines twice as far as the people)
-    const box = (await scene.boundingBox())!;
-    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.5);
-    await expect.poll(() => scene.evaluate((el) => Number((el as HTMLElement).style.getPropertyValue("--px")))).toBeGreaterThan(0.5);
-    const shift = (sel: string) => scene.locator(sel).first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
-    await expect.poll(async () => Math.abs((await shift(".bs-depth-back")) / ((await shift(".bs-depth-mid")) || 1))).toBeCloseTo(2, 0);
-    await page.mouse.move(5, 5);
-
+    // the painting's own ratio; every layer within the canvas, AVIF first
+    const frame = (await scene.boundingBox())!;
+    expect(frame.width / frame.height).toBeCloseTo(2048 / 1365, 1);
+    await expect(scene.locator('[data-layer="base"] source[type="image/avif"]')).toHaveCount(1);
+    const inside = await scene.locator(".pscene-layer").evaluateAll((els) =>
+      els.every((el) => {
+        const s = (el as HTMLElement).style;
+        return parseFloat(s.left) >= 0 && parseFloat(s.top) >= 0 && parseFloat(s.left) + parseFloat(s.width) <= 100.01 && parseFloat(s.top) + parseFloat(s.height) <= 100.01;
+      }),
+    );
+    expect(inside).toBe(true);
+    // ambient: the pendants sway, the steam drifts, the light breathes, the guests breathe, the stage drifts
+    const anim = (sel: string) => scene.locator(sel).first().evaluate((el) => [getComputedStyle(el).animationName, getComputedStyle(el).animationIterationCount]);
+    expect(await anim('[data-layer="pendant-1"] img')).toEqual(["ps-sway", "infinite"]);
+    expect(await anim('[data-layer="steam"] img')).toEqual(["ps-steam", "infinite"]);
+    expect(await anim(".pscene-light")).toEqual(["ps-light", "infinite"]);
+    expect(await anim('[data-layer="guest-1"] img')).toEqual(["ps-breathe", "infinite"]);
+    // the table's painted guests are its people: one per guest
+    await expect.poll(() => scene.locator("[data-person]").count()).toBe(2);
+    expect(await anim(".pscene-stage")).toEqual(["ps-drift", "infinite"]);
+    // the guests breathe out of step
+    const phases = await scene.locator(".pscene-guest img").evaluateAll((els) => new Set(els.map((el) => getComputedStyle(el).animationDelay)).size);
+    expect(phases).toBeGreaterThan(2);
+    // a new guest fades and rises 8px in (400ms); one removed fades out
     await page.getByTestId("guests-plus").click();
-    // a new guest walks in
-    await expect(scene.locator('.bs-guest[data-state="arrive"]')).toHaveCount(1);
-    await expect.poll(() => scene.locator(".bs-guest").count()).toBe(3);
-    await expect.poll(() => scene.locator('.bs-guest[data-state="arrive"]').count(), { timeout: 4000 }).toBe(0);
-    await expect(scene.locator(".bs-prop")).toHaveCount(3);
-    const props = await scene.locator(".bs-prop use").evaluateAll((uses) => uses.map((u) => (u.getAttribute("href") ?? "").split("#")[1]));
-    for (const prop of props) expect(["prop-cup-blue", "prop-plate-food"]).toContain(prop);
-    for (let i = 0; i < 3; i++) await page.getByTestId("guests-plus").click();
-    await expect.poll(() => scene.locator('[data-row="1"] .bs-guest').count()).toBe(2);
-    // neighbours differ: P1, P2 and P3 in turn
-    const people = await scene.locator(".bs-guest .bs-sit").evaluateAll((uses) => uses.map((u) => (u.getAttribute("href") ?? "").match(/#(P\d)/)?.[1]));
-    expect(people.slice().sort().slice(0, 1)).toEqual(["P1"]);
-    expect(new Set(people)).toEqual(new Set(["P1", "P2", "P3"]));
-    // one leaves
+    const third = scene.locator('[data-layer="guest-3"]');
+    await expect(third).toHaveAttribute("data-on", "true");
+    expect(await third.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0.4s, 0.4s");
+    await expect.poll(() => third.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     await page.getByTestId("guests-minus").click();
-    await expect(scene.locator('.bs-guest[data-state="leave"]')).toHaveCount(1);
-    await expect.poll(() => scene.locator(".bs-guest").count(), { timeout: 3000 }).toBe(5);
-
-    // a sent function: everyone raises a glass, seated and standing, and the card turns
-    await page.goto("/book/?type=function");
-    await ready(page, "function");
-    await page.getByTestId("token-date").click();
-    await page.locator('[data-day="2026-11-29"]').click();
-    await page.locator('[data-slot="11:00"]').click();
-    await page.getByLabel("Phone").fill("0412 345 678");
-    await page.getByTestId("enquiry-submit").click();
-    await expect(page.getByTestId("enquiry-sent")).toBeVisible();
-    const fn = page.getByTestId("function-scene");
-    await expect(page.getByTestId("tent-title")).toHaveText("QUOTE REQUESTED");
-    const seated = await fn.locator(".bs-guest .bs-sit").evaluateAll((uses) => uses.map((u) => u.getAttribute("href") ?? ""));
-    expect(seated.length).toBe(7);
-    for (const pose of seated) expect(pose).toMatch(/raise-glass$/);
-    const standing = await fn.locator(".bs-stander use").evaluateAll((uses) => uses.map((u) => u.getAttribute("href") ?? ""));
-    expect(standing.length).toBe(5);
-    for (const pose of standing) expect(pose).toMatch(/stand-glass$/);
+    await expect.poll(() => third.evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
+    // no rig anywhere: nothing turns at a joint
+    await expect(page.locator(".cast-actor, .cast-part, [data-testid$=-cast]")).toHaveCount(0);
+    // the other tabs: only the active tab's layers are on the page (the inactive tabs load nothing)
+    await expect(page.locator('[data-kind="function"], [data-kind="catering"]')).toHaveCount(0);
   });
 
-  test("a tab switch cross-fades the scene with a 3% scale ease; no figure floats or sinks (feet on the floor line)", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/book/");
-    await ready(page, "booking");
-    await page.getByTestId("book-tab-function").click();
-    const svg = page.getByTestId("function-scene").locator("svg");
-    expect(await svg.evaluate((el) => [getComputedStyle(el).animationName, getComputedStyle(el).animationDuration])).toEqual(["bs-cam", "0.5s"]);
-    await page.waitForTimeout(900);
-    // every standing figure's feet are on the same line as the table's legs (the floor)
-    const feet = await page.getByTestId("function-scene").evaluate((el) => {
-      const bottoms = (sel: string) => [...el.querySelectorAll(sel)].map((n) => Math.round((n as SVGGraphicsElement).getBoundingClientRect().bottom));
-      return { standers: bottoms(".bs-stander"), table: bottoms('use[href$="#prop-long-table-cloth"]')[0] };
-    });
-    expect(feet.standers.length).toBeGreaterThan(0);
-    for (const y of feet.standers) expect(Math.abs(y - feet.table)).toBeLessThanOrEqual(3);
-    // everyone and everything is inside the paper, at 24 guests too (the right-hand group, the gifts)
-    for (let i = 0; i < 4; i++) await page.getByTestId("people-plus").click();
-    await expect(page.getByTestId("function-scene")).toHaveAttribute("data-drawn", "13");
-    await page.waitForTimeout(1200);
-    const outside = await page.getByTestId("function-scene").evaluate((el) => {
-      const frame = el.getBoundingClientRect();
-      return [...el.querySelectorAll('.bs-stander use, .bs-guest .bs-sit, use[href$="#prop-gift-pile"]')]
-        .map((n) => (n as SVGGraphicsElement).getBBox && (n as SVGGraphicsElement).getBoundingClientRect())
-        .filter((r) => r.left < frame.left - 1 || r.right > frame.right + 1).length;
-    });
-    expect(outside).toBe(0);
-  });
-
-  test("reduced motion: guests are simply seated and catering shows the third panel; phones show the front row only, at most 6 figures, one catering panel at a time", async ({ page }) => {
+  test("reduced motion: every scene is still and nothing fades; phones: the whole painting, nothing cut at the sides", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 390, height: 844 });
+    for (const [url, kind, id] of [["/book/", "booking", "table-scene"], ["/book/?type=function", "function", "function-scene"], ["/book/?type=catering", "catering", "platter-scene"]] as const) {
+      await page.goto(url);
+      await ready(page, kind);
+      const scene = page.getByTestId(id);
+      const names = await scene.locator(".pscene-stage, .pscene-layer img, .pscene-light").evaluateAll((els) => [...new Set(els.map((el) => getComputedStyle(el).animationName))]);
+      expect(names).toEqual(["none"]);
+      expect(await scene.locator("[data-person]").first().evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
+      const box = (await scene.boundingBox())!;
+      expect(box.width / box.height).toBeCloseTo(2048 / 1365, 1);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(390);
+    }
+  });
+
+  test("every tab, at its most: no person crosses the scene's frame (the queue's last may)", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const inside = (id: string) =>
+      page.getByTestId(id).evaluate((frame) => {
+        const f = frame.getBoundingClientRect();
+        return [...frame.querySelectorAll<HTMLElement>('[data-person]:not([data-pose="queue"][data-slot="7"])')]
+          .map((el) => el.getBoundingClientRect())
+          .filter((r) => r.left < f.left - 0.5 || r.right > f.right + 0.5 || r.top < f.top - 0.5 || r.bottom > f.bottom + 0.5).length;
+      });
     await page.goto("/book/");
     await ready(page, "booking");
-    const scene = page.getByTestId("table-scene");
-    for (let i = 0; i < 4; i++) await page.getByTestId("guests-plus").click();
-    await expect(scene.locator(".bs-guest[data-state]")).toHaveCount(0);
-    expect(await scene.locator(".bs-guest .bs-sit").first().evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
-    await expect(scene.locator('[data-row="1"]').first()).toBeHidden();
-    const box = (await scene.boundingBox())!;
-    expect(Math.round(box.height)).toBe(240);
-    expect(Math.round(box.width)).toBe(390);
-    expect(await scene.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(247, 243, 234)");
-    const form = (await page.getByTestId("booking-form").boundingBox())!;
-    expect(box.y + box.height).toBeLessThanOrEqual(form.y);
-    // a party on a phone: six figures at most
+    for (let i = 0; i < 6; i++) await page.getByTestId("guests-plus").click();
+    await expect.poll(() => page.getByTestId("table-scene").locator("[data-person]").count()).toBe(8);
+    expect(await inside("table-scene")).toBe(0);
+    // past 8: one small shake, and the suggestion
+    await page.getByTestId("guests-plus").click();
+    await expect(page.getByTestId("table-scene")).toHaveAttribute("data-bump", /^[ab]$/);
+    await expect(page.getByTestId("suggest-function")).toBeVisible();
     await page.goto("/book/?type=function");
     await ready(page, "function");
     for (let i = 0; i < 20; i++) await page.getByTestId("people-plus").click();
-    await expect(page.getByTestId("function-scene")).toHaveAttribute("data-drawn", "6");
-    // catering, reduced motion: the third panel, static; on phones the panels cross-fade (no pan)
+    await expect.poll(() => page.getByTestId("function-scene").locator("[data-person]").count()).toBe(16);
+    expect(await inside("function-scene")).toBe(0);
     await page.goto("/book/?type=catering");
     await ready(page, "catering");
-    const pan = page.getByTestId("scene-pan");
-    await expect(pan).toHaveAttribute("data-panel", "2");
-    expect(await pan.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
-    expect(await page.locator('.bs-panel[data-panel="2"]').evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
-    expect(await page.locator('.bs-panel[data-panel="0"]').evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
+    for (let i = 0; i < 20; i++) await page.getByTestId("people-plus").click();
+    await expect.poll(() => page.getByTestId("platter-scene").locator("[data-person]").count()).toBe(8);
+    expect(await inside("platter-scene")).toBe(0);
   });
+
+  for (const width of [360, 390, 768, 820, 1024, 1280, 1440, 1920]) {
+    test(`${width}: no sideways scroll on /book, on any tab`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      for (const url of ["/book/", "/book/?type=function", "/book/?type=catering"]) {
+        await page.goto(url);
+        await page.waitForLoadState("networkidle");
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBeLessThanOrEqual(width);
+      }
+    });
+  }
+
 });

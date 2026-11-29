@@ -16,7 +16,7 @@
     "note": "One studio photo generated from Le Bon's real iced matcha photo (same glass and straw); only the liquid changes per drink"
   },
   "hero-glass-front": {
-    "file": "/img/hero-glass-front",
+    "file": "/img/hero-glass-front-r16",
     "widths": [
       240,
       260,
@@ -30,7 +30,7 @@
     "note": "The glass from the hero photo itself, so tiles pass behind it"
   },
   "hero-liquid-iced-matcha": {
-    "file": "/img/hero-liquid-iced-matcha",
+    "file": "/img/hero-liquid-iced-matcha-r16",
     "widths": [
       481
     ],
@@ -42,7 +42,7 @@
     "note": "The liquid area of the hero photo for this drink (AI edit of the same photo, composited inside the liquid mask only)"
   },
   "hero-liquid-iced-latte": {
-    "file": "/img/hero-liquid-iced-latte",
+    "file": "/img/hero-liquid-iced-latte-r16",
     "widths": [
       481
     ],
@@ -54,7 +54,7 @@
     "note": "The liquid area of the hero photo for this drink (AI edit of the same photo, composited inside the liquid mask only)"
   },
   "hero-liquid-berry-bliss": {
-    "file": "/img/hero-liquid-berry-bliss",
+    "file": "/img/hero-liquid-berry-bliss-r16",
     "widths": [
       481
     ],
@@ -66,7 +66,7 @@
     "note": "The liquid area of the hero photo for this drink (AI edit of the same photo, composited inside the liquid mask only)"
   },
   "hero-liquid-peanut-butter-banana": {
-    "file": "/img/hero-liquid-peanut-butter-banana",
+    "file": "/img/hero-liquid-peanut-butter-banana-r16",
     "widths": [
       481
     ],
@@ -78,7 +78,7 @@
     "note": "The liquid area of the hero photo for this drink (AI edit of the same photo, composited inside the liquid mask only)"
   },
   "hero-liquid-minty-matcha": {
-    "file": "/img/hero-liquid-minty-matcha",
+    "file": "/img/hero-liquid-minty-matcha-r16",
     "widths": [
       481
     ],
@@ -90,7 +90,7 @@
     "note": "The liquid area of the hero photo for this drink (AI edit of the same photo, composited inside the liquid mask only)"
   },
   "hero-liquid-salted-caramel": {
-    "file": "/img/hero-liquid-salted-caramel",
+    "file": "/img/hero-liquid-salted-caramel-r16",
     "widths": [
       481
     ],
@@ -1389,36 +1389,8 @@
     "demo": true,
     "note": "Le Bon's own Instagram video; the sharpest frame of the shot, cropped and given the site's cinematic grade"
   },
-  "footer-final-wide": {
-    "file": "/img/footer-final-wide",
-    "widths": [
-      800,
-      1200,
-      1672
-    ],
-    "width": 1672,
-    "height": 740,
-    "alt": "Illustration of Le Bon Coffee House & Bar's shopfront in Dernancourt",
-    "source": "client",
-    "demo": true,
-    "note": "Client-supplied illustration (footer-final.png), lettering and logo drawn in by the client; cropped only"
-  },
-  "footer-final-phone": {
-    "file": "/img/footer-final-phone",
-    "widths": [
-      390,
-      780,
-      1080
-    ],
-    "width": 1080,
-    "height": 810,
-    "alt": "Illustration of Le Bon Coffee House & Bar's shopfront in Dernancourt",
-    "source": "client",
-    "demo": true,
-    "note": "Client-supplied illustration (footer-final.png), lettering and logo drawn in by the client; cropped only"
-  },
   "about-brunch": {
-    "file": "/img/about-brunch",
+    "file": "/img/about-brunch-v2",
     "widths": [
       640,
       960,
@@ -1430,10 +1402,10 @@
     "alt": "A brunch table by the window: smashed avocado and labneh eggs on sourdough, and a flat white",
     "source": "ai-new",
     "demo": true,
-    "note": "AI image (Codex), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+    "note": "AI image (Codex, round 15 v2), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
   },
   "about-pour": {
-    "file": "/img/about-pour",
+    "file": "/img/about-pour-v2",
     "widths": [
       400,
       640,
@@ -1441,13 +1413,13 @@
     ],
     "width": 900,
     "height": 1350,
-    "alt": "Espresso pouring from the portafilter into a white cup on the machine",
+    "alt": "Espresso pouring from the group head into a cup held under it",
     "source": "ai-new",
     "demo": true,
-    "note": "AI image (Codex), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+    "note": "AI image (Codex, round 15 v2), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
   },
   "about-0730": {
-    "file": "/img/about-0730",
+    "file": "/img/about-0730-v2",
     "widths": [
       400,
       640,
@@ -1456,13 +1428,13 @@
     ],
     "width": 1024,
     "height": 1536,
-    "alt": "A latte with leaf art on the counter in the early sun, a croissant behind",
+    "alt": "A latte with leaf art on the counter in the morning light, the machine behind",
     "source": "ai-new",
     "demo": true,
-    "note": "AI image (Codex), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+    "note": "AI image (Codex, round 15 v2), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
   },
   "about-1000": {
-    "file": "/img/about-1000",
+    "file": "/img/about-1000-v2",
     "widths": [
       640,
       960,
@@ -1473,10 +1445,10 @@
     "alt": "Chilli scrambled eggs and cherry tomatoes on sourdough, a hand reaching for the fork",
     "source": "ai-new",
     "demo": true,
-    "note": "AI image (Codex), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+    "note": "AI image (Codex, round 15 v2), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
   },
   "about-1230": {
-    "file": "/img/about-1230",
+    "file": "/img/about-1230-v2",
     "widths": [
       400,
       640,
@@ -1485,13 +1457,13 @@
     ],
     "width": 1024,
     "height": 1536,
-    "alt": "The cabinet: ham and cheese croissants, banana bread and smoked salmon bagels",
+    "alt": "The front cabinet: croissants, banana bread and bagels behind the glass",
     "source": "ai-new",
     "demo": true,
-    "note": "AI image (Codex), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+    "note": "AI image (Codex, round 15 v2), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
   },
   "about-1500": {
-    "file": "/img/about-1500",
+    "file": "/img/about-1500-v2",
     "widths": [
       400,
       640,
@@ -1500,13 +1472,13 @@
     ],
     "width": 1024,
     "height": 1536,
-    "alt": "An iced latte in a fluted glass with a striped straw, under a woven pendant",
+    "alt": "An iced latte in a fluted glass in the afternoon light, a woven pendant above",
     "source": "ai-new",
     "demo": true,
-    "note": "AI image (Codex), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+    "note": "AI image (Codex, round 15 v2), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
   },
   "about-spread": {
-    "file": "/img/about-spread",
+    "file": "/img/about-spread-v2",
     "widths": [
       800,
       1200,
@@ -1514,9 +1486,37 @@
     ],
     "width": 1536,
     "height": 512,
-    "alt": "A shared table from above: a croissant passed across, labneh eggs, fattoush, banana bread and two coffees",
+    "alt": "A shared table from above: a hand passing a croissant and banana bread, labneh eggs and fattoush",
     "source": "ai-new",
     "demo": true,
-    "note": "AI image (Codex), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+    "note": "AI image (Codex, round 15 v2), photoreal, from a written brief of Le Bon's real props and menu; logged in scripts/ai-manifest.json"
+  },
+  "footer-2x1": {
+    "file": "/img/footer/footer-2x1",
+    "widths": [
+      1024,
+      1536,
+      2048
+    ],
+    "width": 2048,
+    "height": 1024,
+    "alt": "Illustration of Le Bon Coffee House & Bar's shopfront in Dernancourt",
+    "source": "client",
+    "demo": true,
+    "note": "The client's illustration (footer-final-v2.png) widened to 2:1 by a content-aware stretch of its plain areas only (Codex; nothing painted in; logged in scripts/ai-manifest.json)"
+  },
+  "footer-phone": {
+    "file": "/img/footer/footer-phone",
+    "widths": [
+      480,
+      768,
+      1080
+    ],
+    "width": 1080,
+    "height": 720,
+    "alt": "Illustration of Le Bon Coffee House & Bar's shopfront in Dernancourt",
+    "source": "client",
+    "demo": true,
+    "note": "Client-supplied illustration (footer-final-v2.png), lettering and logo drawn in by the client; whole, not cropped"
   }
 }

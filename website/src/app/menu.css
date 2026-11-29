@@ -1,5 +1,5 @@
 /* ───────────────────────── /menu: ordering-app clarity ─────────────────────────
-   Compact header, a slim Signatures row, a sticky toolbar (search, sort, count),
+   Compact header, a slim Signatures row, a toolbar that scrolls away (search, sort, count),
    a sticky category sidebar on desktop / chip row on small screens, and one
    consistent item row everywhere. */
 
@@ -103,14 +103,10 @@
   }
 }
 
-/* sticky toolbar */
+/* the toolbar: search, sort, count. It scrolls away with the page (never sticky, no backdrop) */
 .mtool {
-  position: sticky;
-  top: 0;
-  z-index: 30;
+  position: static;
   border-block: 1px solid var(--hair);
-  /* solid (was 94% + a 10px backdrop blur): the same look without re-blurring the page on every scroll frame */
-  background: rgb(244 248 251 / 0.985);
 }
 .mtool-inner {
   display: grid;
@@ -240,9 +236,14 @@
   color: var(--color-ink);
 }
 
-/* small screens: a chip row that rides with the toolbar */
+/* small screens: the category chips stick to the top on their own (the toolbar above scrolls away) */
 .mchips {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding-top: 0.7rem;
+  border-bottom: 1px solid var(--hair);
+  background: rgb(244 248 251);
 }
 .mchips-row {
   display: flex;
@@ -278,7 +279,7 @@
 .mchips::after {
   content: "";
   position: absolute;
-  top: 0;
+  top: 0.7rem;
   bottom: 0.7rem;
   z-index: 1;
   width: 36px;

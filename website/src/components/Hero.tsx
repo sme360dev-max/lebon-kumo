@@ -2,43 +2,41 @@
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { type HeroDrink, type HeroScene } from "@/lib/content";
+import type { HeroDrink, HeroScene } from "@/lib/content";
 import { Picture } from "@/components/Picture";
-import { LivePrice } from "@/components/LivePrice";
 import { IconChevronLeft, IconChevronRight } from "@/components/Icons";
 import { LiquidSwirl } from "@/lib/liquid-swirl";
 
 /**
  * The Kumo hero. ONE still studio photo: the glass, the ice and the backdrop
  * never change. Only the liquid inside the glass changes (a masked, syrup-like
- * swirl on a canvas), with the label on the glass and the tile contents.
+ * swirl on a canvas), with the tile contents. There is no label on the glass.
  *
  * The loop, as in the Kumo reference (_reference/v2/kumo-loop/TIMELINE.md):
  *   0.00  a light-blue panel covers the card
  *   0.50  the panel slides down (gone by ~0.95), the scene pushes in slightly (1.04 → 1)
  *   1.50  logo, nav and cart fade in
  *   1.60  the ingredients fly in along the arc; the title types in
- *   2.60  they land, and the drink name and a tiny cart button appear on the glass
  *   then  every 4s the next drink (one master timeline per change, below)
  *   end   after the last drink the card fades back to the panel and it repeats
  *
- * One change of drink is ONE GSAP timeline (the master clock for the tiles, the liquid and the label):
- *   0.00  the swirl starts and, with it, the old ingredients drift on along the arc and out; the old
- *         name fades; the wordmark dims a touch
- *   0.55  the old tiles are gone: the tile set and the name / price switch to the next drink, both
- *         unseen (so a visible tile always belongs to the drink the label names)
+ * One change of drink is ONE GSAP timeline (the master clock for the tiles and the liquid):
+ *   0.00  the swirl starts and, with it, the old ingredients drift on along the arc and out; the
+ *         wordmark dims a touch
+ *   0.55  the old tiles are gone: the tile set switches to the next drink, unseen (so a visible
+ *         tile always belongs to the current drink, data-shown)
  *   0.55  the next drink's ingredients enter from the lower left of the arc
- *   1.20  they land, and on that frame the new name and price appear; the wordmark is back up
+ *   1.20  they land; the wordmark is back up
  *   1.30  the swirl is complete (100ms after the landing)
- * A change never starts before the next liquid has loaded, so the name on the glass always matches
- * the drink in it. Reduced motion: no flight and no swirl; tiles, liquid and name change together
+ * A change never starts before the next liquid has loaded, so the tiles always match the drink in
+ * the glass. Reduced motion: no flight and no swirl; tiles and liquid change together
  * in one short cross-fade.
  */
 
 const SWIRL_EVERY = 4000;
 const FIRST_SWIRL = 550; // after the intro has finished
-const LEAVE = 0.55; // seconds into a change: the old tiles are gone; tiles and name switch, unseen
-const LAND = 1.2; // the new tiles land: the new name and price appear on this frame
+const LEAVE = 0.55; // seconds into a change: the old tiles are gone; the tile set switches, unseen
+const LAND = 1.2; // the new tiles land
 const SWIRL_FOR = LAND + 0.1; // the swirl runs from the start of the change to just after the landing
 const TILE_SIZES = "(max-width: 767px) 90px, 225px";
 
@@ -116,7 +114,6 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
   const count = drinks.length;
   const [active, setActive] = useState(0);
   const [tileSet, setTileSet] = useState(0);
-  const [label, setLabel] = useState(0);
 
   const cardRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -127,7 +124,6 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
   const kickerRef = useRef<HTMLParagraphElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLSpanElement>(null);
-  const labelRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const faceRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
@@ -226,6 +222,16 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
         const le = card.querySelector<HTMLElement>(".hero-brand-le");
         const bon = card.querySelector<HTMLElement>(".hero-brand-bon");
         const fs = bon ? parseFloat(getComputedStyle(bon).fontSize) : 0;
+        if (bon && fs > 0) {
+          // the emblem is as tall as the capitals: measure the cap height of the display font
+          const ctx = document.createElement("canvas").getContext("2d");
+          if (ctx) {
+            const cs = getComputedStyle(bon);
+            ctx.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+            const cap = ctx.measureText("E").actualBoundingBoxAscent / 100;
+            if (cap > 0.4 && cap < 0.95) card.style.setProperty("--cap", cap.toFixed(3));
+          }
+        }
         if (le && bon && fs > 0) {
           const emLe = le.offsetWidth / fs - 0.12;
           const emBon = bon.offsetWidth / fs - 0.12;
@@ -280,7 +286,7 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
     return () => gsap.ticker.remove(tick);
   }, [layout]);
 
-  /* ── changing drink: swirl the liquid, swap the label and the tiles ── */
+  /* ── changing drink: swirl the liquid, swap the tiles ── */
   useEffect(() => {
     goRef.current = (target: number) => {
       const to = ((target % count) + count) % count;
@@ -290,11 +296,11 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
       shown.current = to;
       setActive(to);
       if (reduced.current) {
-        // no flight, no swirl: once the next liquid is here, tiles, liquid and name change together
+        // no flight, no swirl: once the next liquid is here, tiles and liquid change together
         // in one short cross-fade (opacity only)
         void (swirl.current?.whenReady(to) ?? Promise.resolve()).then(() => {
           if (shown.current !== to) return;
-          const parts = [labelRef.current, canvasRef.current, ...faceRefs.current].filter(Boolean);
+          const parts = [canvasRef.current, ...faceRefs.current].filter(Boolean);
           change.current?.kill();
           const tl = gsap.timeline({ onComplete: () => void (change.current = null) });
           change.current = tl;
@@ -302,7 +308,6 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
           tl.call(() => {
             swirl.current?.show(to);
             setTileSet(to);
-            setLabel(to);
           });
           tl.to(parts, { opacity: 1, duration: 0.22, ease: "power1.out" });
         });
@@ -322,31 +327,25 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
     };
     const play = (to: number) => {
       const card = cardRef.current;
-      // ONE timeline for the whole change: tiles, liquid, label and wordmark share its clock
+      // ONE timeline for the whole change: tiles, liquid and wordmark share its clock
       const d = drift.current;
       const sw = { t: 0 };
       const tl = gsap.timeline({ onComplete: () => void (change.current = null) });
       change.current = tl;
-      // 1. the swirl starts, and the old ingredients drift on along the arc and out; the old name fades
+      // 1. the swirl starts, and the old ingredients drift on along the arc and out
       tl.call(() => {
         card?.setAttribute("data-swirling", "true");
         swirl.current?.begin(to);
       }, undefined, 0);
       tl.to(sw, { t: 1, duration: SWIRL_FOR, ease: "none", onUpdate: () => swirl.current?.render(sw.t) }, 0);
       tl.fromTo(d, { c: 0 }, { c: 1, duration: LEAVE, ease: "power2.in", immediateRender: false }, 0);
-      tl.to(labelRef.current, { opacity: 0, y: 6, duration: 0.25, ease: "power1.in" }, 0);
       tl.to(brandRef.current, { opacity: 0.55, duration: LEAVE, ease: "sine.inOut" }, 0);
-      // 2. the old tiles are gone: switch the tile set and the name together, while neither is seen
-      tl.call(() => {
-        setTileSet(to);
-        setLabel(to);
-      }, undefined, LEAVE);
-      // 3. the next drink's ingredients fly in and land at LAND ...
+      // 2. the old tiles are gone: switch the tile set while none is seen
+      tl.call(() => setTileSet(to), undefined, LEAVE);
+      // 3. the next drink's ingredients fly in and land at LAND
       tl.fromTo(d, { c: -1 }, { c: 0, duration: LAND - LEAVE, ease: "power2.out", immediateRender: false }, LEAVE);
-      // 4. ... and on that frame the new name and price appear
-      tl.fromTo(labelRef.current, { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out", immediateRender: false }, LAND);
       tl.to(brandRef.current, { opacity: 1, duration: LAND - LEAVE, ease: "sine.inOut" }, LEAVE);
-      // 5. the swirl completes 100ms after the landing
+      // 4. the swirl completes 100ms after the landing
       tl.call(() => card?.removeAttribute("data-swirling"), undefined, SWIRL_FOR);
       if (!running.current) tl.pause();
     };
@@ -384,7 +383,6 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
       // back to the first drink while the panel covers the card
       shown.current = 0;
       setActive(0);
-      setLabel(0);
       setTileSet(0);
       swirl.current?.show(0);
       drift.current.intro = 0;
@@ -402,7 +400,7 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
       const arrows = card.querySelectorAll(".hero-arrow");
       tl.set(panelRef.current, { y: 0, yPercent: 0, opacity: 1 }, 0);
       tl.set(stageRef.current, { scale: 1.04 }, 0);
-      tl.set([headerRef.current, labelRef.current, kickerRef.current, ...arrows], { opacity: 0 }, 0);
+      tl.set([headerRef.current, kickerRef.current, ...arrows], { opacity: 0 }, 0);
       // the wordmark fades and settles in with the curtain, then stays still for the whole loop
       tl.set(brandRef.current, { opacity: 0, scale: 1.06 }, 0);
       tl.set(faces(), { opacity: 0 }, 0);
@@ -417,7 +415,7 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
       tl.to(stageRef.current, { scale: 1, duration: 1.9, ease: "power2.out" }, reveal);
       tl.to(brandRef.current, { opacity: 1, scale: 1, duration: 1.6, ease: "power2.out" }, reveal + 0.1);
       tl.to([headerRef.current, kickerRef.current, ...arrows], { opacity: 1, duration: 0.4, ease: "power1.out" }, 1.5);
-      // the ingredients fly in along the arc and land as the name appears on the glass
+      // the ingredients fly in along the arc and land
       tl.to(drift.current, { intro: 1, duration: 1.0, ease: "power3.out" }, 1.6);
       tl.to(faces(), { opacity: 1, duration: 0.35, stagger: 0.04 }, 1.65);
       tl.to(chars, {
@@ -429,7 +427,6 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
         },
         onComplete: () => void delete card.dataset.typing,
       }, 1.75);
-      tl.fromTo(labelRef.current, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 2.6);
       // once the intro has landed, fetch the next drink's ingredients so the first change never waits
       tl.call(() => preloadTiles(drinks[1 % count]), undefined, 2.7);
       if (!running.current) tl.pause();
@@ -509,7 +506,7 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
   };
 
   const current = drinks[active];
-  const named = drinks[label];
+  const named = drinks[tileSet];
 
   const pct = (v: number, of: number) => `${(v / of) * 100}%`;
   const { width: SW, height: SH } = scene.size;
@@ -522,7 +519,12 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
           <div ref={brandRef} className="hero-brand" aria-hidden="true" data-testid="hero-wordmark">
             {/* wide screens: "LE" ends just left of the glass and "BON" starts just right of it, so the
                 glass reads as the space and every letter shows; phones: one centred line */}
-            <span className="hero-brand-word hero-brand-le">LE</span>
+            <span className="hero-brand-word hero-brand-le">
+              {/* the café's own face emblem (public/brand/emblem-arch.svg as a mask), cap height, in the
+                  wordmark's colour: one lockup with the letters */}
+              <span className="hero-brand-logo mark mark-emblem" data-testid="hero-logo" />
+              LE
+            </span>
             <span className="hero-brand-word hero-brand-bon">BON</span>
           </div>
           <div className="hero-scene">
@@ -537,32 +539,39 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
               <Picture image={scene.glass} sizes="(max-width: 640px) 50vw, 20vw" alt="" eager />
             </div>
 
-            <canvas
-              ref={canvasRef}
-              className="hero-liquid"
-              data-testid="hero-liquid"
-              data-colour={current.colour}
-              aria-hidden="true"
-              style={{ left: pct(scene.liquidBox.left, SW), top: pct(scene.liquidBox.top, SH), width: pct(scene.liquidBox.width, SW), height: pct(scene.liquidBox.height, SH) }}
-            />
-
-            <div className="hero-label-anchor" style={{ left: pct(scene.label.x, SW), top: pct(scene.label.y, SH) }}>
-              <div
-                ref={labelRef}
-                className="hero-label"
-                data-testid="hero-label"
-                data-index={label}
-                data-tone={scene.labelTones[named.key]?.tone ?? "ink"}
-                style={{ ["--halo" as string]: scene.labelTones[named.key]?.halo ?? 0.3 }}
-                aria-live="polite"
-              >
-                <span className="hero-label-name">{named.label}</span>
-                <span className="hero-label-price price">
-                  <LivePrice id={named.item.id} price={named.item.price} />
-                </span>
-              </div>
+            {/* the liquid (the outgoing and the incoming drink share this one canvas) is clipped by the glass's
+                own silhouette, the same alpha the glass layer is cut with: nothing can show past its walls */}
+            <div
+              className="hero-liquid-clip"
+              data-testid="hero-liquid-clip"
+              style={{
+                left: pct(scene.glassBox.left, SW),
+                top: pct(scene.glassBox.top, SH),
+                width: pct(scene.glassBox.width, SW),
+                height: pct(scene.glassBox.height, SH),
+                ["--glass-mask" as string]: `url("${scene.glass.file}-${scene.glass.widths.at(-1)}.webp")`,
+              }}
+            >
+              <canvas
+                ref={canvasRef}
+                className="hero-liquid"
+                data-testid="hero-liquid"
+                data-colour={current.colour}
+                aria-hidden="true"
+                style={{
+                  left: pct(scene.liquidBox.left - scene.glassBox.left, scene.glassBox.width),
+                  top: pct(scene.liquidBox.top - scene.glassBox.top, scene.glassBox.height),
+                  width: pct(scene.liquidBox.width, scene.glassBox.width),
+                  height: pct(scene.liquidBox.height, scene.glassBox.height),
+                }}
+              />
             </div>
           </div>
+
+          {/* the current drink, for screen readers only: nothing is written on the glass */}
+          <p className="sr-only" data-testid="hero-now" data-drink={named.key} data-index={tileSet} aria-live="polite">
+            {named.label}
+          </p>
 
           {drinks.map((drink, i) => (
             <button

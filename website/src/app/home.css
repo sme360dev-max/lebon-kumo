@@ -759,31 +759,24 @@
 .reveal-pending [data-fade] {
   opacity: 0;
 }
-/* the shopfront illustration at the very bottom (components/FooterStorefront.tsx): the client's own
-   drawing, cropped only. Desktop: full bleed at ~2.26:1, never upscaled more than 1.15x (1923px); wider
-   than that it is centred on the sky's light blue. Phones: its own 4:3 crop. */
+/* the shopfront illustration (components/FooterStorefront.tsx), between the link columns and the copyright
+   row: the client's own drawing (footer-final-v2.png), cropped only, as a short full-bleed band on the
+   footer's own light blue (no card, no corners). ~280px on desktop (260-320), 200px on phones; covered from
+   the top, so the sky goes first, then the ground: on desktop the wall logo and the fascia whole and the top
+   of the shopfront (a band this short and this wide holds about 340 of the drawing's rows); phones, with
+   their own crop, show the logo, the fascia, the door and the umbrellas. Never upscaled past 1.15x (1766px),
+   wider than that it is centred. Fixed heights: nothing shifts as it loads. */
 .lfooter-scenes {
-  background: #b4d0f5;
+  margin-top: clamp(2.5rem, 4vw, 3.5rem);
 }
+/* phones: the original 3:2 painting, whole. 768px and up: a full-bleed band; the 2:1 painting in its centre at
+   the band's full height and its own width (never cropped or stretched), its edges fading into flat colour
+   bands that continue the sky, the paving, the kerb and the road (components/FooterStorefront.tsx). The
+   height is set before the picture loads, so nothing shifts. */
 .lfooter-scene {
   position: relative;
-  margin-inline: auto;
-}
-.lfooter-scene--wide {
-  display: none;
-  max-width: 1923px;
-  aspect-ratio: 1672 / 740;
-}
-.lfooter-scene--phone {
-  aspect-ratio: 4 / 3;
-}
-@media (min-width: 768px) {
-  .lfooter-scene--phone {
-    display: none;
-  }
-  .lfooter-scene--wide {
-    display: block;
-  }
+  width: 100%;
+  aspect-ratio: 3 / 2;
 }
 .lfooter-scene-pic,
 .lfooter-scene-img {
@@ -791,17 +784,42 @@
   width: 100%;
   height: 100%;
 }
-.lfooter-scene-img {
-  object-fit: cover;
+@media (min-width: 768px) {
+  .lfooter-scene {
+    aspect-ratio: auto;
+    height: clamp(340px, 30vw, 560px);
+    background:
+      var(--band-left) left top / 50% 100% no-repeat,
+      var(--band-right) right top / 50% 100% no-repeat;
+  }
+  .lfooter-scene-pic {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+  }
+  .lfooter-scene-img {
+    width: auto;
+    height: 100%;
+    aspect-ratio: 2 / 1;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+  }
 }
-/* the demo note: small, above the drawing */
+/* under the band: the copyright row, then the demo note */
+.lfooter-inner--bar {
+  padding-top: 0;
+}
+.lfooter-inner--bar .lfooter-bar {
+  margin-top: 0;
+  border-top: 0;
+}
+/* the demo note: small, at the very bottom */
 .lfooter-demo {
-  padding-block: 1.1rem 0.4rem;
+  padding-block: 0 1.25rem;
   font-size: 11px;
   line-height: 1.5;
   color: rgb(20 39 58 / 0.5);
-  background: #f9fbfd;
-  max-width: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .lfooter-art .sf-letters {

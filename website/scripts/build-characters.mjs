@@ -5,6 +5,9 @@
  *   _reference/book-characters/  round 7: P1 / P2 poses, the chair, the tables, the tent card, the glass
  *   _reference/book-v3/          round 9: new P1 / P2 poses, P3 and S1, the spot-colour props, and the
  *                                context lines (ctx-*: ink only)
+ *   _reference/r15/login/        round 15: S1 writing in the guest book (write-stand, write-pause,
+ *                                turn-page; feet on y = 963) and a close-up hand with a fountain pen
+ *                                (hand-pen: the nib at the bottom left), for /login
  * Each is vectorised here (no tracing tool needed): every pixel is given to the ink or to one of the
  * three spot colours; each colour's outline is traced along the pixel edges, smoothed (Chaikin) and
  * simplified (Douglas-Peucker). A symbol is, bottom to top:
@@ -13,9 +16,9 @@
  *   - the spot-colour fills, as their own paths, in the exact colours: light blue #A9CCE3, rust #C0643F,
  *     ivory #F7F3EA (grown by a pixel and a half, so they sit under the ink with no seam)
  *   - the ink: one evenodd path, fill="currentColor"
- * All go in one sprite of <symbol>s (public/book/sprite.svg); each one's ink box is printed
- * (components/BookScene.tsx lays the scenes out from those numbers). A few drawings are also written to
- * data/ornaments.json, cropped to their ink (the About page draws them inline).
+ * All go in one sprite of <symbol>s (public/book/sprite.svg); each one's ink box is printed (the About
+ * page's "Our story" row, components/StoryScenes.tsx, is laid out from them). Three drawings are also
+ * written to content/ornaments.json, cropped to their ink (the About page's static ornaments).
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -25,6 +28,8 @@ import sharp from "sharp";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const R7 = path.join(root, "_reference", "book-characters");
 const V3 = path.join(root, "_reference", "book-v3");
+const R15 = path.join(root, "_reference", "r15", "login");
+const R16 = path.join(root, "_reference", "r16", "about");
 const MIN_AREA = 16; // specks smaller than 4x4px are dropped
 const TOLERANCE = 1.1; // Douglas-Peucker, px
 
@@ -54,9 +59,12 @@ const SOURCES = [
   v3("ctx-kitchen"),
   v3("ctx-street"),
   v3("ctx-garden"),
+  ...["S1-write-stand", "S1-write-pause", "S1-turn-page", "hand-pen"].map((id) => ({ id, file: path.join(R15, `${id}.png`) })),
+  // round 16, the About "Our story" row: a guest sipping, the barista pouring, the counter, the pendant off / lit
+  ...["P2-sip-up", "P2-sip-down", "S1-pour-a", "S1-pour-b", "prop-counter-machine", "prop-pendant-straight", "prop-pendant-on"].map((id) => ({ id, file: path.join(R16, `${id}.png`) })),
 ];
-/** drawn inline on the About page */
-const ORNAMENTS = ["ctx-pendant-a", "prop-cup-blue", "prop-plate-food", "prop-glass"];
+/** drawn inline on the About page (the three static ornaments beside the headings) */
+const ORNAMENTS = ["prop-cup-blue", "prop-plate-food", "prop-glass"];
 
 /** every pixel: 0 paper, 1 ink, 2.. a spot colour (the nearest of the palette) */
 async function classify({ file, keep, erase }) {
@@ -319,12 +327,12 @@ for (const source of SOURCES) {
     `<path fill="currentColor" fill-rule="evenodd" d="${ink}"/></symbol>`;
   biggest = Math.max(biggest, sym.length);
   symbols.push(sym);
-  process.stdout.write(`  ${source.id.padEnd(24)} ${String(W).padStart(4)}x${H}  ${(sym.length / 1024).toFixed(1).padStart(5)} KB  box ${box.x0},${box.y0} - ${box.x1},${box.y1}${fills.length ? "  " + fills.map((f) => f.color).join(" ") : ""}\n`);
   if (ORNAMENTS.includes(source.id)) {
     const pad = 4;
     const cropped = build(box.x0 - pad, box.y0 - pad);
     ornaments[source.id] = { width: box.x1 - box.x0 + pad * 2, height: box.y1 - box.y0 + pad * 2, ink: cropped.ink, fills: cropped.fills };
   }
+  process.stdout.write(`  ${source.id.padEnd(24)} ${String(W).padStart(4)}x${H}  ${(sym.length / 1024).toFixed(1).padStart(5)} KB  box ${box.x0},${box.y0} - ${box.x1},${box.y1}${fills.length ? "  " + fills.map((f) => f.color).join(" ") : ""}\n`);
 }
 await mkdir(path.join(root, "public", "book"), { recursive: true });
 const sprite = `<svg xmlns="http://www.w3.org/2000/svg">${symbols.join("")}</svg>\n`;

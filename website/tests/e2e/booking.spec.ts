@@ -9,8 +9,8 @@ const open = async (page: Page, now: Date = THURSDAY_1015) => {
   await page.goto("/book/");
   await page.locator('[data-testid="booking-form"][data-ready]').waitFor();
 };
-/** guests seated in the scene (in this tab) */
-const seated = (page: Page) => page.getByTestId("table-scene").locator(".bs-guest").count();
+/** guests seated in the painted scene (in this tab) */
+const seated = (page: Page) => page.getByTestId("table-scene").locator(".pscene-guest[data-on]").count();
 
 const fillSentence = async (page: Page) => {
   await page.getByTestId("token-date").click();
@@ -23,31 +23,31 @@ test.describe("book a table: Set your table", () => {
   test("the sentence tokens edit, and the table sets itself to match", async ({ page }) => {
     await open(page);
     const scene = page.getByTestId("table-scene");
-    // a line-drawn scene (no photo): two guests at a table, a tent card with a grey "Your name"
+    // the painted café corner (layers on one stage, no line art): two guests seated
     await expect(page.locator("h1")).toHaveText("Set your table.");
-    await expect(scene.locator("picture, img")).toHaveCount(0);
-    await expect(scene.locator("svg use[href*='sprite.svg#prop-round-table']")).toHaveCount(1);
+    await expect(scene.locator('[data-layer="base"] img')).toHaveCount(1);
+    await expect(scene.locator("svg")).toHaveCount(0);
     await expect.poll(() => seated(page)).toBe(2);
-    await expect(page.getByTestId("tent-title")).toHaveText("RESERVED");
-    await expect(page.getByTestId("tent-name")).toHaveText("Your name");
-    await expect(page.getByTestId("tent-name")).toHaveAttribute("data-empty", "true");
 
-    // guests: the scene keeps count (two tables pushed together for 3-4)
+    // guests: the scene keeps count, one person per click
+    expect(await scene.locator("[data-person]").count()).toBe(2);
     await page.getByTestId("guests-plus").click();
     await page.getByTestId("guests-plus").click();
     await expect(page.getByTestId("guests-value")).toHaveText("4 guests");
-    await expect(scene).toHaveAttribute("data-guests", "4");
+    await expect(scene).toHaveAttribute("data-shown", "4");
     await expect.poll(() => seated(page)).toBe(4);
-    await expect(scene.locator("svg use[href*='sprite.svg#prop-long-table']")).toHaveCount(1);
-    // a table seats up to 8: the + stops there, a guest waits at the edge and the card offers a function
+    expect(await scene.locator("[data-person]").count()).toBe(4);
+    // guest-1 … guest-4, in order
+    expect(await scene.locator(".pscene-guest[data-on]").evaluateAll((els) => els.map((el) => el.getAttribute("data-layer")).sort())).toEqual(["guest-1", "guest-2", "guest-3", "guest-4"]);
+    // a table seats up to 8: the + stops there and the card offers a function
     for (let i = 0; i < 5; i++) await page.getByTestId("guests-plus").click();
     await expect(page.getByTestId("guests-value")).toHaveText("8 guests");
     await expect(page.getByTestId("suggest-function")).toContainText("Tables seat up to 8. Let’s make it a function.");
     await expect(page.getByTestId("suggest-switch")).toContainText("Switch to Function");
-    await expect(page.getByTestId("scene-waiting")).toHaveCount(1);
+    await expect.poll(() => seated(page)).toBe(8);
     for (let i = 0; i < 7; i++) await page.getByTestId("guests-minus").click();
     await expect(page.getByTestId("guests-value")).toHaveText("1 guest");
-    await expect(page.getByTestId("scene-waiting")).toHaveCount(0);
+    await expect.poll(() => seated(page)).toBe(1);
     await expect(page.getByTestId("guests-minus")).toBeDisabled();
 
     // day chips, then the time chips open by themselves
@@ -64,16 +64,9 @@ test.describe("book a table: Set your table", () => {
     await expect(page.getByTestId("token-time")).toHaveText("9:30am");
     await expect(page.getByTestId("picker-time")).toHaveCount(0);
 
-    // the name is written on the tent card as it is typed, with the day and time
+    // the scene's description follows the name, the day and the time
     await page.getByTestId("token-name").fill("Rima");
-    await expect(page.getByTestId("tent-name")).toHaveText("Rima");
-    await expect(page.getByTestId("tent-when")).toHaveText("Sat 28 Nov · 9:30am");
-    // the card stands on the table, inside the frame
-    const frame = (await scene.boundingBox())!;
-    const tent = (await page.getByTestId("tent-card").boundingBox())!;
-    expect(tent.x).toBeGreaterThanOrEqual(frame.x);
-    expect(tent.x + tent.width).toBeLessThanOrEqual(frame.x + frame.width + 1);
-    expect(tent.y + tent.height).toBeLessThanOrEqual(frame.y + frame.height);
+    await expect(scene).toHaveAttribute("aria-label", "A table for 1, reserved for Rima, Sat 28 Nov · 9:30am");
   });
 
   test("times already gone today are disabled, and so is today after the last seating", async ({ page }) => {
@@ -129,13 +122,13 @@ test.describe("book a table: Set your table", () => {
     await expect(page.getByTestId("booking-confirmation")).toHaveCount(0);
   });
 
-  test("Reserve this table flips the tent card, saves the request and offers a calendar file", async ({ page }) => {
+  test("Reserve this table: the guests lift together, the request is saved and a calendar file offered", async ({ page }) => {
     await open(page);
     await page.getByTestId("guests-plus").click();
     await page.getByTestId("guests-plus").click();
     await fillSentence(page);
     await page.getByLabel("Phone").fill("0412 345 678");
-    await expect(page.getByTestId("tent-card")).not.toHaveAttribute("data-flipped", "true");
+    await expect(page.getByTestId("table-scene")).not.toHaveAttribute("data-done", "true");
     await page.getByTestId("booking-submit").click();
 
     const confirmation = page.getByTestId("booking-confirmation");
@@ -144,12 +137,12 @@ test.describe("book a table: Set your table", () => {
     await expect(confirmation).toContainText("Request received, Rima");
     await expect(confirmation).toContainText("call you on 0412345678 to confirm");
     await expect(confirmation).toContainText("Demo only");
-    // the card turns to CONFIRMED
-    await expect(page.getByTestId("tent-card")).toHaveAttribute("data-flipped", "true");
-    await expect(page.getByTestId("tent-title")).toHaveText("CONFIRMED");
-    await expect(page.getByTestId("tent-name")).toHaveText("Rima Haddad");
-    await expect(page.getByTestId("tent-when")).toHaveText("Sat 28 Nov · 10:00am");
-    await expect(page.getByTestId("table-scene")).toHaveAttribute("data-guests", "4");
+    // the guests at the table lift 2px together
+    const scene = page.getByTestId("table-scene");
+    await expect(scene).toHaveAttribute("data-done", "true");
+    await expect(scene).toHaveAttribute("data-shown", "4");
+    await expect.poll(() => scene.locator(".pscene-guest[data-on]").first().evaluate((el) => getComputedStyle(el).translate)).toBe("0px -2px");
+    await expect(scene).toHaveAttribute("aria-label", "A table for 4, reserved for Rima Haddad, Sat 28 Nov · 10:00am");
 
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("lebon.bookings.v1") ?? "[]"));
     expect(saved).toHaveLength(1);
@@ -170,15 +163,19 @@ test.describe("book a table: Set your table", () => {
     await page.getByTestId("booking-change").click();
     await expect(page.getByTestId("token-name")).toHaveValue("Rima Haddad");
     await expect(page.getByTestId("token-date")).toHaveText("Sat 28 Nov");
-    await expect(page.getByTestId("tent-card")).not.toHaveAttribute("data-flipped", "true");
+    await expect(page.getByTestId("table-scene")).not.toHaveAttribute("data-done", "true");
   });
 
-  test("phones: the table sits above the form and the pickers open as bottom sheets", async ({ page }) => {
+  test("phones: the whole painted table (nothing cut at the sides, still alive) sits above the form and the pickers open as bottom sheets", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await open(page);
     const scene = (await page.getByTestId("table-scene").boundingBox())!;
     const form = (await page.getByTestId("booking-form").boundingBox())!;
     expect(scene.y + scene.height).toBeLessThanOrEqual(form.y);
+    expect(scene.width / scene.height).toBeCloseTo(2048 / 1365, 1);
+    expect(scene.width).toBeLessThanOrEqual(375);
+    expect(await page.locator(".pscene-stage").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("ps-drift");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
     await page.getByTestId("token-date").click();
     const panel = page.locator(".bk-tray-panel");
     await expect(panel).toBeVisible();
@@ -195,13 +192,15 @@ test.describe("book a table: Set your table", () => {
     await expect(page.locator(".bk-tray")).toHaveCount(0);
   });
 
-  test("reduced motion: the card is simply turned, nothing animates", async ({ page }) => {
+  test("reduced motion: the scene is still, nothing animates", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page);
+    const scene = page.getByTestId("table-scene");
+    for (const sel of [".pscene-stage", '[data-layer="pendant-1"] img', '[data-layer="guest-1"] img', ".pscene-light"]) expect(await scene.locator(sel).evaluate((el) => getComputedStyle(el).animationName), sel).toBe("none");
     await fillSentence(page);
     await page.getByLabel("Phone").fill("0412 345 678");
     await page.getByTestId("booking-submit").click();
-    await expect(page.getByTestId("tent-card")).toHaveAttribute("data-flipped", "true");
-    expect(await page.locator(".bs-card-text").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    await expect(page.getByTestId("table-scene")).toHaveAttribute("data-done", "true");
+    expect(await page.getByTestId("table-scene").locator(".pscene-guest[data-on]").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   });
 });

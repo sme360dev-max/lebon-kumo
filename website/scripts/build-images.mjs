@@ -51,6 +51,14 @@ async function graded(input, opts = {}) {
   return fromRaw(grade(await toRaw(input), opts));
 }
 
+/** Images whose pixels changed after they shipped get a new file name: /img is served immutable, so a
+ *  returning visitor never keeps the old one (round 16: the glass and the liquids re-cut to the glass's
+ *  measured walls). */
+const FILE_VERSION = Object.fromEntries(
+  ["hero-glass-front", "hero-liquid-iced-matcha", "hero-liquid-iced-latte", "hero-liquid-berry-bliss", "hero-liquid-peanut-butter-banana", "hero-liquid-minty-matcha", "hero-liquid-salted-caramel"].map((id) => [id, "r16"]),
+);
+const stem = (id) => (FILE_VERSION[id] ? `${id}-${FILE_VERSION[id]}` : id);
+
 /** Write one image at several widths in AVIF + WebP and record it. */
 async function emit(id, pipeline, meta, widths, { alpha = false } = {}) {
   const base = await pipeline.png().toBuffer();
@@ -58,12 +66,12 @@ async function emit(id, pipeline, meta, widths, { alpha = false } = {}) {
   const sizes = [...new Set(widths.map((w) => Math.min(w, width)))].sort((a, b) => a - b);
   for (const w of sizes) {
     const resized = sharp(base).resize({ width: w, kernel: "lanczos3" });
-    await resized.clone().avif({ quality: alpha ? 60 : 56, effort: 4 }).toFile(path.join(outDir, `${id}-${w}.avif`));
-    await resized.clone().webp({ quality: alpha ? 86 : 82, alphaQuality: 92, effort: 4 }).toFile(path.join(outDir, `${id}-${w}.webp`));
+    await resized.clone().avif({ quality: alpha ? 60 : 56, effort: 4 }).toFile(path.join(outDir, `${stem(id)}-${w}.avif`));
+    await resized.clone().webp({ quality: alpha ? 86 : 82, alphaQuality: 92, effort: 4 }).toFile(path.join(outDir, `${stem(id)}-${w}.webp`));
   }
   const largest = sizes.at(-1);
   manifest[id] = {
-    file: `/img/${id}`,
+    file: `/img/${stem(id)}`,
     widths: sizes,
     width: largest,
     height: Math.round((height / width) * largest),

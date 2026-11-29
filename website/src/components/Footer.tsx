@@ -17,10 +17,11 @@ const explore = [
 const Arrow = () => <IconArrowRight size={18} />;
 
 /**
- * The footer: a closing line + book, then the logo as the focal point of the
- * left column with "Everything's good here." and the address, the explore
- * links, the visit details, a slim bar, the demo note, and a full-width
- * illustration of the shopfront at the very bottom.
+ * The footer, one light-blue band top to bottom: a closing line + book, then the
+ * logo as the focal point of the left column with "Everything's good here." and
+ * the address, the explore links and the visit details; then the shopfront
+ * illustration as a short full-width band; then the copyright row and, at the
+ * very bottom, the demo note.
  */
 export function Footer() {
   return (
@@ -106,7 +107,10 @@ export function Footer() {
             )}
           </section>
         </div>
-
+      </DrawOnEnter>
+      {/* the shopfront: a short band, full width */}
+      <FooterStorefront />
+      <div className="lfooter-inner lfooter-inner--bar">
         <div className="lfooter-bar">
           <p className="shrink-0">&copy; 2026 Le Bon Coffee House &amp; Bar</p>
           <ul aria-label="Policies (pages coming soon)">
@@ -117,15 +121,13 @@ export function Footer() {
             Back to top <IconArrowUp size={16} />
           </a>
         </div>
-      </DrawOnEnter>
+      </div>
       <p className="lfooter-demo">
         {live
           ? "Pickup orders are paid in store. Table bookings and quotes are confirmed by phone."
           : "Demo website: the cart, bookings, accounts and the Passport run in your browser only; menu prices are Uber Eats prices."}{" "}
         {business.barNote}
       </p>
-      {/* the shopfront as a flat illustration, full width */}
-      <FooterStorefront />
     </footer>
   );
 }

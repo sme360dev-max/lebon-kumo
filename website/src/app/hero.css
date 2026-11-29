@@ -1,6 +1,6 @@
 /* ───────────────────────── Kumo hero ─────────────────────────
    ONE studio photo fills the card (cover). The glass occluder, the liquid
-   canvas and the label are positioned in % of that photo, so they sit exactly
+   canvas are positioned in % of that photo, so they sit exactly
    on the glass at every size. Tiles live in card space and pass behind the
    glass. Sizes are container units of the card. */
 
@@ -64,62 +64,17 @@
   height: 100%;
 }
 
-/* the liquid of the current drink, drawn over the glass's own liquid */
-.hero-liquid {
+/* the liquid of the current drink, drawn over the glass's own liquid, inside the glass's silhouette */
+.hero-liquid-clip {
   position: absolute;
   z-index: 4;
   pointer-events: none;
+  -webkit-mask: var(--glass-mask) 0 0 / 100% 100% no-repeat;
+  mask: var(--glass-mask) 0 0 / 100% 100% no-repeat;
 }
-
-/* the drink name and its price, centred on the glass body */
-.hero-label-anchor {
+.hero-liquid {
   position: absolute;
-  z-index: 5;
-  width: 0;
-  height: 0;
-}
-.hero-label {
-  position: absolute;
-  left: 0;
-  top: 0;
-  translate: -50% -50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2rem;
-  white-space: nowrap;
-  color: var(--color-ink);
-  isolation: isolate;
-}
-/* a soft halo behind the label, sized per drink (scripts/label-contrast.mjs) so the
-   text keeps WCAG AA on that drink's liquid: pale behind ink text, navy behind light text */
-.hero-label::before {
-  content: "";
-  position: absolute;
-  inset: -28px -44px;
-  z-index: -1;
-  border-radius: 999px;
-  background: radial-gradient(closest-side, rgb(244 241 234 / var(--halo, 0.3)) 62%, transparent);
-  filter: blur(4px);
-}
-.hero-label[data-tone="light"] {
-  color: #fff;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
-}
-.hero-label[data-tone="light"]::before {
-  background: radial-gradient(closest-side, rgb(20 39 58 / var(--halo, 0.3)) 62%, transparent);
-}
-.hero-label-name {
-  font-family: var(--font-display);
-  font-variation-settings: "SOFT" 100, "opsz" 48;
-  font-weight: 640;
-  font-size: clamp(1.1rem, 3.1cqh, 1.7rem);
-  letter-spacing: -0.015em;
-}
-.hero-label-price {
-  font-size: clamp(0.72rem, 1.6cqh, 0.88rem);
-  font-weight: 600;
-  opacity: 0.92;
+  pointer-events: none;
 }
 
 /* ── tiles: cream squares with a cut-out ingredient, drifting along the arc ── */
@@ -226,6 +181,15 @@
   letter-spacing: 0.12em;
   white-space: nowrap;
   color: rgb(169 204 227 / 0.24);
+}
+/* the face emblem, immediately left of "LE": as tall as the capitals, sitting on the baseline, in the
+   wordmark's own colour (a mask filled with currentColor), so emblem and letters read as one lockup */
+.hero-brand-logo {
+  display: inline-block;
+  vertical-align: baseline;
+  height: calc(var(--cap, 0.7) * 1em);
+  width: auto;
+  margin-right: 0.16em;
 }
 .hero-brand-le {
   /* ends just left of the glass (the trailing letter-spacing is taken back) */
@@ -400,7 +364,9 @@
     /* phones: the scene sits high. The wordmark starts 24px under the header and the glass follows it
        directly; the glass is as tall as the room down to the headline allows (it shrinks on short screens),
        so the two-line headline always sits under its base, above the nav pill */
-    --brand-top: calc(72px + 24px);
+    /* the emblem sits above the wordmark (60% of the cap height), 24px under the header */
+    --logo-h: calc(var(--brand-size) * var(--cap, 0.7) * 0.6);
+    --brand-top: calc(72px + 24px + var(--logo-h));
     --title-block: calc(var(--title-size) * 2.1);
     --glass-top: calc(var(--brand-top) + var(--brand-size) * 0.45);
     --glass-bottom: calc(100cqh - var(--nav-reserve) - var(--title-block) - 16px);
@@ -434,12 +400,7 @@
     inset: auto 0 var(--nav-reserve) 0;
     padding-inline: 5cqw;
   }
-  /* the drink's name sits a little higher on the glass, well clear of the headline */
-  .hero-label-anchor {
-    /* the anchor moves, not the label: GSAP owns the label's transform */
-    margin-top: -6cqh;
-  }
-  /* phones: the logo already says it, and the line would cross the label on the glass */
+  /* phones: the logo already says it */
   .hero-kicker {
     display: none;
   }
@@ -462,6 +423,14 @@
   }
   .hero-brand-word {
     position: static;
+  }
+  .hero-brand-logo {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    height: var(--logo-h);
+    margin: 0;
+    translate: -50% 0;
   }
   /* phones: always "Everything's / good here." */
   .hero-title-text {

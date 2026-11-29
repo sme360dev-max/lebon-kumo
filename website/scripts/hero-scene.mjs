@@ -73,17 +73,73 @@ function liquidMask(f = 5) {
   return m;
 }
 
-/** Glass silhouette (0–1) for the occluder: walls, rim, foot and straw. */
-function glassMask() {
+/**
+ * The glass's real outline, measured on the photo: on every row where the dark backdrop shows beside the
+ * glass, the first backdrop pixel left and right of the walls; a straight line is fitted through those
+ * edges (the walls taper evenly) and carried down through the ice, where there is no backdrop to measure.
+ * Returns the wall line at any row: { left(y), right(y) }, both on the glass (1px in from the backdrop).
+ */
+function glassWalls(base) {
+  const { glass: G, rim: R } = GEOMETRY;
+  const lum = (x, y) => {
+    const i = (y * W + x) * 3;
+    return base[i] * 0.3 + base[i + 1] * 0.59 + base[i + 2] * 0.11;
+  };
+  const lefts = [];
+  const rights = [];
+  for (let y = R.cy + 10; y < G.bottom; y += 2) {
+    for (let x = G.left + 40; x > G.left - 40; x--) {
+      if (lum(x, y) < 75 && lum(x - 3, y) < 75 && lum(x + 4, y) > 95) {
+        lefts.push([y, x + 1]);
+        break;
+      }
+    }
+    for (let x = G.right - 40; x < G.right + 40; x++) {
+      if (lum(x, y) < 75 && lum(x + 3, y) < 75 && lum(x - 4, y) > 95) {
+        rights.push([y, x - 1]);
+        break;
+      }
+    }
+  }
+  /** a least-squares line x = a + b·y, refitted once without the worst 20% */
+  const fit = (pts) => {
+    const solve = (p) => {
+      const n = p.length;
+      const my = p.reduce((s, [y]) => s + y, 0) / n;
+      const mx = p.reduce((s, [, x]) => s + x, 0) / n;
+      const b = p.reduce((s, [y, x]) => s + (y - my) * (x - mx), 0) / p.reduce((s, [y]) => s + (y - my) ** 2, 0);
+      return { a: mx - b * my, b };
+    };
+    if (pts.length < 20) throw new Error(`glass walls: only ${pts.length} edge rows found`);
+    const first = solve(pts);
+    const err = pts.map(([y, x]) => Math.abs(first.a + first.b * y - x));
+    const cut = [...err].sort((p, q) => p - q)[Math.floor(err.length * 0.8)];
+    return solve(pts.filter((_, i) => err[i] <= cut));
+  };
+  const l = fit(lefts);
+  const r = fit(rights);
+  return { left: (y) => l.a + l.b * y + 1, right: (y) => r.a + r.b * y - 1, rows: { left: lefts.length, right: rights.length } };
+}
+
+/** Glass silhouette (0–1) for the occluder: the measured walls and rim, the foot and the straw, with a
+ *  1px feather and no backdrop pixel inside it. */
+function glassMask(walls) {
   const { glass: G, rim: R } = GEOMETRY;
   const m = new Float32Array(W * H);
+  const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  // the rim: an ellipse as wide as the walls at the rim's own height
+  const rl = walls.left(R.cy);
+  const rr = walls.right(R.cy);
+  const rcx = (rl + rr) / 2;
+  const rrx = (rr - rl) / 2;
   for (let y = 90; y <= G.bottom; y++) {
-    for (let x = G.left - 4; x <= G.right + 4; x++) {
+    for (let x = G.left - 6; x <= G.right + 6; x++) {
       let v = 0;
-      const taper = y >= R.cy ? ((y - R.cy) / (G.bottom - R.cy)) * 9 : 0;
-      if (y >= R.cy && x >= G.left + taper && x <= G.right - taper) v = 1;
-      const ex = (x - R.cx) / (R.rx + 2), ey = (y - R.cy) / (R.ry + 2);
-      if (ex * ex + ey * ey <= 1) v = 1;
+      if (y >= R.cy) v = clamp(x - walls.left(y) + 0.5) * clamp(walls.right(y) - x + 0.5) * clamp(G.bottom - y + 0.5);
+      const ex = (x - rcx) / rrx;
+      const ey = (y - R.cy) / R.ry;
+      const d = Math.sqrt(ex * ex + ey * ey);
+      if (y < R.cy) v = Math.max(v, clamp((1 - d) * rrx + 0.5));
       if (inPoly(x, y, GEOMETRY.straw)) v = 1;
       m[y * W + x] = v;
     }
@@ -130,8 +186,19 @@ function align(b, v) {
 export async function buildHeroScene() {
   await mkdir(out(), { recursive: true });
   const base = await rgb(src("hero-base.png"));
+  const walls = glassWalls(base);
+  const glass = glassMask(walls);
+  // the liquid never reaches past the glass's own walls (2px in), so no patch can tint the backdrop
   const mask = liquidMask();
-  const glass = glassMask();
+  for (let i = 0; i < W * H; i++) {
+    if (!mask[i]) continue;
+    const y = Math.floor(i / W);
+    const x = i - y * W;
+    if (y < GEOMETRY.rim.cy) continue;
+    const inside = Math.min(1, Math.max(0, x - walls.left(y) - 1)) * Math.min(1, Math.max(0, walls.right(y) - x - 1));
+    mask[i] *= inside;
+  }
+  console.log(`  glass walls measured on ${walls.rows.left} / ${walls.rows.right} rows`);
   const { liquid: L, glass: G } = GEOMETRY;
   const pad = 4;
   const box = { left: L.left - pad, top: L.top - pad, width: L.right - L.left + pad * 2, height: L.bottom - L.top + pad * 2 };

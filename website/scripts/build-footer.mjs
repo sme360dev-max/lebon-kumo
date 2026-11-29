@@ -1,48 +1,61 @@
 /**
  * The footer illustration:  node scripts/build-footer.mjs
  *
- * Source: _reference/footer-2d/footer-final.png (1672x941), the client-approved illustration of Le
- * Bon's shopfront, supplied with its real lettering and logo already drawn in (the wall sign, the
- * "Le Bon • Coffee House & Bar •" fascia, the umbrellas). Nothing is overlaid, masked, mirrored or
- * extended: the site only crops it.
- *   footer-final-wide   desktop: rows 120-860 at full width (~2.26:1), the wall logo, the fascia and
- *                       the whole shopfront kept (only sky and ground are cropped)
- *   footer-final-phone  phones: a 4:3 crop on the wall logo, the fascia and the door (1080 wide, so
- *                       the fascia's capitals render >= 11px tall at 360)
- * AVIF + WebP at display sizes, never wider than the source (the page never upscales it more than
- * 1.15x: above that it is capped and centred on the footer's light blue, `SKY`).
+ * Sources (_reference/footer-2d/):
+ *   footer-final-v2.png  (1536x1024) the client-supplied illustration of Le Bon's shopfront, with its real
+ *                        lettering and logo drawn in (the wall sign, the fascia, the umbrellas).
+ *   footer-2x1.png       (2048x1024) the same painting widened to 2:1 by Codex with a content-aware stretch
+ *                        (logged in scripts/ai-manifest.json): nothing new is painted, every pixel comes from the
+ *                        original; only the plain wall, the sky, the fence panels and the paving were widened,
+ *                        the shop, the sign, the umbrellas, the tree and the roof are untouched in shape.
+ *   footer-colors.json   the flat colours the band continues the scene with on either side (sky, paving, kerb,
+ *                        road) and the heights of their lines at the picture's left and right edges.
+ * Outputs: public/img/footer/ (AVIF + WebP, never wider than their source) and content/footer-colors.json
+ *   footer-2x1    768px and up: the 2:1 painting, at 1024, 1536 and 2048 wide
+ *   footer-phone  phones: the original 3:2 painting, whole, at 480, 768 and 1080 wide
  */
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SRC = path.join(root, "_reference", "footer-2d", "footer-final.png");
+const DIR = path.join(root, "_reference", "footer-2d");
+const OUT = path.join(root, "public", "img", "footer");
 const ALT = "Illustration of Le Bon Coffee House & Bar's shopfront in Dernancourt";
-const NOTE = "Client-supplied illustration (footer-final.png), lettering and logo drawn in by the client; cropped only";
 
 export const FOOTER = [
-  { id: "footer-final-wide", crop: { left: 0, top: 120, width: 1672, height: 740 }, widths: [800, 1200, 1672] },
-  { id: "footer-final-phone", crop: { left: 290, top: 100, width: 1080, height: 810 }, widths: [390, 780, 1080] },
+  {
+    id: "footer-2x1",
+    src: "footer-2x1.png",
+    widths: [1024, 1536, 2048],
+    note: "The client's illustration (footer-final-v2.png) widened to 2:1 by a content-aware stretch of its plain areas only (Codex; nothing painted in; logged in scripts/ai-manifest.json)",
+  },
+  { id: "footer-phone", src: "footer-final-v2.png", widths: [480, 768, 1080], note: "Client-supplied illustration (footer-final-v2.png), lettering and logo drawn in by the client; whole, not cropped" },
 ];
 
 export async function buildFooter(manifest) {
   for (const old of Object.keys(manifest)) if (old.startsWith("footer-")) delete manifest[old];
-  for (const { id, crop, widths } of FOOTER) {
-    const art = await sharp(SRC).extract(crop).removeAlpha().png().toBuffer();
+  await rm(OUT, { recursive: true, force: true });
+  await mkdir(OUT, { recursive: true });
+  for (const { id, src, widths, note } of FOOTER) {
+    const file = path.join(DIR, src);
+    const { width, height } = await sharp(file).metadata();
     for (const w of widths) {
-      const r = sharp(art).resize({ width: w, kernel: "lanczos3" });
-      await r.clone().avif({ quality: 60, effort: 6 }).toFile(path.join(root, "public", "img", `${id}-${w}.avif`));
-      await r.clone().webp({ quality: 82, effort: 5 }).toFile(path.join(root, "public", "img", `${id}-${w}.webp`));
+      if (w > width) throw new Error(`${id}: ${w} is wider than its source (${width})`);
+      const r = sharp(file).removeAlpha().resize({ width: w, kernel: "lanczos3" });
+      await r.clone().avif({ quality: 60, effort: 6 }).toFile(path.join(OUT, `${id}-${w}.avif`));
+      await r.clone().webp({ quality: 82, effort: 5 }).toFile(path.join(OUT, `${id}-${w}.webp`));
     }
     const top = widths.at(-1);
-    manifest[id] = { file: `/img/${id}`, widths, width: top, height: Math.round((top * crop.height) / crop.width), alt: ALT, source: "client", demo: true, note: NOTE };
-    process.stdout.write(`  ${id}  ${crop.width}x${crop.height}\n`);
+    manifest[id] = { file: `/img/footer/${id}`, widths, width: top, height: Math.round((top * height) / width), alt: ALT, source: "client", demo: true, note };
+    process.stdout.write(`  ${id}  ${width}x${height}  ${widths.join("/")}\n`);
   }
-  // the light blue the capped desktop picture is centred on: the sky at the picture's top right
-  const { data } = await sharp(SRC).extract({ left: 1560, top: 40, width: 100, height: 40 }).removeAlpha().resize(1, 1).raw().toBuffer({ resolveWithObject: true });
-  process.stdout.write(`  sky #${[...data].map((v) => v.toString(16).padStart(2, "0")).join("")}\n`);
+  // the band's side colours, for components/FooterStorefront.tsx
+  const colors = JSON.parse(await readFile(path.join(DIR, "footer-colors.json"), "utf8"));
+  // measured on footer-2x1.png's right edge: the paving starts under the fence's light base, at row 837 (not 848)
+  colors.pavingTopY.right = Number((837 / 1024).toFixed(4));
+  await writeFile(path.join(root, "src", "data", "footer-colors.json"), JSON.stringify(colors, null, 2) + "\n");
   return manifest;
 }
 
