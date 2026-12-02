@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: lebon-api
+    name: lebon-kumo
     runtime: python
     plan: free
     rootDir: backend

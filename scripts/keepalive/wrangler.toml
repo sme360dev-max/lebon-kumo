@@ -8,4 +8,4 @@ crons = ["*/5 * * * *"]
 
 [vars]
 # the Render service's address (change it if Render gives the service another name)
-BACKEND_URL = "https://lebon-api.onrender.com"
+BACKEND_URL = "https://lebon-kumo.onrender.com"

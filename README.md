@@ -95,12 +95,12 @@ Dùng lại project Supabase của `lumi-lane-version2` (dự án đã dừng). 
 Tất cả biến môi trường nằm trong `backend/.env.prod` (không lên git): Supabase, Brevo, secret key, tài khoản admin.
 
 1. Render → New → **Blueprint** → chọn repo này (Render đọc `backend/render.yaml`, `rootDir: backend`).
-2. Vào service `lebon-api` → **Environment** → **Add from .env** → dán toàn bộ nội dung `backend/.env.prod` → **Save**.
-3. Nếu Render đặt tên khác `lebon-api.onrender.com`, sửa `PUBLIC_BACKEND_URL`, `DJANGO_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` cho đúng.
+2. Vào service `lebon-kumo` → **Environment** → **Add from .env** → dán toàn bộ nội dung `backend/.env.prod` → **Save**.
+3. Nếu Render đặt tên khác `lebon-kumo.onrender.com`, sửa `PUBLIC_BACKEND_URL`, `DJANGO_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` cho đúng.
 
 Build command tự chạy `collectstatic`, `migrate` (tạo bảng + nạp 91 món) và `bootstrap` (vai trò **Café staff**). Không có tài khoản nào được tạo từ biến môi trường: admin được tạo bằng tay, một lần, và deploy không bao giờ đụng tới.
 
-Admin: `https://lebon-api.onrender.com/admin/`. Tài khoản admin trên Supabase đã được tạo sẵn. Thêm admin hoặc đổi mật khẩu từ máy mình (chạy trên database thật):
+Admin: `https://lebon-kumo.onrender.com/admin/`. Tài khoản admin trên Supabase đã được tạo sẵn. Thêm admin hoặc đổi mật khẩu từ máy mình (chạy trên database thật):
 
 ```powershell
 make superuser env=prod
@@ -116,7 +116,7 @@ Chạy lệnh Django trên database thật từ máy mình: `make migrate env=pr
 
 ### 3. Giữ backend luôn thức — Cloudflare Worker (ping 5 phút một lần)
 
-Render free ngủ sau ~15 phút không có request. `scripts/keepalive/` là một Cloudflare Worker gọi `https://lebon-api.onrender.com/health/` mỗi 5 phút (cron `*/5 * * * *`); `/health/` có truy vấn database nên Supabase cũng không bị tạm dừng.
+Render free ngủ sau ~15 phút không có request. `scripts/keepalive/` là một Cloudflare Worker gọi `https://lebon-kumo.onrender.com/health/` mỗi 5 phút (cron `*/5 * * * *`); `/health/` có truy vấn database nên Supabase cũng không bị tạm dừng.
 
 ```powershell
 cd scripts/keepalive
@@ -132,6 +132,8 @@ Cloudflare → Workers & Pages → Create → Pages → kết nối repo GitHub:
 
 | Thiết lập | Giá trị |
 | --- | --- |
+| Project name | `lebon-kumo` → https://lebon-kumo.pages.dev |
+| Production branch | `main` |
 | Framework preset | Next.js (Static HTML Export) |
 | Root directory | `website` |
 | Build command | `npm run build` |
@@ -142,8 +144,16 @@ Biến môi trường (Production):
 | Biến | Giá trị |
 | --- | --- |
 | `NODE_VERSION` | `22` |
-| `NEXT_PUBLIC_API_BASE_URL` | `https://lebon-api.onrender.com` |
-| `NEXT_PUBLIC_SITE_URL` | địa chỉ thật, ví dụ `https://lebon.pages.dev` hoặc tên miền riêng (để trống thì site ẩn khỏi Google) |
+| `NEXT_PUBLIC_API_BASE_URL` | `https://lebon-kumo.onrender.com` |
+| `NEXT_PUBLIC_SITE_URL` | `https://lebon-kumo.pages.dev` (hoặc tên miền riêng khi có; để trống thì site ẩn khỏi Google) |
+
+Không nối GitHub được (tài khoản công ty)? Build trên máy rồi upload thẳng:
+
+```powershell
+cd website
+$env:NEXT_PUBLIC_API_BASE_URL="https://lebon-kumo.onrender.com"; $env:NEXT_PUBLIC_SITE_URL="https://lebon-kumo.pages.dev"; npm run build
+npx wrangler pages deploy out --project-name lebon-kumo
+```
 
 `website/public/_headers` đặt cache dài hạn cho ảnh và file `_next`. Trang 404 là `out/404.html` (Cloudflare tự dùng); lỗi khi chạy trong trình duyệt hiện trang "That didn't work" (`src/app/error.tsx`, `src/app/global-error.tsx`). `CORS_ALLOWED_ORIGINS=*` trong `.env.prod` nên domain nào của Pages cũng gọi được API.
 
