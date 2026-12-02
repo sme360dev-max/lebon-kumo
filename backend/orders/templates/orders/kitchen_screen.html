@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="csrf-token" content="{{ csrf_token }}">
+<title>Kitchen · {{ site_header }}</title>
+<style>
+  :root {
+    --bg: #141414; --panel: #1f1f1f; --line: #333; --text: #f4f4f2; --muted: #a3a3a0;
+    --new: #f5b941; --preparing: #6cb6ff; --ready: #5fd08a; --stop: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
+  button { font: inherit; cursor: pointer; }
+  a { color: inherit; }
+
+  header {
+    position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+    padding: 12px 20px; background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+  header h1 span { color: var(--muted); font-weight: 400; }
+  .clock { font-variant-numeric: tabular-nums; font-size: 20px; color: var(--muted); }
+  .spacer { flex: 1; }
+  .switch { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+  .switch .dot { width: 12px; height: 12px; border-radius: 50%; background: #555; }
+  .switch[aria-pressed="true"] { border-color: var(--ready); }
+  .switch[aria-pressed="true"] .dot { background: var(--ready); box-shadow: 0 0 0 4px rgba(95,208,138,.2); }
+  .back { color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--text); }
+
+  .banner { margin: 16px 20px 0; padding: 12px 16px; border-radius: 10px; background: #3a1f1f; border: 1px solid var(--stop); }
+  .banner[hidden] { display: none; }
+  .summary { margin: 14px 20px 0; color: var(--muted); }
+
+  main { display: grid; gap: 16px; padding: 16px 20px 40px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 80px 20px; font-size: 20px; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-top: 6px solid var(--muted); border-radius: 12px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .card.is-new { border-top-color: var(--new); }
+  .card.is-preparing { border-top-color: var(--preparing); }
+  .card.is-ready { border-top-color: var(--ready); }
+  .card.is-fresh { animation: flash 1.2s ease-out 3; }
+  @keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(245,185,65,.9); } 100% { box-shadow: 0 0 0 14px rgba(245,185,65,0); } }
+  @media (prefers-reduced-motion: reduce) { .card.is-fresh { animation: none; outline: 3px solid var(--new); } }
+
+  .card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .number { font-size: 28px; font-weight: 800; }
+  .when { text-align: right; }
+  .when b { display: block; font-size: 24px; line-height: 1.1; }
+  .when span { color: var(--muted); font-size: 14px; }
+  .who { color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 13px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); }
+  .chip.is-new { color: var(--new); border-color: var(--new); }
+  .chip.is-preparing { color: var(--preparing); border-color: var(--preparing); }
+  .chip.is-ready { color: var(--ready); border-color: var(--ready); }
+  .chip.is-unprinted { color: var(--stop); border-color: var(--stop); }
+
+  ul.lines { list-style: none; margin: 0; padding: 10px 0; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
+  ul.lines li { display: flex; gap: 10px; font-size: 19px; font-weight: 600; padding: 3px 0; }
+  ul.lines .qty { min-width: 34px; color: var(--new); }
+  ul.lines small { display: block; font-size: 15px; font-weight: 400; color: var(--muted); }
+  .notes { background: #2b2618; border-left: 4px solid var(--new); padding: 8px 10px; border-radius: 6px; white-space: pre-wrap; word-break: break-word; }
+
+  .actions { display: flex; gap: 8px; margin-top: 2px; }
+  .actions button { flex: 1; padding: 12px 10px; border-radius: 10px; border: 1px solid var(--line); background: #2a2a2a; color: var(--text); font-weight: 600; }
+  .actions button:hover { background: #333; }
+  .actions button.is-go { background: var(--text); color: #111; border-color: var(--text); }
+  .actions button:disabled { opacity: .5; cursor: default; }
+
+  .start { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(10,10,10,.92); }
+  .start[hidden] { display: none; }
+  .start div { max-width: 460px; text-align: center; padding: 24px; }
+  .start h2 { margin: 0 0 8px; font-size: 26px; }
+  .start p { color: var(--muted); margin: 0 0 20px; }
+  .start button { padding: 16px 28px; border-radius: 12px; border: 0; background: var(--text); color: #111; font-size: 18px; font-weight: 700; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #2a2a2a; border: 1px solid var(--line); padding: 10px 16px; border-radius: 10px; z-index: 4; }
+  .toast[hidden] { display: none; }
+  .print-frame { position: fixed; left: -10000px; top: 0; width: 80mm; height: 200mm; border: 0; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>{{ site_header }} <span>· Kitchen</span></h1>
+    <div class="clock" id="clock" aria-live="off"></div>
+    <div class="spacer"></div>
+    <button type="button" class="switch" id="print-switch" aria-pressed="false">
+      <span class="dot" aria-hidden="true"></span><span id="print-switch-label">Ticket printing is off on this device</span>
+    </button>
+    <a class="back" href="{{ list_url }}">Pickup orders ›</a>
+  </header>
+
+  <div class="banner" id="banner" role="alert" hidden></div>
+  <p class="summary" id="summary" aria-live="polite"></p>
+  <main id="board" aria-live="polite"><p class="empty">Loading orders…</p></main>
+
+  <div class="start" id="start">
+    <div>
+      <h2>Kitchen screen</h2>
+      <p>New website orders show up here and chime. Turn on <b>ticket printing</b> on the one computer that has the kitchen printer, and each new order prints once.</p>
+      <button type="button" id="start-button">Start</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  var FEED = "{{ feed_url|escapejs }}";
+  var PRINT = "{{ print_url|escapejs }}";
+  var TICKET = "{{ ticket_url|escapejs }}";
+  var STATUS = "{{ status_url|escapejs }}";
+  var POLL_MS = {{ poll_seconds }} * 1000;
+  var TIME_ZONE = "{{ time_zone|escapejs }}";  // the venue's clock, whatever the device is set to
+  var STORE = "kitchen-print:" + location.host;
+  var csrf = document.querySelector('meta[name="csrf-token"]').content;
+
+  var board = document.getElementById("board");
+  var summary = document.getElementById("summary");
+  var banner = document.getElementById("banner");
+  var toast = document.getElementById("toast");
+  var printSwitch = document.getElementById("print-switch");
+  var printLabel = document.getElementById("print-switch-label");
+
+  var known = null;           // order ids seen on the last refresh; null until the first one
+  var fresh = {};             // id -> time it arrived, to flash new cards for a while
+  var tried = {};             // ids this screen already tried to auto-print
+  var queue = [];
+  var printingNow = false;
+  var audio = null;
+  var wakeLock = null;
+
+  function url(template, id) { return template.replace("/0/", "/" + id + "/"); }
+  function printingOn() { try { return localStorage.getItem(STORE) === "on"; } catch (e) { return false; } }
+
+  function showPrinting() {
+    var on = printingOn();
+    printSwitch.setAttribute("aria-pressed", on ? "true" : "false");
+    printLabel.textContent = on ? "This device prints tickets" : "Ticket printing is off on this device";
+  }
+
+  printSwitch.addEventListener("click", function () {
+    var on = !printingOn();
+    try { localStorage.setItem(STORE, on ? "on" : "off"); } catch (e) {}
+    showPrinting();
+    say(on ? "New orders will print on this device." : "This device will not print tickets.");
+    if (on) refresh();
+  });
+
+  function say(text) {
+    toast.textContent = text;
+    toast.hidden = false;
+    clearTimeout(say.timer);
+    say.timer = setTimeout(function () { toast.hidden = true; }, 3500);
+  }
+
+  function chime() {
+    if (!audio) return;
+    try {
+      var now = audio.currentTime;
+      [880, 1175, 1568].forEach(function (freq, i) {
+        var osc = audio.createOscillator(), gain = audio.createGain();
+        osc.type = "sine"; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, now + i * 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.35, now + i * 0.18 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.18 + 0.5);
+        osc.connect(gain).connect(audio.destination);
+        osc.start(now + i * 0.18); osc.stop(now + i * 0.18 + 0.55);
+      });
+    } catch (e) {}
+  }
+
+  function keepAwake() {
+    if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+    navigator.wakeLock.request("screen").then(function (lock) { wakeLock = lock; }).catch(function () {});
+  }
+  document.addEventListener("visibilitychange", function () { if (!wakeLock || wakeLock.released) keepAwake(); });
+
+  document.getElementById("start-button").addEventListener("click", function () {
+    try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; }
+    keepAwake();
+    document.getElementById("start").hidden = true;
+    refresh();
+  });
+
+  function post(target, data) {
+    var body = new URLSearchParams(data || {});
+    return fetch(target, {
+      method: "POST", credentials: "same-origin", body: body,
+      headers: { "X-CSRFToken": csrf, "Accept": "application/json" }
+    }).then(function (res) {
+      if (!res.ok && res.status !== 409) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
+  }
+
+  // Print one ticket from a hidden frame; with Chrome's --kiosk-printing no dialog opens.
+  function printFrame(src) {
+    return new Promise(function (resolve) {
+      var frame = document.createElement("iframe");
+      frame.className = "print-frame";
+      frame.setAttribute("aria-hidden", "true");
+      frame.tabIndex = -1;
+      frame.onload = function () {
+        try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) {}
+        setTimeout(resolve, 1500);
+        setTimeout(function () { frame.remove(); }, 60000);
+      };
+      frame.src = src;
+      document.body.appendChild(frame);
+    });
+  }
+
+  function runQueue() {
+    if (printingNow || !queue.length) return;
+    printingNow = true;
+    var job = queue.shift();
+    job().catch(function () {
+      say("A ticket did not print. Use Print on its card.");
+    }).then(function () {
+      printingNow = false;
+      runQueue();
+    });
+  }
+
+  function autoPrint(order) {
+    tried[order.id] = true;
+    queue.push(function () {
+      return post(url(PRINT, order.id), { auto: "1" }).then(function (answer) {
+        if (!answer.print) return;  // another screen printed it
+        return printFrame(url(TICKET, order.id));
+      }).catch(function (err) {
+        delete tried[order.id];  // try again on the next refresh
+        throw err;
+      });
+    });
+    runQueue();
+  }
+
+  function printAgain(id, button) {
+    button.disabled = true;
+    queue.push(function () {
+      return post(url(PRINT, id)).then(function (answer) {
+        return printFrame(url(TICKET, id) + (answer.copy ? "?copy=1" : ""));
+      }).then(function () { refresh(); });
+    });
+    runQueue();
+    setTimeout(function () { button.disabled = false; }, 2500);
+  }
+
+  function nextStep(id, status, button) {
+    button.disabled = true;
+    post(url(STATUS, id), { status: status }).then(function (answer) {
+      if (!answer.ok) say(answer.error || "That did not work.");
+      refresh();
+    }).catch(function () {
+      button.disabled = false;
+      say("That did not save. Check the connection and try again.");
+    });
+  }
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function card(order) {
+    var root = el("article", "card is-" + order.status + (fresh[order.id] ? " is-fresh" : ""));
+    root.setAttribute("aria-label", "Order " + order.number);
+
+    var top = el("div", "card-top");
+    top.appendChild(el("div", "number", order.number));
+    var when = el("div", "when");
+    when.appendChild(el("b", null, order.pickupTime || "ASAP"));
+    when.appendChild(el("span", null, order.pickupTime ? order.pickupDay : "Placed " + order.placed));
+    top.appendChild(when);
+    root.appendChild(top);
+
+    root.appendChild(el("div", "who", order.name + (order.phone ? " · " + order.phone : "")));
+
+    var chips = el("div", "chips");
+    chips.appendChild(el("span", "chip is-" + order.status, order.statusLabel));
+    if (!order.printed) chips.appendChild(el("span", "chip is-unprinted", "Ticket not printed"));
+    root.appendChild(chips);
+
+    var lines = el("ul", "lines");
+    order.lines.forEach(function (line) {
+      var li = el("li");
+      li.appendChild(el("span", "qty", line.qty + "×"));
+      var name = el("span", null, line.name);
+      if (line.option) name.appendChild(el("small", null, line.option));
+      li.appendChild(name);
+      lines.appendChild(li);
+    });
+    root.appendChild(lines);
+
+    if (order.notes) root.appendChild(el("div", "notes", order.notes));
+
+    var actions = el("div", "actions");
+    var printButton = el("button", null, order.printed ? "Print again" : "Print");
+    printButton.type = "button";
+    printButton.addEventListener("click", function () { printAgain(order.id, printButton); });
+    actions.appendChild(printButton);
+    if (order.next) {
+      var go = el("button", "is-go", order.next.label);
+      go.type = "button";
+      go.addEventListener("click", function () { nextStep(order.id, order.next.status, go); });
+      actions.appendChild(go);
+    }
+    root.appendChild(actions);
+    return root;
+  }
+
+  function render(data) {
+    board.replaceChildren();
+    if (!data.orders.length) board.appendChild(el("p", "empty", "No open orders right now."));
+    data.orders.forEach(function (order) { board.appendChild(card(order)); });
+    var parts = [data.orders.length + (data.orders.length === 1 ? " open order" : " open orders")];
+    if (data.later) parts.push(data.later + (data.later === 1 ? " order" : " orders") + " for a later day (shows and prints on that day)");
+    summary.textContent = parts.join(" · ");
+  }
+
+  var loading = false;
+  function refresh() {
+    if (loading) return;
+    loading = true;
+    fetch(FEED, { credentials: "same-origin", headers: { "Accept": "application/json" }, cache: "no-store" })
+      .then(function (res) {
+        var type = res.headers.get("Content-Type") || "";
+        if (res.redirected || type.indexOf("application/json") === -1) throw new Error("signed-out");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        banner.hidden = true;
+        var ids = {};
+        var arrived = false;
+        data.orders.forEach(function (order) {
+          ids[order.id] = true;
+          if (known && !known[order.id]) { fresh[order.id] = Date.now(); arrived = true; }
+        });
+        Object.keys(fresh).forEach(function (id) { if (Date.now() - fresh[id] > 60000) delete fresh[id]; });
+        known = ids;
+        render(data);
+        if (arrived) chime();
+        if (printingOn()) data.orders.forEach(function (order) { if (!order.printed && !tried[order.id]) autoPrint(order); });
+      })
+      .catch(function (err) {
+        banner.hidden = false;
+        banner.textContent = err.message === "signed-out"
+          ? "You are signed out of the admin. Reload this page and sign in again — new orders will not show or print until then."
+          : "Cannot reach the server. Retrying every few seconds…";
+      })
+      .then(function () { loading = false; });
+  }
+
+  function tick() {
+    document.getElementById("clock").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: TIME_ZONE });
+  }
+
+  showPrinting();
+  tick();
+  setInterval(tick, 15000);
+  setInterval(refresh, POLL_MS);
+  refresh();
+})();
+</script>
+</body>
+</html>

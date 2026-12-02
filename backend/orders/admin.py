@@ -3,6 +3,7 @@ from django.utils.html import format_html, format_html_join
 
 from config.admin_helpers import chip, ref, status_action, two_lines
 
+from . import kitchen
 from .models import Order
 
 
@@ -21,15 +22,20 @@ class OrderAdmin(admin.ModelAdmin):
         status_action(Order.Status.COMPLETED, "picked up"),
         status_action(Order.Status.CANCELLED, "cancelled"),
     )
-    readonly_fields = ("reference", "account", "order_lines", "notes", "created_at", "updated_at")
+    readonly_fields = ("reference", "account", "order_lines", "notes", "created_at", "updated_at", "kitchen_printed_at")
     exclude = ("lines", "total_cents")
     fieldsets = (
         ("Order", {"fields": ("reference", "account", "order_lines", "notes")}),
-        ("Status", {"fields": ("status", "created_at", "updated_at"), "description": "Received → Preparing → Ready for pickup → Picked up. Cancelling gives the order's Passport stamp back."}),
+        ("Status", {"fields": ("status", "created_at", "updated_at", "kitchen_printed_at"), "description": "Received → Preparing → Ready for pickup → Picked up. Cancelling gives the order's Passport stamp back."}),
     )
+
+    change_form_template = "admin/orders/order/change_form.html"
 
     def has_add_permission(self, request):
         return False  # orders come from the website
+
+    def get_urls(self):
+        return kitchen.urls(self.admin_site) + super().get_urls()
 
     @admin.display(description="Order", ordering="reference")
     def order_ref(self, obj):

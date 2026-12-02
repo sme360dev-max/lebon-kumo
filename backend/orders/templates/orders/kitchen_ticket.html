@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ticket {{ ticket.number }}</title>
+<style>
+  /* 80 mm roll: about 72 mm of it prints. Black on white only; thermal printers have no grey. */
+  @page { size: 80mm auto; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: #000; }
+  body {
+    width: 72mm; margin: 0 auto; padding: 3mm 0 6mm;
+    font: 11pt/1.3 "Arial", "Helvetica Neue", sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .center { text-align: center; }
+  .brand { font-size: 10pt; letter-spacing: .12em; text-transform: uppercase; }
+  .kind { font-size: 9pt; letter-spacing: .08em; text-transform: uppercase; margin-top: 1mm; }
+  .copy { display: inline-block; margin-top: 1.5mm; padding: .5mm 2mm; border: 1.5pt solid #000; font-weight: 700; font-size: 10pt; letter-spacing: .1em; }
+  .number { font-size: 30pt; font-weight: 800; line-height: 1.05; margin: 2mm 0 1mm; }
+  .pickup { background: #000; color: #fff; padding: 1.5mm 2mm; margin: 2mm 0; text-align: center; }
+  .pickup .label { font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; }
+  .pickup .time { font-size: 20pt; font-weight: 800; line-height: 1.1; }
+  .pickup .day { font-size: 10pt; font-weight: 700; }
+  .guest { font-size: 11pt; }
+  .guest b { font-size: 13pt; }
+  hr { border: 0; border-top: 1.5pt dashed #000; margin: 2.5mm 0; }
+  table { width: 100%; border-collapse: collapse; }
+  td { vertical-align: top; padding: 1mm 0; }
+  td.qty { width: 11mm; font-size: 15pt; font-weight: 800; }
+  td.item { font-size: 14pt; font-weight: 700; line-height: 1.2; }
+  .option { display: block; font-size: 11pt; font-weight: 400; }
+  .notes { border: 1.5pt solid #000; padding: 1.5mm 2mm; font-size: 12pt; font-weight: 700; white-space: pre-wrap; word-break: break-word; }
+  .notes .label { display: block; font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; font-weight: 400; }
+  .foot { font-size: 9pt; }
+  .foot p { margin: .5mm 0; }
+  .screen-only { font: 14px/1.4 system-ui, sans-serif; margin: 6mm 0 0; text-align: center; }
+  .screen-only a, .screen-only button { color: #000; font: inherit; margin: 0 2mm; }
+  @media print { .screen-only { display: none; } }
+  @media screen { html { background: #e8e8e8; } body { background: #fff; padding: 4mm; margin-top: 6mm; box-shadow: 0 1px 6px rgba(0,0,0,.2); } }
+</style>
+</head>
+<body>
+  <div class="center">
+    <div class="brand">{{ brand }}</div>
+    <div class="kind">Kitchen · Pickup order</div>
+    {% if copy %}<div class="copy">COPY</div>{% endif %}
+    <div class="number">{{ ticket.number }}</div>
+  </div>
+
+  <div class="pickup">
+    {% if ticket.pickupTime %}
+      <div class="label">Pickup</div>
+      <div class="time">{{ ticket.pickupTime }}</div>
+      <div class="day">{{ ticket.pickupDay }}</div>
+    {% else %}
+      <div class="label">Pickup</div>
+      <div class="time">ASAP</div>
+    {% endif %}
+  </div>
+
+  <div class="guest"><b>{{ ticket.name }}</b>{% if ticket.phone %}<br>{{ ticket.phone }}{% endif %}</div>
+
+  <hr>
+  <table>
+    <tbody>
+      {% for line in ticket.lines %}
+        <tr>
+          <td class="qty">{{ line.qty }}×</td>
+          <td class="item">{{ line.name }}{% if line.option %}<span class="option">{{ line.option }}</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if ticket.notes %}
+    <hr>
+    <div class="notes"><span class="label">Note</span>{{ ticket.notes }}</div>
+  {% endif %}
+
+  <hr>
+  <div class="foot">
+    <p>Placed {{ ticket.placed }}</p>
+    <p>Printed {{ printed_at }}</p>
+    <p>{{ payment_line }}: <b>{{ ticket.total }}</b></p>
+  </div>
+
+  <p class="screen-only">
+    <button type="button" onclick="window.print()">Print</button>
+    <a href="{{ back_url }}">Back to the order</a>
+  </p>
+
+  {% if autoprint %}
+    <script>window.addEventListener("load", function () { window.print(); });</script>
+  {% endif %}
+</body>
+</html>

@@ -13,6 +13,7 @@ from django.urls import NoReverseMatch, reverse
 # Pages that are a piece of work rather than a model table ("desks").
 DESKS = {
     "dashboard": {"label": "Overview", "icon": "home", "url": "admin:index", "perm": None},
+    "kitchen": {"label": "Kitchen screen", "icon": "bell", "url": "admin:orders_order_kitchen", "perm": "orders.view_order"},
 }
 
 # The sidebar, top to bottom, grouped by the job being done, not by Django app.
@@ -20,7 +21,7 @@ DESKS = {
 SECTIONS = (
     (None, ("desk:dashboard",)),
     ("Bookings", ("bookings.tablebooking", "bookings.enquiry")),
-    ("Orders", ("orders.order",)),
+    ("Orders", ("orders.order", "desk:kitchen")),
     ("Menu", ("menu.menuitem", "menu.menusection")),
     ("Members", ("accounts.account", "passport.stamp", "passport.redemption")),
     ("Team", ("auth.user", "auth.group")),

@@ -67,6 +67,23 @@ Quy tắc Passport giống website: 1 đơn = 1 stamp, thẻ đầy thì không 
 
 Cập nhật menu từ `website/src/data/menu.json`: `make sync_menu` (thêm `--keep-prices` để giữ giá đã sửa trong admin).
 
+## In phiếu bếp (Kitchen screen)
+
+**Admin → Orders → Kitchen screen** (`/admin/orders/order/kitchen/`) là trang toàn màn hình để mở trên máy tính đặt cạnh máy in bếp. Cứ 8 giây trang hỏi server một lần. Có đơn pickup mới thì trang kêu "ting" và, nếu bật **Print tickets on this device**, tự in phiếu bếp khổ 80 mm: mã đơn, ASAP, tên + số điện thoại khách, món và số lượng, ghi chú của khách, giờ đặt và số tiền trả tại quầy. Mỗi thẻ đơn có nút **Print / Print again** và nút chuyển bước (Start preparing → Ready for pickup → Picked up).
+
+Mỗi phiếu chỉ **tự in một lần**, kể cả khi mở nhiều màn hình (trường `Order.kitchen_printed_at` ghi lại). Nút **Print kitchen ticket** trên trang chi tiết đơn, hoặc *Print again* trên thẻ, luôn in; từ lần thứ hai phiếu có chữ COPY. Code nằm ở `backend/orders/kitchen.py`, template ở `backend/orders/templates/orders/`.
+
+Cài máy tính in phiếu (Windows):
+
+1. Cắm máy in nhiệt 80 mm (USB hoặc LAN, cài driver Windows), đặt làm **máy in mặc định**, in thử một trang test của Windows.
+2. Tạo shortcut Chrome in thẳng không hiện hộp thoại, dùng profile riêng để cờ luôn có tác dụng:
+   `"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --user-data-dir="C:\KitchenChrome" https://<backend>/admin/orders/order/kitchen/`
+3. Mở shortcut, đăng nhập bằng tài khoản nhân viên có quyền xem đơn, bấm **Start** (để trang được phát tiếng) rồi bật **Print tickets on this device**. Chỉ bật trên đúng máy này; các màn hình khác chỉ để xem.
+4. Nếu phiếu đầu tiên có header/footer hoặc lề sai: mở profile đó một lần **không** có `--kiosk-printing`, mở một phiếu bất kỳ, Ctrl+P, chọn máy in, Margins *None*, bỏ tick *Headers and footers*, in. Chrome sẽ nhớ cài đặt.
+5. Trong Power settings của Windows, tắt chế độ ngủ trong giờ mở cửa.
+
+Nếu màn hình báo "signed out" hoặc "cannot reach the server" thì đơn mới không hiện và không in cho tới khi kết nối lại; đơn bị lỡ sẽ tự in khi có lại. Đơn chưa in được có nhãn đỏ **Ticket not printed** trên thẻ.
+
 ## Deploy
 
 ### 1. Database — Supabase

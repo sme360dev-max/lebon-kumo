@@ -17,6 +17,10 @@ class Order(models.Model):
     lines = models.JSONField(help_text="[{id, name, qty, priceCents, subtotalCents}] at the time of ordering")
     total_cents = models.PositiveIntegerField()
     notes = models.TextField(blank=True)
+    kitchen_printed_at = models.DateTimeField(
+        "Kitchen ticket printed", null=True, blank=True,
+        help_text="Set the first time the 80 mm kitchen ticket prints, so the kitchen screen prints each order once.",
+    )
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 
