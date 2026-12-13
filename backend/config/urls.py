@@ -5,6 +5,8 @@ from django.views.generic import RedirectView
 from accounts import views as accounts
 from bookings import views as bookings
 from config.api import health
+from content.views import content as website_content
+from content.views import photo as website_photo
 from menu.views import menu_list
 from orders.views import order_create
 from passport import views as passport
@@ -23,6 +25,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", health, name="health"),
     path("api/menu/", menu_list, name="menu"),
+    path("api/content/", website_content, name="content"),
+    path("api/content/photos/<slug:digest>/", website_photo, name="content-photo"),
     path("api/bookings/", bookings.booking_create, name="booking-create"),
     path("api/enquiries/", bookings.enquiry_create, name="enquiry-create"),
     path("api/orders/", order_create, name="order-create"),

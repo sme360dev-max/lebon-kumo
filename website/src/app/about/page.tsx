@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { business, formatPrice, image, menu, menuItem, slugify } from "@/lib/content";
+import { business, copy, formatPrice, image, menu, menuItem, slugify } from "@/lib/content";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Picture } from "@/components/Picture";
 import { AboutMotion, Ornament } from "@/components/AboutMotion";
+import { Emphasis } from "@/components/Emphasis";
 import { StoryScenes } from "@/components/StoryScenes";
 import { IconArrowRight, IconArrowUpRight, IconCup, IconGlass, IconPlate } from "@/components/Icons";
 
@@ -14,11 +15,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about/" },
 };
 
+const { about } = copy;
+
 /** a link to one menu item (it opens on /menu), with the menu's own price */
-function onMenu(section: string, name: string, label = name) {
+function onMenu(section: string, name: string, label?: string) {
   const item = menuItem(`${slugify(section)}--${slugify(name)}`);
   if (!item) throw new Error(`about: "${name}" is not in menu section "${section}"`);
-  return { label, price: formatPrice(item.price), href: `/menu/?item=${item.id}` };
+  return { label: label ?? item.name, price: formatPrice(item.price), href: `/menu/?item=${item.id}` };
 }
 /** a link to a whole menu section, "from" its lowest price */
 function onMenuSection(name: string, label: string) {
@@ -29,34 +32,26 @@ function onMenuSection(name: string, label: string) {
 
 const day = [
   {
-    time: "7:30",
-    title: "First pour",
-    line: "The machine’s warm before the doors open.",
+    ...about.day.stops[0],
     photo: image("about-0730"),
     lead: "On the plate",
     links: [onMenu("Coffee", "Cafe Latte"), onMenu("Small Bites", "Ham and Cheese Croissant")],
   },
   {
-    time: "10:00",
-    title: "Brunch, slowly",
-    line: "Eggs, sourdough, and nobody rushing you.",
+    ...about.day.stops[1],
     photo: image("about-1000"),
     lead: "On the plate",
     links: [onMenu("All Day Breakfast", "Chilli Eggs")],
   },
   {
-    time: "12:30",
-    title: "The cabinet",
-    line: "Croissants, banana bread and bagels, filled fresh.",
+    ...about.day.stops[2],
     photo: image("about-1230"),
     lead: "In the cabinet",
     links: [onMenu("Small Bites", "Ham and Cheese Croissant", "Croissants"), onMenu("Small Bites", "Banana Bread"), onMenuSection("Bagels and Brioches", "Bagels")],
-    note: "filled fresh, every morning",
+    note: about.day.note,
   },
   {
-    time: "3:00",
-    title: "Something cold",
-    line: "An iced latte for the afternoon.",
+    ...about.day.stops[3],
     photo: image("about-1500"),
     lead: "In the glass",
     links: [onMenu("Iced", "Iced Latte")],
@@ -64,9 +59,9 @@ const day = [
 ];
 
 const offer = [
-  { Icon: IconCup, title: "Coffee", line: "Specialty espresso from open, iced drinks and smoothies." },
-  { Icon: IconPlate, title: "Kitchen", line: "All-day breakfast and brunch with a Lebanese touch." },
-  { Icon: IconGlass, title: "Bar", line: "Licensed: SA wines, local beers and cocktails." },
+  { Icon: IconCup, ...about.offer[0] },
+  { Icon: IconPlate, ...about.offer[1] },
+  { Icon: IconGlass, ...about.offer[2] },
 ];
 
 /**
@@ -92,14 +87,14 @@ export default function AboutPage() {
 
       {/* 1) the opening */}
       <header className="aopen container" data-testid="about-head">
-        <p className="about-kicker">LE BON · DERNANCOURT, SA</p>
+        <p className="about-kicker">{about.kicker}</p>
         <div className="aopen-row">
           <h1 className="about-h1">
-            It means <em>the good</em>.<span>We took it literally.</span>
+            <Emphasis text={about.title[0]} words={about.titleAccent} />
+            <span>{about.title[1]}</span>
           </h1>
           <p className="about-intro">
-            A coffee house and licensed bar in Dernancourt Shopping Centre, run by Wael and Jomana: specialty coffee, an all-day brunch with a
-            Lebanese touch, and a cabinet filled fresh every morning.
+            {about.intro}
           </p>
         </div>
       </header>
@@ -110,19 +105,18 @@ export default function AboutPage() {
         <figure className="aphotos-side aphoto" data-reveal="wipe">
           <Picture image={pour} sizes="(min-width: 768px) 31vw, 62vw" alt={pour.alt} />
         </figure>
-        <p className="about-note aphotos-note">the good corner</p>
+        <p className="about-note aphotos-note">{about.note}</p>
       </div>
 
       {/* 2) our story */}
       <section className="astory container" aria-labelledby="about-story" data-testid="about-story">
         <StoryScenes />
-        <p className="about-label">OUR STORY</p>
+        <p className="about-label">{about.story.kicker}</p>
         <h2 id="about-story" className="about-h2">
-          A name with two meanings.
+          {about.story.title}
         </h2>
         <p className="about-copy">
-          In French, <em>le bon</em> means &ldquo;the good&rdquo;. It&rsquo;s also a nod to Lebanon, and the flavours behind the menu. Rima helped
-          shape it: the brunch you know, seasoned the Lebanese way.
+          <Emphasis text={about.story.text} words="le bon" />
         </p>
       </section>
 
@@ -130,17 +124,17 @@ export default function AboutPage() {
 
       {/* 3) a day at Le Bon */}
       <section className="aday container" aria-labelledby="about-day" data-testid="about-day">
-        <p className="about-label">A DAY AT LE BON</p>
+        <p className="about-label">{about.day.kicker}</p>
         <div className="about-split">
           <h2 id="about-day" className="about-h2">
-            From first pour to last call.
+            {about.day.title}
             <Ornament id="prop-cup-blue" className="aorn--cup" />
           </h2>
-          <p className="about-copy">Doors open at 7:30. Here&rsquo;s how the day goes.</p>
+          <p className="about-copy">{about.day.line}</p>
         </div>
         <ol className="aday-cards" data-testid="day-cards">
           {day.map((stop, i) => (
-            <li key={stop.time} className="aday-card" data-card={i} data-testid="day-card">
+            <li key={i} className="aday-card" data-card={i} data-testid="day-card">
               <figure className="aday-photo aphoto" data-reveal="wipe">
                 <Picture image={stop.photo} sizes="(min-width: 1024px) 22vw, (min-width: 640px) 44vw, 92vw" alt={stop.photo.alt} />
               </figure>
@@ -160,7 +154,7 @@ export default function AboutPage() {
                   </span>
                 ))}
               </p>
-              {stop.note && <p className="about-note aday-note">{stop.note}</p>}
+              {"note" in stop && <p className="about-note aday-note">{stop.note}</p>}
             </li>
           ))}
         </ol>
@@ -172,12 +166,11 @@ export default function AboutPage() {
       <section className="astate" aria-labelledby="about-statement" data-testid="about-statement">
         <div className="about-split container">
           <h2 id="about-statement" className="about-h2">
-            Brunch you know. Seasoned the Lebanese way.
+            {about.statement.title}
             <Ornament id="prop-plate-food" className="aorn--plate" />
           </h2>
           <p className="about-copy">
-            The menu keeps the classics and seasons them the way they eat at home: labneh under the eggs, za&rsquo;atar on the bread, pomegranate
-            where it belongs.
+            {about.statement.text}
           </p>
         </div>
         <figure className="astate-photo aphoto" data-reveal="wipe" data-testid="about-spread">
@@ -205,7 +198,7 @@ export default function AboutPage() {
       <section className="ahello container" aria-labelledby="about-hello">
         <div className="about-split">
           <h2 id="about-hello" className="ahello-line">
-            Come say hello.
+            {about.close}
             <Ornament id="prop-glass" className="aorn--glass" />
           </h2>
           <div className="about-copy">

@@ -9,6 +9,7 @@ import { GuestBook, type GuestDoodles, type GuestLine, Padlock, type PenTarget, 
 import { STAMPS_FOR_REWARD, passportNumber } from "@/lib/passport";
 import { passportActions, usePassport } from "@/lib/store";
 import { live as liveSite } from "@/lib/api";
+import { copy } from "@/lib/content";
 
 type Mode = "login" | "signup";
 type Field = "name" | "email" | "password" | "birthday";
@@ -357,8 +358,8 @@ export function AuthForm({ mode: initialMode }: { mode: Mode }) {
   ) : (
     <div className="gb-left">
       {head}
-      <h1 className="gb-title">{signup ? "Sign the book." : "Welcome back."}</h1>
-      <p className="gb-lede">Sign in to collect your stamps and keep your favourites.</p>
+      <h1 className="gb-title">{signup ? copy.auth.signup : copy.auth.login}</h1>
+      <p className="gb-lede">{copy.auth.line}</p>
       {/* the two tabs: paper bookmarks sticking out of the page's edge */}
       <div className="gb-tabs" role="tablist" aria-label="Sign in or create an account">
         <button type="button" role="tab" aria-selected={!signup} onClick={() => switchMode("login", true)} data-testid="tab-login">

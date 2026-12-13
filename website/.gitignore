@@ -16,6 +16,11 @@ Thumbs.db
 *.zip
 .vercel
 
+# the café's content, pulled from the admin by every build (scripts/pull-content.mjs)
+.cms/
+public/cms/
+public/content-version.json
+
 # local QA output (screenshots, Lighthouse reports)
 qa/
 

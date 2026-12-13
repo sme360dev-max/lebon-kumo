@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { type MenuItem, type MenuSection } from "@/lib/content";
+import { type MenuItem, type MenuSection, copy } from "@/lib/content";
 import { type MenuView, type Sort, SORTS, defaultView, highlightParts, isGrouped, matches, parseView, sortItems, viewToSearch } from "@/lib/menu-view";
 import { Picture } from "@/components/Picture";
 import { AddButton } from "@/components/AddButton";
@@ -252,7 +252,7 @@ export function MenuApp({ sections, signatures }: { sections: MenuSection[]; sig
       {/* signatures: the house favourites, as a slim snap row */}
       <section className="msig container" aria-labelledby="signatures-title">
         <h2 id="signatures-title" className="msig-title">
-          Signatures
+          {copy.menu.signatures}
         </h2>
         <ul className="msig-row" data-testid="signatures">
           {signatures.map((item) => (

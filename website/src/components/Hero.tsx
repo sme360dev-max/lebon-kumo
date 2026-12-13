@@ -2,7 +2,7 @@
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import type { HeroDrink, HeroScene } from "@/lib/content";
+import { type HeroDrink, type HeroScene, copy } from "@/lib/content";
 import { Picture } from "@/components/Picture";
 import { IconChevronLeft, IconChevronRight } from "@/components/Icons";
 import { LiquidSwirl } from "@/lib/liquid-swirl";
@@ -604,7 +604,7 @@ export function Hero({ drinks, scene, title, header }: { drinks: HeroDrink[]; sc
 
         <div className="hero-titles" data-testid="hero-titles">
           <p ref={kickerRef} className="hero-kicker" data-testid="hero-kicker">
-            LE BON · COFFEE HOUSE &amp; BAR · DERNANCOURT
+            {copy.home.kicker}
           </p>
           <h1 className="hero-title display" aria-label={title}>
             <span ref={titleRef} aria-hidden="true" className="hero-title-text">

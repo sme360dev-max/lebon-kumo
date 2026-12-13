@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "bookings",
     "orders",
     "passport",
+    "content",
 ]
 
 MIDDLEWARE = [
@@ -127,6 +128,12 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Le Bon <no-reply@example.c
 NOTIFICATION_EMAILS = _list("BOOKING_NOTIFICATION_EMAIL")
 # Public URL of this API, for the admin links in those emails.
 PUBLIC_BACKEND_URL = os.getenv("PUBLIC_BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
+
+# The website itself (Cloudflare Pages). Its address is for the previews in the admin and to see which
+# content is online; the deploy hook is what Publish calls to build it again (a secret: anyone who
+# has it can start builds). Cloudflare: the Pages project, Settings, Builds, Deploy hooks.
+WEBSITE_URL = (os.getenv("WEBSITE_URL") or ("http://localhost:3210" if DEBUG else "https://lebon-kumo.pages.dev")).rstrip("/")
+WEBSITE_DEPLOY_HOOK_URL = os.getenv("WEBSITE_DEPLOY_HOOK_URL", "").strip()
 
 # Le Bon Passport: one purchase = one stamp, this many stamps = one free coffee.
 PASSPORT_STAMPS_FOR_REWARD = int(os.getenv("PASSPORT_STAMPS_FOR_REWARD", "8"))

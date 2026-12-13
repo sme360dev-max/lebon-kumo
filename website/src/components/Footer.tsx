@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { business } from "@/lib/content";
+import { business, copy } from "@/lib/content";
 import { live } from "@/lib/api";
 import { IconArrowRight, IconArrowUp, IconInstagram } from "@/components/Icons";
 import { DrawOnEnter } from "@/components/LineArt";
@@ -28,9 +28,9 @@ export function Footer() {
     <footer className="lfooter" data-testid="footer">
       <DrawOnEnter className="lfooter-inner" threshold={0.12}>
         <div className="lfooter-close">
-          <p className="lfooter-close-line">See you in Dernancourt.</p>
+          <p className="lfooter-close-line">{copy.footer.close}</p>
           <Link href="/book/" className="lfooter-cta" data-testid="footer-book">
-            Book a table <Arrow />
+            {copy.footer.button} <Arrow />
           </Link>
         </div>
         <div className="lfooter-grid">
@@ -39,7 +39,7 @@ export function Footer() {
               <span className="mark mark-logo block w-full" />
             </Link>
             <p className="lfooter-slogan" data-rise>
-              Everything&rsquo;s good here.
+              {copy.footer.slogan}
             </p>
             <p className="lfooter-address" data-rise>
               {business.address}
@@ -70,7 +70,6 @@ export function Footer() {
                 </span>
               ))}
             </address>
-            {/* Instagram hours: confirm with the venue before launch */}
             <p className="lfooter-muted mt-4">{business.hours}</p>
             <ul className="mt-3 flex flex-col">
               <li>
@@ -124,7 +123,7 @@ export function Footer() {
       </div>
       <p className="lfooter-demo">
         {live
-          ? "Pickup orders are paid in store. Table bookings and quotes are confirmed by phone."
+          ? copy.footer.note
           : "Demo website: the cart, bookings, accounts and the Passport run in your browser only; menu prices are Uber Eats prices."}{" "}
         {business.barNote}
       </p>

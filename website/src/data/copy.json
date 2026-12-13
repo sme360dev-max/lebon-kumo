@@ -1,0 +1,105 @@
+{
+  "_note": "The words on the pages, read through src/lib/content.ts. The café can change them in the admin (Website content): the list is cms/fields.json. Run `npm run content:schema` after changing a line here. Facts (address, hours, phone) are in business.json, dishes and prices in menu.json. {phone} becomes the café's phone number.",
+  "meta": {
+    "description": "Brunch classics with a Lebanese touch, specialty coffee, smoothies and a licensed bar at Dernancourt Shopping Centre."
+  },
+  "bar": "Licensed: SA wines, local beers and cocktails.",
+  "home": {
+    "kicker": "LE BON · COFFEE HOUSE & BAR · DERNANCOURT",
+    "storyKicker": "Coffee house & bar, Dernancourt",
+    "story": ["Brunch", "with a", "Lebanese touch,", "at Dernancourt."],
+    "storyAfter": "At Dernancourt Shopping Centre, we serve specialty coffee and brunch classics with a Lebanese touch.",
+    "storyLink": "Read our story",
+    "captions": ["Lebanese roots, Aussie brunch", "Open daily from 7:30am", "Pancakes, berry compote", "Takeaway, rain or shine"],
+    "explore": { "title": "Explore Le Bon", "accent": "Le Bon", "line": "Brewed & baked fresh daily" },
+    "links": [
+      { "title": "Menu", "line": "All day breakfast, lunch, coffee, smoothies and shakes." },
+      { "title": "Book a Table", "line": "Plan breakfast, brunch or lunch at our Dernancourt corner." },
+      { "title": "Le Bon Passport", "line": "One stamp for every order. Eight stamps, a free coffee." }
+    ]
+  },
+  "about": {
+    "kicker": "LE BON · DERNANCOURT, SA",
+    "title": ["It means the good.", "We took it literally."],
+    "titleAccent": "the good",
+    "intro": "A coffee house and licensed bar in Dernancourt Shopping Centre, run by Wael and Jomana: specialty coffee, an all-day brunch with a Lebanese touch, and a cabinet filled fresh every morning.",
+    "note": "the good corner",
+    "story": {
+      "kicker": "OUR STORY",
+      "title": "A name with two meanings.",
+      "text": "In French, le bon means “the good”. It’s also a nod to Lebanon, and the flavours behind the menu. Rima helped shape it: the brunch you know, seasoned the Lebanese way."
+    },
+    "day": {
+      "kicker": "A DAY AT LE BON",
+      "title": "From first pour to last call.",
+      "line": "Doors open at 7:30. Here’s how the day goes.",
+      "stops": [
+        { "time": "7:30", "title": "First pour", "line": "The machine’s warm before the doors open." },
+        { "time": "10:00", "title": "Brunch, slowly", "line": "Eggs, sourdough, and nobody rushing you." },
+        { "time": "12:30", "title": "The cabinet", "line": "Croissants, banana bread and bagels, filled fresh." },
+        { "time": "3:00", "title": "Something cold", "line": "An iced latte for the afternoon." }
+      ],
+      "note": "filled fresh, every morning"
+    },
+    "statement": {
+      "title": "Brunch you know. Seasoned the Lebanese way.",
+      "text": "The menu keeps the classics and seasons them the way they eat at home: labneh under the eggs, za’atar on the bread, pomegranate where it belongs."
+    },
+    "offer": [
+      { "title": "Coffee", "line": "Specialty espresso from open, iced drinks and smoothies." },
+      { "title": "Kitchen", "line": "All-day breakfast and brunch with a Lebanese touch." },
+      { "title": "Bar", "line": "Licensed: SA wines, local beers and cocktails." }
+    ],
+    "close": "Come say hello."
+  },
+  "menu": {
+    "title": "The menu",
+    "lead": "Brunch classics with a Lebanese touch, specialty coffee and smoothies.",
+    "signatures": "Signatures",
+    "hostQuestion": "Hosting something?",
+    "hostAnswer": "Functions & catering",
+    "note": "Order ahead here and pick up at the counter, where you pay. For delivery, use Uber Eats; questions, call {phone}."
+  },
+  "book": {
+    "table": { "kicker": "Book a table", "title": "Set your table.", "line": "Breakfast, brunch or a long lunch. We’ll call you to confirm." },
+    "function": { "kicker": "Functions", "title": "Host it at Le Bon.", "line": "Birthdays, showers, work catch-ups. Tell us the plan; we’ll call you with a quote." },
+    "catering": { "kicker": "Catering", "title": "Platters, sorted.", "line": "Pick-up or delivery, from our menu. Tell us how many; we’ll call you with a quote." }
+  },
+  "passport": {
+    "kicker": "Le Bon Passport",
+    "title": "One stamp for every order.",
+    "accent": "Eight stamps, a free coffee.",
+    "howTitle": "How it works",
+    "steps": [
+      { "title": "Order anything", "line": "One purchase = one stamp, whether it's a flat white or the Bon Breakfast." },
+      { "title": "Fill 8 stamps", "line": "Four pages, two stamps a page. The pages turn as they fill." },
+      { "title": "Redeem your free coffee", "line": "Redeeming resets the passport to zero, ready for the next eight." }
+    ],
+    "faqTitle": "Questions",
+    "faq": [
+      { "question": "How do I earn a stamp?", "answer": "One purchase = one stamp. Any order counts, from a coffee to the all day breakfast." },
+      { "question": "How many stamps for a free coffee?", "answer": "8 stamps = one free coffee." },
+      { "question": "What happens when I redeem?", "answer": "Redeeming the coffee resets the passport to zero, and a fresh passport is ready straight away." },
+      { "question": "Can I collect more than eight stamps?", "answer": "A full passport stays full until it is redeemed: extra purchases don't spill over onto the next one." }
+    ],
+    "terms": "Proposed programme. Terms to be confirmed with Le Bon."
+  },
+  "auth": {
+    "login": "Welcome back.",
+    "signup": "Sign the book.",
+    "line": "Sign in to collect your stamps and keep your favourites."
+  },
+  "visit": {
+    "kicker": "Finding Le Bon",
+    "spot": "the corner spot",
+    "hoursTitle": "Hours",
+    "hoursNote": "Public holidays may vary.",
+    "strip": "Can’t make it in today?"
+  },
+  "footer": {
+    "close": "See you in Dernancourt.",
+    "button": "Book a table",
+    "slogan": "Everything’s good here.",
+    "note": "Pickup orders are paid in store. Table bookings and quotes are confirmed by phone."
+  }
+}

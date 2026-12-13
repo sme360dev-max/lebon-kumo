@@ -1,4 +1,5 @@
-import { heroDrinks, heroScene, heroTitle, image } from "@/lib/content";
+import { copy, heroDrinks, heroScene, heroTitle, image, placedImage } from "@/lib/content";
+import { cmsImage } from "@/lib/cms";
 import { preloadImage } from "@/lib/preload";
 import { Hero } from "@/components/Hero";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -9,18 +10,21 @@ import { InlineStory, type ScatterPhoto, type StoryPart } from "@/components/Inl
 /** The five dishes the Explore trail drops (clean cut-outs of Le Bon's enhanced photos). */
 const trailDishes = ["smashed-avocado", "chilli-eggs", "iced-latte", "biscoff-waffle", "berry-bliss"].map((name) => image(`trail-${name}`));
 
+/** what a pill's photo is called: the café's own words for its own photo */
+const pillName = (id: string, name: string) => cmsImage(id)?.alt ?? name;
+
 /**
  * The story sentence: words and inline photo pills, in reading order.
  * It ends "at Dernancourt." because the data doesn't say "made fresh every day".
  */
 const storyParts: StoryPart[] = [
-  { text: "Brunch" },
-  { pill: "brunch", name: "A big breakfast plate", image: image("ig-brunch-s") },
-  { text: "with a" },
-  { pill: "latte", name: "A flat white with latte art", image: image("ig-latte-s") },
-  { text: "Lebanese touch,", accent: true },
-  { pill: "pancakes", name: "Pancakes with berry compote", image: image("ig-pancakes-s") },
-  { text: "at Dernancourt." },
+  { text: copy.home.story[0] },
+  { pill: "brunch", name: pillName("ig-brunch-s", "A big breakfast plate"), image: image("ig-brunch-s") },
+  { text: copy.home.story[1] },
+  { pill: "latte", name: pillName("ig-latte-s", "A flat white with latte art"), image: image("ig-latte-s") },
+  { text: copy.home.story[2], accent: true },
+  { pill: "pancakes", name: pillName("ig-pancakes-s", "Pancakes with berry compote"), image: image("ig-pancakes-s") },
+  { text: copy.home.story[3] },
 ];
 
 /**
@@ -30,16 +34,16 @@ const storyParts: StoryPart[] = [
  * inline pill has its match on the table; the pills use the same set.
  */
 const scatter: ScatterPhoto[] = [
-  { key: "brunch", image: image("ig-brunch-p"), side: "left", top: 2, inset: 3.5, width: 264, tilt: -4, speed: 1.1, caption: "Lebanese roots, Aussie brunch", match: "brunch" },
-  { key: "coffee", image: image("ig-latte-s"), side: "left", top: 60, inset: 8, width: 214, tilt: 3, speed: 0.85, caption: "Open daily from 7:30am", match: "latte" },
-  { key: "sweet", image: image("ig-pancakes-p"), side: "right", top: 0, inset: 4, width: 252, tilt: 4, speed: 1, caption: "Pancakes, berry compote", match: "pancakes" },
-  { key: "takeaway", image: image("ig-takeaway-s"), side: "right", top: 58, inset: 8.5, width: 220, tilt: -3, speed: 1.2, caption: "Takeaway, rain or shine" },
+  { key: "brunch", image: image("ig-brunch-p"), side: "left", top: 2, inset: 3.5, width: 264, tilt: -4, speed: 1.1, caption: copy.home.captions[0], match: "brunch" },
+  { key: "coffee", image: image("ig-latte-s"), side: "left", top: 60, inset: 8, width: 214, tilt: 3, speed: 0.85, caption: copy.home.captions[1], match: "latte" },
+  { key: "sweet", image: image("ig-pancakes-p"), side: "right", top: 0, inset: 4, width: 252, tilt: 4, speed: 1, caption: copy.home.captions[2], match: "pancakes" },
+  { key: "takeaway", image: image("ig-takeaway-s"), side: "right", top: 58, inset: 8.5, width: 220, tilt: -3, speed: 1.2, caption: copy.home.captions[3] },
 ];
 
 const links = [
-  { id: "home-explore-menu", title: "Menu", href: "/menu/", line: "All day breakfast, lunch, coffee, smoothies and shakes.", image: image("photo-chilli-eggs") },
-  { id: "home-explore-book", title: "Book a Table", href: "/book/", line: "Plan breakfast, brunch or lunch at our Dernancourt corner.", image: image("photo-cappuccino-chai") },
-  { id: "home-explore-passport", title: "Le Bon Passport", href: "/passport/", line: "One stamp for every order. Eight stamps, a free coffee.", image: image("photo-iced-latte") },
+  { id: "home-explore-menu", href: "/menu/", ...copy.home.links[0], image: placedImage("home-link-menu", "photo-chilli-eggs") },
+  { id: "home-explore-book", href: "/book/", ...copy.home.links[1], image: placedImage("home-link-book", "photo-cappuccino-chai") },
+  { id: "home-explore-passport", href: "/passport/", ...copy.home.links[2], image: placedImage("home-link-passport", "photo-iced-latte") },
 ];
 
 /**

@@ -738,6 +738,10 @@ br.clear {
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
+.hv-nav-toggle {
+    flex: none;
+}
+
 .hv-icon-btn:hover {
     background: var(--hv-surface-2);
     border-color: var(--hv-line-strong);
@@ -7358,6 +7362,11 @@ body.hv-login-single {
         margin-left: 0;
     }
 
+    /* Django makes help text 100% wide; beside a checkbox it is also indented. */
+    .hv-admin form .aligned div.help {
+        width: auto;
+    }
+
     .hv-admin .form-row {
         padding: 0.75rem 1rem;
     }
@@ -7440,6 +7449,8 @@ body.hv-login-single {
         flex-wrap: wrap;
     }
 
+    .hv-admin h1,
+    .hv-admin h2,
     .hv-admin .readonly,
     .hv-admin .help,
     .hv-admin div.help,

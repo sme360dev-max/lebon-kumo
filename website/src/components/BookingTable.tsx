@@ -14,7 +14,7 @@ import {
   slotGroups,
   validateBooking,
 } from "@/lib/booking";
-import { business } from "@/lib/content";
+import { business, copy } from "@/lib/content";
 import { type SavedBooking, submitBooking } from "@/lib/store";
 import { live } from "@/lib/api";
 import { TABLE_GUESTS, draftGuests, readDraft, saveDraft } from "@/lib/book-draft";
@@ -169,9 +169,9 @@ export function BookingTable() {
 
   const head = (
     <header className="bk-head">
-      <p className="pg-eyebrow">Book a table</p>
-      <h1 className="pg-h1">Set your table.</h1>
-      <p className="pg-line">Breakfast, brunch or a long lunch. We&rsquo;ll call you to confirm.</p>
+      <p className="pg-eyebrow">{copy.book.table.kicker}</p>
+      <h1 className="pg-h1">{copy.book.table.title}</h1>
+      <p className="pg-line">{copy.book.table.line}</p>
     </header>
   );
 
@@ -219,7 +219,7 @@ export function BookingTable() {
     );
   }
 
-  const days = hydrated ? bookingDays() : [];
+  const days = hydrated ? bookingDays(new Date(), 14, (weekday) => business.week[weekday] !== null) : [];
   const groups = hydrated && values.date ? slotGroups(values.date) : hydrated ? slotGroups("") : [];
 
   return (

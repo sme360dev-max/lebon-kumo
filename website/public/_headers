@@ -7,6 +7,8 @@
 # images are content-addressed by width and never change in place; Next's assets carry a hash
 /img/*
   Cache-Control: public, max-age=31536000, immutable
+/cms/*
+  Cache-Control: public, max-age=31536000, immutable
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 /book/*

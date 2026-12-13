@@ -20,7 +20,7 @@ export function useNow(): Date | null {
 /** The open/closed status right now in Adelaide, or null before hydration. */
 export function useOpenStatus(): Status | null {
   const now = useNow();
-  return now ? openStatus(now, business.opens, business.closes) : null;
+  return now ? openStatus(now, business.week) : null;
 }
 
 /** "Open today · 7:30am–4pm" / "Closed for today · opens 7:30am tomorrow": plain text, no dot, no colour. */

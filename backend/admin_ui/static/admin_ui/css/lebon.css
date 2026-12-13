@@ -210,8 +210,8 @@
 .hv-admin #result_list select { min-width: 9rem; }
 
 /* order lines on the order page */
-.hv-order-lines { display: grid; gap: .55rem; width: min(100%, 30rem); margin: 0; padding: 0; list-style: none; }
-.hv-order-lines li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .65rem .8rem; border: 1px solid var(--hv-line); border-radius: .7rem; background: var(--hv-surface-2); }
+.hv-order-lines { display: grid; gap: .55rem; max-width: 30rem; margin: 0; padding: 0; list-style: none; }
+.hv-order-lines li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .15rem 1rem; padding: .65rem .8rem; border: 1px solid var(--hv-line); border-radius: .7rem; background: var(--hv-surface-2); }
 .hv-order-lines li::before { content: none; }
 .hv-order-lines li b { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hv-order-lines li.is-total { border-color: var(--hv-accent-text); background: var(--hv-accent-soft); }

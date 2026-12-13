@@ -6,6 +6,7 @@
 import { z } from "zod";
 import functionsJson from "@/data/functions.json";
 import { type MenuItem, menuItems } from "@/lib/content";
+import { withCms } from "@/lib/cms";
 import { normalisePhone } from "@/lib/booking";
 
 const ref = z.string().regex(/^[^/]+\/[^/]+$/, "a menu reference is \"Section/Name\"");
@@ -38,12 +39,12 @@ const functionsSchema = z.object({
     .min(1),
 });
 
-const data = functionsSchema.parse(functionsJson);
+const data = functionsSchema.parse(withCms("functions", functionsJson));
 
 /** "Section/Name" → the menu item; a reference that isn't on the menu fails the build. */
 export function menuRef(reference: string): MenuItem {
   const [section, name] = reference.split("/");
-  const item = menuItems.find((entry) => entry.section === section && entry.name === name);
+  const item = menuItems.find((entry) => entry.section === section && entry.key === name);
   if (!item) throw new Error(`functions.json: "${reference}" is not on the menu`);
   return item;
 }

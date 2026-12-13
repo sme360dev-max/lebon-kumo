@@ -1,0 +1,12 @@
+<div class="wc-hours" data-wc-hours>
+  {% for row in rows %}
+    <div class="wc-hours-row" data-day="{{ row.n }}">
+      <span class="wc-hours-day">{{ row.day }}</span>
+      <input type="time" name="{{ widget.name }}-{{ row.n }}-open" value="{{ row.open }}" aria-label="{{ row.day }} opens">
+      <span class="wc-hours-to">to</span>
+      <input type="time" name="{{ widget.name }}-{{ row.n }}-close" value="{{ row.close }}" aria-label="{{ row.day }} closes">
+      <label class="wc-check"><input type="checkbox" name="{{ widget.name }}-{{ row.n }}-closed"{% if row.closed %} checked{% endif %}> <span>Closed</span></label>
+    </div>
+  {% endfor %}
+  <button type="button" class="wc-link" data-wc-copy hidden>Copy Monday to every day</button>
+</div>

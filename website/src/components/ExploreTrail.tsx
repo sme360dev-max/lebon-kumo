@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import gsap from "gsap";
-import type { ImageAsset } from "@/lib/content";
+import { type ImageAsset, copy } from "@/lib/content";
+import { Emphasis } from "@/components/Emphasis";
 import { Picture } from "@/components/Picture";
 import { CounterLineArt, useDrawOnEnter } from "@/components/LineArt";
 import { IconPointer } from "@/components/Icons";
@@ -180,9 +181,9 @@ export function ExploreTrail({ dishes }: { dishes: ImageAsset[] }) {
       </div>
       <div className="explore-copy">
         <h2 id="home-explore" className="explore-headline">
-          Explore <em>Le Bon</em>
+          <Emphasis text={copy.home.explore.title} words={copy.home.explore.accent} />
         </h2>
-        <p className="explore-line">Brewed &amp; baked fresh daily</p>
+        <p className="explore-line">{copy.home.explore.line}</p>
       </div>
       <p className="explore-hint" data-testid="explore-hint">
         <IconPointer size={16} className="explore-hint-icon" />

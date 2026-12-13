@@ -160,16 +160,16 @@ export function slotGroups(dateIso: string, now: Date = new Date()): SlotGroup[]
 export type DayChoice = { iso: string; label: string; disabled: boolean };
 
 /**
- * The next `count` days as chips: "Today", "Tomorrow", then "Sat 29". Le Bon is
- * open every day (business.json), so a day is only disabled when it has no
- * seating left: today, after the last seating.
+ * The next `count` days as chips: "Today", "Tomorrow", then "Sat 29". A day
+ * is disabled when the café is closed (`isOpen`, weekday 0 = Monday) or when it has
+ * no seating left: today, after the last seating.
  */
-export function bookingDays(now: Date = new Date(), count = 14): DayChoice[] {
+export function bookingDays(now: Date = new Date(), count = 14, isOpen: (weekday: number) => boolean = () => true): DayChoice[] {
   return Array.from({ length: count }, (_, i) => {
     const date = addDays(now, i);
     const iso = toIsoDate(date);
     const label = i === 0 ? "Today" : i === 1 ? "Tomorrow" : `${WEEKDAY[date.getDay()]} ${date.getDate()}`;
-    const disabled = slotGroups(iso, now).every((group) => group.slots.every((slot) => slot.disabled));
+    const disabled = !isOpen((date.getDay() + 6) % 7) || slotGroups(iso, now).every((group) => group.slots.every((slot) => slot.disabled));
     return { iso, label, disabled };
   });
 }

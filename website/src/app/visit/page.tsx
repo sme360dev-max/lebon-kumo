@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { business, image } from "@/lib/content";
+import { business, copy, image } from "@/lib/content";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HoursTable, VisitMap, VisitStatus } from "@/components/VisitParts";
 import { UberEatsButton } from "@/components/UberEatsLogo";
@@ -19,7 +19,7 @@ export default function VisitPage() {
 
       {/* status header */}
       <header className="vhead container">
-        <h1 className="pg-eyebrow">Finding Le Bon</h1>
+        <h1 className="pg-eyebrow">{copy.visit.kicker}</h1>
         <VisitStatus />
         <address className="vhead-address">{business.address}</address>
         <div className="vhead-actions">
@@ -46,17 +46,17 @@ export default function VisitPage() {
       <section className="container vinfo" aria-labelledby="hours-title">
         <div className="vinfo-hours">
           <h2 id="hours-title" className="pg-h2">
-            Hours
+            {copy.visit.hoursTitle}
           </h2>
           <HoursTable />
-          <p className="pg-quiet">Public holidays may vary.</p>
+          <p className="pg-quiet">{copy.visit.hoursNote}</p>
         </div>
       </section>
 
       {/* final strip */}
       <section className="vstrip" aria-label="Order or book">
         <div className="container vstrip-inner">
-          <p className="vstrip-line">Can&rsquo;t make it in today?</p>
+          <p className="vstrip-line">{copy.visit.strip}</p>
           <div className="vstrip-actions">
             <UberEatsButton onDark testId="visit-uber" />
             <Link href="/book/" className="pill pill-sky" data-testid="visit-book">

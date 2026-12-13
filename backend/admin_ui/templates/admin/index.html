@@ -173,6 +173,9 @@
         {% if perms.menu.change_menuitem %}
           <li><a href="{% url 'admin:menu_menuitem_changelist' %}">{% icon 'tag' %}<span><strong>Change prices</strong><small>Edit prices or mark an item sold out</small></span></a></li>
         {% endif %}
+        {% if perms.content.change_contenttext %}
+          <li><a href="{% url 'admin:content_contenttext_changelist' %}">{% icon 'edit' %}<span><strong>Edit the website</strong><small>Words, photos and opening hours</small></span></a></li>
+        {% endif %}
         {% if perms.passport.add_stamp %}
           <li><a href="{% url 'admin:passport_stamp_add' %}">{% icon 'star' %}<span><strong>Give a stamp</strong><small>For a purchase made at the counter</small></span></a></li>
         {% endif %}

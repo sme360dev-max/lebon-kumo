@@ -48,6 +48,7 @@ Giỏ hàng luôn nằm trong trình duyệt; khi đặt đơn, server tự tín
 | Method | Đường dẫn | Việc |
 | --- | --- | --- |
 | GET | `/health/` | Kiểm tra server + database (Render health check) |
+| GET | `/api/content/` | Chữ và ảnh quán đã sửa trong admin (lúc build website) |
 | GET | `/api/menu/` | Giá và tình trạng còn/hết của từng món (id giống website) |
 | POST | `/api/account/register/` | Tạo tài khoản → token + 1 stamp chào mừng |
 | POST | `/api/account/login/`, `/api/account/logout/` | Đăng nhập / đăng xuất (Bearer token) |
@@ -65,7 +66,26 @@ Quy tắc Passport giống website: 1 đơn = 1 stamp, thẻ đầy thì không 
 
 `/admin/` dùng giao diện `admin_ui` lấy từ lumi-lane-version2, đổi sang thương hiệu Le Bon (màu navy và xanh da trời, font Fraunces và Instrument Sans, logo và ảnh mặt tiền của quán, có chế độ tối). Trang Overview cho biết đơn đang mở, doanh thu đơn hôm nay, bàn hôm nay, yêu cầu báo giá, member mới và ai sắp đủ 8 stamp. Thanh bên có số đếm việc đang chờ. Các trang danh sách có nút đổi trạng thái hàng loạt. Gồm: Members, Menu (sửa giá, bỏ tick **Available** để báo hết món), Table bookings và Function/catering enquiries (đổi trạng thái New → Contacted → Confirmed), Pickup orders (Received → Preparing → Ready → Picked up), Stamps và Free coffees redeemed.
 
-Cập nhật menu từ `website/src/data/menu.json`: `make sync_menu` (thêm `--keep-prices` để giữ giá đã sửa trong admin).
+Cập nhật menu từ `website/src/data/menu.json`: `make sync_menu` (thêm `--keep-prices` để giữ giá, `--keep-text` để giữ tên và mô tả đã sửa trong admin).
+
+## Sửa nội dung website (Website content)
+
+**Admin → Website → Website content** (`/admin/content/contenttext/`). Mỗi tab là một trang của website: giờ mở cửa từng ngày, điện thoại, địa chỉ, link Uber Eats và Instagram, chữ và hình. Con số cạnh tên tab là số chỗ đã khác bản gốc. Tên, mô tả và ảnh từng món nằm ở **Menu → Items & prices → On the menu**.
+
+1. Sửa rồi bấm **Save**: nội dung được giữ trong admin, website chưa đổi.
+2. Bấm **Publish** (hoặc **Save and publish**): Cloudflare build lại website với nội dung mới, mất vài phút. Dòng trạng thái đầu trang cho biết website đã hiện đủ chưa.
+
+- Để trống một ô là quay về câu gốc. Nút **Use the original** cũng điền lại câu gốc.
+- Ảnh: JPG, PNG hoặc WebP, tối đa 15 MB (ảnh HEIC của iPhone phải lưu thành JPG trước). Server xoay đúng chiều, xoá thông tin GPS và thu nhỏ; lúc build website tự cắt và nén ra AVIF. Năm món bay theo chuột trên trang Home cần ảnh nền trong suốt.
+- Nội dung đã Save cũng lên website khi có người push code lên `main`, vì lần build đó đọc cùng nội dung.
+- Chỉ superuser vào được. Muốn cho nhân viên sửa: Team → Roles, thêm quyền **Can change website line**.
+- Chưa sửa được ở đây: thêm hoặc bớt món trên website (vẫn ở `menu.json`), khung giờ đặt bàn 7:30am–3:00pm (ngày đóng cửa thì tự khoá), các ly nước trong animation đầu trang Home, chấm vị trí trên bản đồ vẽ, hình vẽ ở footer.
+
+**Cài nút Publish (một lần):** Cloudflare → project Pages → **Settings → Builds → Deploy hooks** → tạo hook cho nhánh `main` → chép URL vào biến `WEBSITE_DEPLOY_HOOK_URL` của service trên Render. URL này là bí mật, đừng commit. Nếu website dùng domain khác, đặt thêm `WEBSITE_URL`. Build command của project Pages phải là `npm run build`: `npx next build` (mặc định của Cloudflare) bỏ qua bước lấy nội dung, nên Publish vẫn build mà website không đổi. Kiểm tra: `/content-version.json` trên website phải trả về `{"version": …}`.
+
+**Trên máy:** khi backend và `npm run dev` đang chạy, bấm **Save** (ở Website content hoặc ở một món) là website trên máy tự đổi sau vài giây. Nếu đổi database bằng cách khác, chạy `npm run content:pull` trong `website/`. Mỗi lúc chỉ chạy một backend ở cổng 8000: website lấy nội dung từ `NEXT_PUBLIC_API_BASE_URL`.
+
+**Bên trong:** app `backend/content` chỉ lưu những gì khác bản gốc (ảnh nằm trong database vì ổ đĩa Render free bị xoá mỗi lần deploy) và trả ra ở `/api/content/`. `website/scripts/pull-content.mjs` tải về trước mỗi lần build; `website/src/lib/cms.ts` đè lên các file JSON. Backend không trả lời thì build dừng, website đang chạy giữ nguyên. Danh sách ô được sửa nằm ở `website/cms/fields.json`; sửa file này (hoặc câu gốc của một ô) thì chạy `npm run content:schema`.
 
 ## In phiếu bếp (Kitchen screen)
 

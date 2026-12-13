@@ -28,11 +28,12 @@ def read_menu(path=None):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def load_menu(MenuSection, MenuItem, data, update_prices=True):
+def load_menu(MenuSection, MenuItem, data, update_prices=True, update_text=True):
     """Create or update every section and item. Returns (created, updated) item counts.
 
     Availability set by staff is never touched. With update_prices=False, prices edited
-    in the admin are kept too (only new items get the JSON price).
+    in the admin are kept too (only new items get the JSON price); with update_text=False, so are
+    names and descriptions.
     """
     created = updated = 0
     for s_index, section in enumerate(data["sections"]):
@@ -54,7 +55,8 @@ def load_menu(MenuSection, MenuItem, data, update_prices=True):
                 created += 1
             else:
                 for key, value in defaults.items():
-                    setattr(obj, key, value)
+                    if update_text or key not in ("name", "description"):
+                        setattr(obj, key, value)
                 if update_prices:
                     obj.price = Decimal(str(item["price"]))
                 obj.save()

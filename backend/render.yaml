@@ -29,3 +29,5 @@ services:
         sync: false
       - key: PUBLIC_BACKEND_URL
         sync: false
+      - key: WEBSITE_DEPLOY_HOOK_URL
+        sync: false

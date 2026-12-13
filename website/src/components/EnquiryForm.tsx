@@ -17,18 +17,13 @@ import {
   plattersFor,
   validateEnquiry,
 } from "@/lib/functions";
-import { business } from "@/lib/content";
+import { business, copy } from "@/lib/content";
 import { type SavedEnquiry, submitEnquiry } from "@/lib/store";
 import { live } from "@/lib/api";
 import { draftGuests, readDraft, saveDraft } from "@/lib/book-draft";
 import { IconArrowRight, IconClose, IconMinus, IconPlus } from "@/components/Icons";
 import { BookScene } from "@/components/BookScene";
 import { goToBookTab } from "@/components/BookTabs";
-
-const HEAD: Record<EnquiryKind, [string, string, string]> = {
-  function: ["Functions", "Host it at Le Bon.", "Birthdays, showers, work catch-ups. Tell us the plan; we\u2019ll call you with a quote."],
-  catering: ["Catering", "Platters, sorted.", "Pick-up or delivery, from our menu. Tell us how many; we\u2019ll call you with a quote."],
-};
 
 type Picker = "date" | "time" | null;
 const noSubscription = () => () => {};
@@ -159,9 +154,9 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
   );
   const head = (
     <header className="bk-head">
-      <p className="pg-eyebrow">{HEAD[kind][0]}</p>
-      <h1 className="pg-h1">{HEAD[kind][1]}</h1>
-      <p className="pg-line">{HEAD[kind][2]}</p>
+      <p className="pg-eyebrow">{copy.book[kind].kicker}</p>
+      <h1 className="pg-h1">{copy.book[kind].title}</h1>
+      <p className="pg-line">{copy.book[kind].line}</p>
     </header>
   );
 
@@ -190,7 +185,7 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
     );
   }
 
-  const days = hydrated ? bookingDays() : [];
+  const days = hydrated ? bookingDays(new Date(), 14, (weekday) => business.week[weekday] !== null) : [];
   const groups = hydrated ? slotGroups(date) : [];
   const dayLabel = date ? shortDate(date) : "";
   const timeLabel = time ? formatTime(time) : "";

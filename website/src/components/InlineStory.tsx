@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import type { ImageAsset } from "@/lib/content";
+import { type ImageAsset, copy } from "@/lib/content";
 import { Picture } from "@/components/Picture";
 import { IconArrowRight } from "@/components/Icons";
 
@@ -238,7 +238,7 @@ export function InlineStory({ parts, scatter }: { parts: StoryPart[]; scatter: S
         ))}
       </div>
       <div className="istory-inner">
-        <p className="home-eyebrow">Coffee house &amp; bar, Dernancourt</p>
+        <p className="home-eyebrow">{copy.home.storyKicker}</p>
         <h2 id="home-story" className="istory-sentence">
           {parts.map((part, p) => {
             if ("pill" in part) {
@@ -285,10 +285,10 @@ export function InlineStory({ parts, scatter }: { parts: StoryPart[]; scatter: S
             });
           })}
         </h2>
-        <p className="istory-after istory-text">At Dernancourt Shopping Centre, we serve specialty coffee and brunch classics with a Lebanese touch.</p>
+        <p className="istory-after istory-text">{copy.home.storyAfter}</p>
         <div className="istory-after">
           <Link href="/about/" className="home-story-link" data-testid="link-about">
-            Read our story <IconArrowRight size={16} />
+            {copy.home.storyLink} <IconArrowRight size={16} />
           </Link>
         </div>
       </div>

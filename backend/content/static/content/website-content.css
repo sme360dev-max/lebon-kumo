@@ -1,0 +1,97 @@
+/* The Website content pages (templates/content/page.html). Colours and type come from the admin skin. */
+.wc { max-width: 76rem; container: wc / inline-size; }
+/* The layout follows the room there is (@container), not the window: the sidebar, the list beside the form
+   and a zoomed browser all take some of it. */
+.wc-head { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.5rem; margin-bottom: 1rem; }
+.hv-admin .wc-head h1 { margin: 0; font-family: var(--font-family-display); font-size: 1.9rem; font-weight: 600; line-height: 1.15; }
+.wc-state { flex: 1 1 18rem; min-width: 0; padding-left: 1.5rem; border-left: 1px solid var(--hv-line-strong); }
+.hv-admin .wc-state p { margin: 0; }
+.hv-admin .wc-state-line { color: var(--hv-text); font-size: .9rem; font-weight: 600; }
+.hv-admin .wc-state[data-state="waiting"] .wc-state-line { color: var(--hv-warn-fg); }
+.hv-admin .wc-state-sub { color: var(--hv-muted); font-size: .8rem; }
+
+/* one tab for each page of the website */
+.wc-tabs { display: flex; gap: .25rem 1.5rem; overflow: auto hidden; margin-bottom: .25rem; border-bottom: 1px solid var(--hv-line-strong); scrollbar-width: none; }
+.hv-admin .wc-tabs a { flex: none; padding: .7rem 0; border-bottom: 2px solid transparent; color: var(--hv-text-2); font-size: .9rem; white-space: nowrap; }
+.hv-admin .wc-tabs a:hover { color: var(--hv-accent-text); }
+.hv-admin .wc-tabs a[aria-current] { border-bottom-color: var(--hv-accent); color: var(--hv-text); font-weight: 600; }
+.wc-tabs a:focus-visible { outline: 3px solid var(--hv-focus); outline-offset: -3px; }
+.wc-count { display: inline-block; min-width: 1.2rem; margin-left: .25rem; border-radius: .4rem; background: var(--hv-accent-soft); color: var(--hv-accent-text); font-size: .72rem; font-weight: 600; text-align: center; }
+
+.wc-layout { display: grid; gap: 1.5rem; }
+.wc-side { display: none; }
+@container wc (min-width: 56rem) {
+    .wc-layout { grid-template-columns: 12.5rem minmax(0, 1fr); gap: 2.25rem; }
+    .wc-side { position: sticky; top: 5.5rem; display: block; align-self: start; }
+}
+.hv-admin .wc-side-title { margin: 0 0 .5rem; color: var(--hv-muted); font-size: .8rem; }
+.hv-admin .wc-side ul { margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.hv-admin .wc-side li { margin: 0; padding: 0; list-style: none; }
+.hv-admin .wc-side li::before { content: none; }
+.hv-admin .wc-side li a { display: block; padding: .35rem .75rem; border-left: 2px solid var(--hv-line); color: var(--hv-text-2); font-size: .86rem; line-height: 1.35; }
+.hv-admin .wc-side li a:hover { color: var(--hv-accent-text); }
+.hv-admin .wc-side li a[aria-current] { border-left-color: var(--hv-accent); color: var(--hv-text); font-weight: 600; }
+.wc-side b { color: var(--hv-bad-fg); }
+
+/* a card for each part of the page, a row for each line */
+.wc-form { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; container: wc-form / inline-size; }
+.hv-admin .wc-intro { margin: 0; color: var(--hv-text-2); }
+.wc-card { padding: 1.4rem 1.6rem 1.5rem; scroll-margin-top: 5.5rem; }
+.hv-admin .wc-card h2 { margin: 0 0 .9rem; padding: 0; background: none; color: var(--hv-text); font-family: var(--font-family-display); font-size: 1.25rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.hv-admin .wc-section-note { margin: -.6rem 0 .9rem; color: var(--hv-muted); font-size: .85rem; }
+.wc-line { display: grid; gap: .35rem 1.5rem; padding: .8rem 0; border-top: 1px solid var(--hv-line); }
+@container wc-form (min-width: 40rem) { .wc-line:not(.is-hours) { grid-template-columns: 11.5rem minmax(0, 1fr); } }
+.hv-admin .wc-label { display: block; width: auto; min-width: 0; margin: 0; padding: .55rem 0 0; color: var(--hv-text); font-size: .88rem; font-weight: 500; line-height: 1.4; }
+.wc-input { min-width: 0; }
+.hv-admin .wc .hv-field, .hv-admin #content-main .wc .hv-field, .hv-admin .wc textarea { width: 100%; max-width: 42rem; }
+.hv-admin .wc textarea { field-sizing: content; min-height: 4.2rem; max-height: 24rem; }
+.hv-admin .wc-note { margin: .35rem 0 0; color: var(--hv-muted); font-size: .8rem; line-height: 1.5; }
+.wc-original q { color: var(--hv-text-2); }
+.hv-admin .wc-link { padding: 0; border: 0; background: none; box-shadow: none; color: var(--hv-accent-text); font: inherit; font-size: .8rem; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.wc-link:focus-visible { outline: 3px solid var(--hv-focus); outline-offset: 2px; }
+.hv-admin .wc-check { display: inline-flex; align-items: center; gap: .5rem; width: auto; min-height: 2.25rem; margin: 0; padding: 0; color: var(--hv-text); font-size: .86rem; font-weight: 400; cursor: pointer; }
+.hv-admin .wc ul.errorlist { margin: .4rem 0 0; padding: 0; color: var(--hv-bad-fg); font-size: .84rem; font-weight: 500; list-style: none; }
+.hv-admin .wc .is-wrong .hv-field { border-color: var(--hv-bad-fg); }
+
+/* opening hours: one line a day, across the whole card */
+.wc-hours { display: grid; gap: .4rem; }
+.wc-hours-row { display: grid; grid-template-columns: 6rem 8.5rem auto 8.5rem auto; gap: .6rem; align-items: center; justify-content: start; }
+.hv-admin .wc-hours-row input[type="time"] { width: 100%; min-width: 0; }
+.wc-hours .wc-link { justify-self: start; margin-top: .2rem; }
+.wc-hours-to { color: var(--hv-muted); }
+.wc-hours-row.is-closed input[type="time"] { opacity: .45; }
+.wc-hours-row .wc-check { margin-left: .5rem; }
+
+/* photos: how each one looks in its place */
+.wc-pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1.5rem; align-items: start; padding-top: 1.1rem; border-top: 1px solid var(--hv-line); }
+.hv-admin .wc-picture { display: flex; flex-direction: column; align-items: stretch; gap: .1rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.hv-admin .wc-picture legend { margin: 0 0 .5rem; padding: 0; color: var(--hv-text); font-size: .88rem; font-weight: 500; }
+.wc-frame { overflow: hidden; width: 100%; max-height: 15rem; border-radius: var(--hv-radius-sm); background: var(--hv-surface-3); }
+.wc-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wc-frame.is-cutout { height: 12rem; padding: .8rem; box-sizing: border-box; }
+.wc-frame.is-cutout img { object-fit: contain; }
+.wc-upload { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .6rem; }
+.hv-admin .wc-upload label { display: inline-flex; width: auto; cursor: pointer; }
+.hv-admin .wc-upload input[type="file"] { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; }
+.wc-upload:has(input:focus-visible) label { outline: 3px solid var(--hv-focus); outline-offset: 2px; }
+.wc-file { overflow: hidden; max-width: 100%; color: var(--hv-muted); font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
+.wc-picture-more .hv-select, .hv-admin .wc-picture-more select { width: 100%; max-width: none; }
+.hv-admin .wc-picture-more .wc-label { padding: .7rem 0 .3rem; }
+.wc-picture-more[hidden] { display: none; }
+.wc-dish { display: block; width: 12rem; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--hv-radius-sm); }
+
+.wc-save { position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; justify-content: flex-end; gap: .6rem; padding: .9rem 0; border-top: 1px solid var(--hv-line-strong); background: var(--hv-bg); }
+.hv-admin .wc-save p { margin: 0 auto 0 0; color: var(--hv-text-2); font-size: .88rem; }
+@container wc (max-width: 40rem) {
+    .wc-state { flex-basis: 100%; order: 3; padding-left: 0; border-left: 0; }
+}
+@container wc-form (max-width: 39.99rem) {
+    .wc-card { padding: 1.1rem 1.1rem 1.2rem; }
+    .hv-admin .wc-label { padding-top: 0; }
+    .wc-hours-row { grid-template-columns: 1fr auto 1fr; padding-bottom: .6rem; border-bottom: 1px solid var(--hv-line); }
+    .wc-hours-day { grid-area: 1 / 1 / auto / 3; font-weight: 500; }
+    .wc-hours-row .wc-check { grid-area: 1 / 3; justify-self: end; margin-left: 0; }
+    .wc-save { flex-wrap: wrap; }
+    .hv-admin .wc-save p { flex: 1 0 100%; }
+    .wc-save .hv-btn { flex: 1; justify-content: center; }
+}

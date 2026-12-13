@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { type ImageAsset, business } from "@/lib/content";
+import { type ImageAsset, business, copy } from "@/lib/content";
 import { WEEKDAYS, adelaideClock, formatClock, formatShort } from "@/lib/hours";
 import { useNow, useOpenStatus } from "@/components/OpenStatus";
 import { Picture } from "@/components/Picture";
@@ -9,15 +9,20 @@ import { Picture } from "@/components/Picture";
 /** The very large "Open today" / "Closed for today", in Adelaide time, with the hours on the same baseline. Plain text. */
 export function VisitStatus() {
   const status = useOpenStatus();
+  // before the visitor's clock is known: the hours, when every day has the same
+  const [first] = business.week;
+  const daily = business.hours.startsWith("Open daily") && first;
   return (
     <p className="vstatus" data-testid="visit-status" data-open={status ? status.open : undefined} aria-live="polite">
-      <span className="vstatus-word">{status ? status.headline : "Open daily"}</span>
-      <span className="vstatus-detail">{status ? status.detail : `${formatShort(business.opens)}–${formatShort(business.closes)}`}</span>
+      <span className="vstatus-word">{status ? status.headline : daily ? "Open daily" : "Opening hours"}</span>
+      <span className="vstatus-detail">{status ? status.detail : daily ? `${formatShort(daily.opens)}–${formatShort(daily.closes)}` : business.hours}</span>
     </p>
   );
 }
 
-/** Seven days of hours, with today (in Adelaide) highlighted. Le Bon is open every day. */
+const DayHours = ({ day }: { day: (typeof business.week)[number] }) => (day ? `${formatClock(day.opens)} – ${formatClock(day.closes)}` : "Closed");
+
+/** Seven days of hours, with today (in Adelaide) highlighted. */
 export function HoursTable() {
   const now = useNow();
   const today = now ? adelaideClock(now).weekday : -1;
@@ -33,7 +38,7 @@ export function HoursTable() {
             </th>
             {/* Instagram hours: confirm with the venue before launch */}
             <td>
-              {formatClock(business.opens)} – {formatClock(business.closes)}
+              <DayHours day={business.week[i]} />
             </td>
           </tr>
         ))}
@@ -183,7 +188,7 @@ export function VisitMap({ photo }: { photo: ImageAsset }) {
           <Picture image={photo} sizes="220px" alt={photo.alt} />
           <p>
             <b>Le Bon Coffee House &amp; Bar</b>
-            {business.addressLines[0]}, the corner spot
+            {business.addressLines[0]}, {copy.visit.spot}
           </p>
         </div>
       </div>

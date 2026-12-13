@@ -15,7 +15,9 @@ import "./places.css";
 import "./account.css";
 import "./login.css";
 import "./functions.css";
-import { business, indexable, siteUrl } from "@/lib/content";
+import { business, copy, indexable, siteUrl } from "@/lib/content";
+import { cmsImage } from "@/lib/cms";
+import { WEEKDAYS } from "@/lib/hours";
 import { CartDrawer } from "@/components/CartDrawer";
 import { LiveSync } from "@/components/LiveSync";
 import { CartButton } from "@/components/CartButton";
@@ -45,8 +47,13 @@ const caveat = Caveat({
   preload: false,
 });
 
-const description =
-  "Brunch classics with a Lebanese touch, specialty coffee, smoothies and a licensed bar at Dernancourt Shopping Centre. Open daily 7:30am – 4:00pm.";
+const description = `${copy.meta.description} ${business.hours}.`;
+
+/** the picture for shared links: the café's own (the admin), else the iced matcha */
+const shareImage = cmsImage("og");
+const og = shareImage
+  ? { url: `${shareImage.file}-${shareImage.width}.jpg`, width: shareImage.width, height: shareImage.height, alt: shareImage.alt }
+  : { url: "/og.jpg", width: 1200, height: 630, alt: "An iced matcha from Le Bon on a mound of matcha powder" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -64,9 +71,9 @@ export const metadata: Metadata = {
     title: "Le Bon Coffee House & Bar | Dernancourt, SA",
     description,
     url: "/",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "An iced matcha from Le Bon on a mound of matcha powder" }],
+    images: [og],
   },
-  twitter: { card: "summary_large_image", title: "Le Bon Coffee House & Bar", description, images: ["/og.jpg"] },
+  twitter: { card: "summary_large_image", title: "Le Bon Coffee House & Bar", description, images: [og.url] },
   formatDetection: { telephone: true, address: true },
   // hidden from search engines until NEXT_PUBLIC_SITE_URL names the real address (lib/content)
   robots: { index: indexable, follow: indexable },
@@ -78,7 +85,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// Structured data for the café. Hours are the Instagram hours: CONFIRM WITH VENUE.
+// Structured data for the café.
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "CafeOrCoffeeShop",
@@ -86,7 +93,7 @@ const jsonLd = {
   alternateName: "Le Bon Coffee House & Bar",
   description,
   url: siteUrl,
-  image: `${siteUrl}/og.jpg`,
+  image: `${siteUrl}${og.url}`,
   telephone: business.phone,
   servesCuisine: ["Brunch", "Lebanese", "Coffee"],
   priceRange: "$$",
@@ -98,14 +105,7 @@ const jsonLd = {
     postalCode: "5075",
     addressCountry: "AU",
   },
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      opens: business.opens,
-      closes: business.closes,
-    },
-  ],
+  openingHoursSpecification: business.week.flatMap((day, i) => (day ? [{ "@type": "OpeningHoursSpecification", dayOfWeek: WEEKDAYS[i], opens: day.opens, closes: day.closes }] : [])),
   sameAs: business.instagramActive ? [business.instagramUrl] : [],
   hasMenu: `${siteUrl}/menu/`,
   acceptsReservations: true,

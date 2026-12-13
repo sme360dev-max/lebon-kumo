@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { business, menu, menuItems } from "@/lib/content";
+import { business, copy, menu, menuItems } from "@/lib/content";
 import { live } from "@/lib/api";
 import { SiteHeader } from "@/components/SiteHeader";
 import { MenuApp } from "@/components/MenuApp";
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 /** The house signatures named in business.json, looked up on the real menu. */
-const signatures = business.signatures.flatMap((name) => menuItems.filter((item) => item.name === name && item.photo).slice(0, 1));
+const signatures = business.signatures.flatMap((name) => menuItems.filter((item) => item.key === name && item.photo).slice(0, 1));
 
 export default function MenuPage() {
   return (
@@ -24,9 +24,9 @@ export default function MenuPage() {
       <SiteHeader tone="paper" />
       <header className="mhead container">
         <div>
-          <h1 className="mhead-title">The menu</h1>
+          <h1 className="mhead-title">{copy.menu.title}</h1>
           <p className="mhead-line">
-            {business.concept.split(";")[0]}, specialty coffee and smoothies. {business.barNote}
+            {copy.menu.lead} {business.barNote}
           </p>
           <OpenStatusLine />
         </div>
@@ -38,16 +38,16 @@ export default function MenuPage() {
       {/* functions & catering */}
       <aside className="container mhost" aria-label="Functions and catering">
         <Link href="/book/?type=function" className="mhost-link" data-testid="menu-functions">
-          <span className="mhost-q">Hosting something?</span>
+          <span className="mhost-q">{copy.menu.hostQuestion}</span>
           <span className="mhost-a">
-            Functions &amp; catering <IconArrowRight size={16} />
+            {copy.menu.hostAnswer} <IconArrowRight size={16} />
           </span>
         </Link>
       </aside>
 
       {live ? (
         <p className="container mnote">
-          Order ahead here and pick up at the counter, where you pay. For delivery, use Uber Eats; questions, call {business.phone}.
+          {copy.menu.note.replaceAll("{phone}", business.phone)}
         </p>
       ) : (
         <p className="container mnote">

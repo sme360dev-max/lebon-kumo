@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { passportRules } from "@/lib/content";
+import { copy } from "@/lib/content";
 import { live } from "@/lib/api";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PassportBook } from "@/components/PassportBook";
@@ -11,30 +11,23 @@ export const metadata: Metadata = {
   alternates: { canonical: "/passport/" },
 };
 
-const steps = [
-  ["Order anything", "One purchase = one stamp, whether it's a flat white or the Bon Breakfast."],
-  [`Fill ${passportRules.stampsForReward} stamps`, "Four pages, two stamps a page. The pages turn as they fill."],
-  [`Redeem your ${passportRules.reward}`, "Redeeming resets the passport to zero, ready for the next eight."],
-] as const;
+const { passport } = copy;
 
 const faq = [
-  ["How do I earn a stamp?", "One purchase = one stamp. Any order counts, from a coffee to the all day breakfast."],
-  [`How many stamps for a ${passportRules.reward}?`, `${passportRules.stampsForReward} stamps = one ${passportRules.reward}.`],
-  ["What happens when I redeem?", "Redeeming the coffee resets the passport to zero, and a fresh passport is ready straight away."],
-  ["Can I collect more than eight stamps?", "A full passport stays full until it is redeemed: extra purchases don't spill over onto the next one."],
+  ...passport.faq,
   live
-    ? ["Where are my stamps kept?", "On your Le Bon account: sign in on any device to see them. Every pickup order you place here adds one."]
-    : ["Is the Passport live?", "Not yet. This is a working demo: stamps are saved in this browser only, and the programme is a proposal with terms to be confirmed with Le Bon."],
-] as const;
+    ? { question: "Where are my stamps kept?", answer: "On your Le Bon account: sign in on any device to see them. Every pickup order you place here adds one." }
+    : { question: "Is the Passport live?", answer: "Not yet. This is a working demo: stamps are saved in this browser only, and the programme is a proposal with terms to be confirmed with Le Bon." },
+];
 
 export default function PassportPage() {
   return (
     <main>
       <SiteHeader tone="paper" />
       <header className="pp-head container">
-        <p className="pg-eyebrow">Le Bon Passport</p>
+        <p className="pg-eyebrow">{passport.kicker}</p>
         <h1 className="pg-h1">
-          One stamp for every order. <span className="pg-accent">Eight stamps, a {passportRules.reward}.</span>
+          {passport.title} <span className="pg-accent">{passport.accent}</span>
         </h1>
       </header>
 
@@ -44,20 +37,20 @@ export default function PassportPage() {
 
       <section className="pp-more container" aria-labelledby="how-it-works">
         <h2 id="how-it-works" className="pg-h2">
-          How it works
+          {passport.howTitle}
         </h2>
         <ol className="pp-steps">
-          {steps.map(([title, body]) => (
+          {passport.steps.map(({ title, line }) => (
             <li key={title}>
               <h3>{title}</h3>
-              <p>{body}</p>
+              <p>{line}</p>
             </li>
           ))}
         </ol>
 
         <div className="pp-faq">
-          <h2 className="pg-h2">Questions</h2>
-          {faq.map(([question, answer]) => (
+          <h2 className="pg-h2">{passport.faqTitle}</h2>
+          {faq.map(({ question, answer }) => (
             <details key={question} data-testid="faq-item">
               <summary>{question}</summary>
               <p>{answer}</p>
@@ -66,7 +59,7 @@ export default function PassportPage() {
         </div>
 
         <p className="pg-quiet pp-terms">
-          Proposed programme. Terms to be confirmed with Le Bon. Placing {live ? "a pickup order" : "a demo order"} from the{" "}
+          {passport.terms} Placing {live ? "a pickup order" : "a demo order"} from the{" "}
           <Link href="/menu/" className="underline underline-offset-4">
             menu
           </Link>{" "}

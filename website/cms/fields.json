@@ -1,0 +1,326 @@
+{
+  "_note": "What the admin's Website content page can edit, page by page. A field's key is <file>.<path> in src/data (business, site, copy). After a change here, or to the default copy of a field, run `npm run content:schema`: it writes backend/content/data/schema.json, which the admin reads. kind: text, long, phone, url, handle, hours, flag. max: the most characters it takes, where the layout is tight (else worked out from the default). A photo slot prepares one picture (ratio, widths), or several from the same upload (crops); `from` is the picture of src/data/images.json it stands in for.",
+  "pages": [
+    {
+      "id": "venue",
+      "label": "Café details",
+      "path": "/visit/",
+      "intro": "These show on every page of the website.",
+      "sections": [
+        {
+          "title": "Opening hours",
+          "fields": [
+            { "key": "business.opening_hours", "label": "Opening hours", "kind": "hours", "help": "The open / closed line follows these, and a closed day can't be picked for a booking. Table booking times stay 7:30am to 3:00pm. Home (a photo caption) and About also mention 7:30 in their own words." }
+          ]
+        },
+        {
+          "title": "Contact",
+          "fields": [
+            { "key": "business.phone", "label": "Phone", "kind": "phone" },
+            { "key": "business.address", "label": "Address", "kind": "text", "help": "Separate the parts with commas: the footer puts them on three lines. The pin on the drawn map does not move." },
+            { "key": "business.order_online_url", "label": "Uber Eats link", "kind": "url" },
+            { "key": "business.instagram_url", "label": "Instagram link", "kind": "url" },
+            { "key": "business.instagram_active", "label": "Show Instagram", "kind": "flag", "help": "Off while the account is suspended: the website then has no Instagram link at all." }
+          ]
+        },
+        {
+          "title": "Search and sharing",
+          "fields": [
+            { "key": "copy.meta.description", "label": "Line for Google", "kind": "long", "max": 170, "help": "The opening hours are added after it." }
+          ],
+          "images": ["og"]
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "label": "Home",
+      "path": "/",
+      "sections": [
+        {
+          "title": "Top of the page",
+          "note": "The drinks in the glass are part of the animation and are not changed here.",
+          "fields": [
+            { "key": "site.heroTitle", "label": "Title", "kind": "text", "max": 28, "help": "It types itself in. On phones the last two words go on the second line." },
+            { "key": "copy.home.kicker", "label": "Small line", "kind": "text", "max": 48 }
+          ]
+        },
+        {
+          "title": "The story",
+          "note": "One large sentence with a photo between its parts.",
+          "fields": [
+            { "key": "copy.home.storyKicker", "label": "Small line", "kind": "text" },
+            { "key": "copy.home.story.0", "label": "Sentence, part 1", "kind": "text", "max": 20 },
+            { "key": "copy.home.story.1", "label": "Part 2", "kind": "text", "max": 20 },
+            { "key": "copy.home.story.2", "label": "Part 3, in blue", "kind": "text", "max": 26 },
+            { "key": "copy.home.story.3", "label": "Part 4", "kind": "text", "max": 26 },
+            { "key": "copy.home.storyAfter", "label": "Line under it", "kind": "long" },
+            { "key": "copy.home.storyLink", "label": "Link to About", "kind": "text", "max": 30 },
+            { "key": "copy.home.captions.0", "label": "Brunch, caption", "kind": "text", "max": 34 },
+            { "key": "copy.home.captions.1", "label": "Coffee, caption", "kind": "text", "max": 34 },
+            { "key": "copy.home.captions.2", "label": "Something sweet, caption", "kind": "text", "max": 34 },
+            { "key": "copy.home.captions.3", "label": "Takeaway, caption", "kind": "text", "max": 34 }
+          ],
+          "images": ["home-brunch", "home-coffee", "home-sweet", "home-takeaway"]
+        },
+        {
+          "title": "Explore Le Bon",
+          "fields": [
+            { "key": "copy.home.explore.title", "label": "Title", "kind": "text", "max": 20 },
+            { "key": "copy.home.explore.accent", "label": "Words in blue", "kind": "text", "max": 20, "help": "The part of the title that is blue." },
+            { "key": "copy.home.explore.line", "label": "Line under it", "kind": "text" }
+          ],
+          "images": ["trail-smashed-avocado", "trail-chilli-eggs", "trail-iced-latte", "trail-biscoff-waffle", "trail-berry-bliss"]
+        },
+        {
+          "title": "The three links",
+          "fields": [
+            { "key": "copy.home.links.0.title", "label": "Menu, title", "kind": "text", "max": 18 },
+            { "key": "copy.home.links.0.line", "label": "Menu, line", "kind": "text" },
+            { "key": "copy.home.links.1.title", "label": "Booking, title", "kind": "text", "max": 18 },
+            { "key": "copy.home.links.1.line", "label": "Booking, line", "kind": "text" },
+            { "key": "copy.home.links.2.title", "label": "Passport, title", "kind": "text", "max": 18 },
+            { "key": "copy.home.links.2.line", "label": "Passport, line", "kind": "text" }
+          ],
+          "images": ["home-link-menu", "home-link-book", "home-link-passport"]
+        }
+      ]
+    },
+    {
+      "id": "menu",
+      "label": "Menu",
+      "path": "/menu/",
+      "intro": "Dish names, descriptions, prices and photos are in Menu, Items & prices.",
+      "sections": [
+        {
+          "title": "Top of the page",
+          "fields": [
+            { "key": "copy.menu.title", "label": "Title", "kind": "text", "max": 22 },
+            { "key": "copy.menu.lead", "label": "Introduction", "kind": "text" },
+            { "key": "copy.bar", "label": "Line about the bar", "kind": "text", "help": "Follows the introduction, and shows at the very bottom of every page." },
+            { "key": "copy.menu.signatures", "label": "Title of the favourites row", "kind": "text", "max": 24 }
+          ]
+        },
+        {
+          "title": "End of the page",
+          "fields": [
+            { "key": "copy.menu.hostQuestion", "label": "Functions, question", "kind": "text", "max": 34 },
+            { "key": "copy.menu.hostAnswer", "label": "Functions, link", "kind": "text", "max": 34 },
+            { "key": "copy.menu.note", "label": "How to order", "kind": "long", "help": "{phone} becomes the café's phone number." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "label": "Book",
+      "path": "/book/",
+      "sections": [
+        {
+          "title": "Table",
+          "fields": [
+            { "key": "copy.book.table.kicker", "label": "Small line", "kind": "text" },
+            { "key": "copy.book.table.title", "label": "Title", "kind": "text", "max": 26 },
+            { "key": "copy.book.table.line", "label": "Introduction", "kind": "long" }
+          ]
+        },
+        {
+          "title": "Functions",
+          "note": "The price of each package comes from the menu.",
+          "fields": [
+            { "key": "copy.book.function.kicker", "label": "Small line", "kind": "text" },
+            { "key": "copy.book.function.title", "label": "Title", "kind": "text", "max": 26 },
+            { "key": "copy.book.function.line", "label": "Introduction", "kind": "long" },
+            { "key": "functions.packages.0.line", "label": "Morning Tea", "kind": "text" },
+            { "key": "functions.packages.1.line", "label": "Brunch Table", "kind": "text" },
+            { "key": "functions.packages.2.line", "label": "Long Lunch", "kind": "text" }
+          ]
+        },
+        {
+          "title": "Catering",
+          "fields": [
+            { "key": "copy.book.catering.kicker", "label": "Small line", "kind": "text" },
+            { "key": "copy.book.catering.title", "label": "Title", "kind": "text", "max": 26 },
+            { "key": "copy.book.catering.line", "label": "Introduction", "kind": "long" },
+            { "key": "functions.platters.0.line", "label": "Sandwich & Bagel platter", "kind": "text" },
+            { "key": "functions.platters.1.line", "label": "Croissant platter", "kind": "text" },
+            { "key": "functions.platters.2.line", "label": "Sweets platter", "kind": "text" },
+            { "key": "functions.platters.3.line", "label": "Mixed platter", "kind": "text" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "passport",
+      "label": "Passport",
+      "path": "/passport/",
+      "sections": [
+        {
+          "title": "Top of the page",
+          "fields": [
+            { "key": "copy.passport.kicker", "label": "Small line", "kind": "text" },
+            { "key": "copy.passport.title", "label": "Title", "kind": "text", "max": 40 },
+            { "key": "copy.passport.accent", "label": "Title, in blue", "kind": "text", "max": 42 }
+          ]
+        },
+        {
+          "title": "How it works",
+          "note": "These are only the words. The rule itself, eight stamps for one free coffee, is set in the system.",
+          "fields": [
+            { "key": "copy.passport.howTitle", "label": "Title", "kind": "text", "max": 30 },
+            { "key": "copy.passport.steps.0.title", "label": "Step 1", "kind": "text", "max": 34 },
+            { "key": "copy.passport.steps.0.line", "label": "Step 1, line", "kind": "text" },
+            { "key": "copy.passport.steps.1.title", "label": "Step 2", "kind": "text", "max": 34 },
+            { "key": "copy.passport.steps.1.line", "label": "Step 2, line", "kind": "text" },
+            { "key": "copy.passport.steps.2.title", "label": "Step 3", "kind": "text", "max": 34 },
+            { "key": "copy.passport.steps.2.line", "label": "Step 3, line", "kind": "text" },
+            { "key": "copy.passport.terms", "label": "Terms", "kind": "long" }
+          ]
+        },
+        {
+          "title": "Questions",
+          "fields": [
+            { "key": "copy.passport.faqTitle", "label": "Title", "kind": "text", "max": 30 },
+            { "key": "copy.passport.faq.0.question", "label": "Question 1", "kind": "text" },
+            { "key": "copy.passport.faq.0.answer", "label": "Answer 1", "kind": "long" },
+            { "key": "copy.passport.faq.1.question", "label": "Question 2", "kind": "text" },
+            { "key": "copy.passport.faq.1.answer", "label": "Answer 2", "kind": "long" },
+            { "key": "copy.passport.faq.2.question", "label": "Question 3", "kind": "text" },
+            { "key": "copy.passport.faq.2.answer", "label": "Answer 3", "kind": "long" },
+            { "key": "copy.passport.faq.3.question", "label": "Question 4", "kind": "text" },
+            { "key": "copy.passport.faq.3.answer", "label": "Answer 4", "kind": "long" }
+          ]
+        },
+        {
+          "title": "Sign in and sign up",
+          "fields": [
+            { "key": "copy.auth.login", "label": "Sign in title", "kind": "text", "max": 22 },
+            { "key": "copy.auth.signup", "label": "Sign up title", "kind": "text", "max": 22 },
+            { "key": "copy.auth.line", "label": "Line under it", "kind": "text", "max": 90 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "label": "About",
+      "path": "/about/",
+      "sections": [
+        {
+          "title": "Top of the page",
+          "fields": [
+            { "key": "copy.about.kicker", "label": "Small line", "kind": "text" },
+            { "key": "copy.about.title.0", "label": "Title", "kind": "text", "max": 28 },
+            { "key": "copy.about.titleAccent", "label": "Words in italics", "kind": "text", "max": 28, "help": "The part of the title that is in italics." },
+            { "key": "copy.about.title.1", "label": "Title, in blue", "kind": "text", "max": 32 },
+            { "key": "copy.about.intro", "label": "Introduction", "kind": "long" },
+            { "key": "copy.about.note", "label": "Handwritten note", "kind": "text", "max": 24 }
+          ],
+          "images": ["about-brunch", "about-pour"]
+        },
+        {
+          "title": "Our story",
+          "fields": [
+            { "key": "copy.about.story.kicker", "label": "Small line", "kind": "text" },
+            { "key": "copy.about.story.title", "label": "Title", "kind": "text", "max": 42 },
+            { "key": "copy.about.story.text", "label": "Text", "kind": "long" }
+          ]
+        },
+        {
+          "title": "A day at Le Bon",
+          "note": "The dishes named under each photo come from the menu.",
+          "fields": [
+            { "key": "copy.about.day.kicker", "label": "Small line", "kind": "text" },
+            { "key": "copy.about.day.title", "label": "Title", "kind": "text", "max": 46 },
+            { "key": "copy.about.day.line", "label": "Line beside it", "kind": "text" },
+            { "key": "copy.about.day.stops.0.time", "label": "Photo 1, time", "kind": "text", "max": 6 },
+            { "key": "copy.about.day.stops.0.title", "label": "Photo 1, title", "kind": "text", "max": 24 },
+            { "key": "copy.about.day.stops.0.line", "label": "Photo 1, line", "kind": "text" },
+            { "key": "copy.about.day.stops.1.time", "label": "Photo 2, time", "kind": "text", "max": 6 },
+            { "key": "copy.about.day.stops.1.title", "label": "Photo 2, title", "kind": "text", "max": 24 },
+            { "key": "copy.about.day.stops.1.line", "label": "Photo 2, line", "kind": "text" },
+            { "key": "copy.about.day.stops.2.time", "label": "Photo 3, time", "kind": "text", "max": 6 },
+            { "key": "copy.about.day.stops.2.title", "label": "Photo 3, title", "kind": "text", "max": 24 },
+            { "key": "copy.about.day.stops.2.line", "label": "Photo 3, line", "kind": "text" },
+            { "key": "copy.about.day.note", "label": "Photo 3, handwritten note", "kind": "text", "max": 34 },
+            { "key": "copy.about.day.stops.3.time", "label": "Photo 4, time", "kind": "text", "max": 6 },
+            { "key": "copy.about.day.stops.3.title", "label": "Photo 4, title", "kind": "text", "max": 24 },
+            { "key": "copy.about.day.stops.3.line", "label": "Photo 4, line", "kind": "text" }
+          ],
+          "images": ["about-0730", "about-1000", "about-1230", "about-1500"]
+        },
+        {
+          "title": "The shared table",
+          "fields": [
+            { "key": "copy.about.statement.title", "label": "Title", "kind": "text", "max": 60 },
+            { "key": "copy.about.statement.text", "label": "Text", "kind": "long" }
+          ],
+          "images": ["about-spread"]
+        },
+        {
+          "title": "Coffee, kitchen, bar",
+          "fields": [
+            { "key": "copy.about.offer.0.title", "label": "Column 1", "kind": "text", "max": 16 },
+            { "key": "copy.about.offer.0.line", "label": "Column 1, line", "kind": "text" },
+            { "key": "copy.about.offer.1.title", "label": "Column 2", "kind": "text", "max": 16 },
+            { "key": "copy.about.offer.1.line", "label": "Column 2, line", "kind": "text" },
+            { "key": "copy.about.offer.2.title", "label": "Column 3", "kind": "text", "max": 16 },
+            { "key": "copy.about.offer.2.line", "label": "Column 3, line", "kind": "text" },
+            { "key": "copy.about.close", "label": "Last title", "kind": "text", "max": 28 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "visit",
+      "label": "Visit & footer",
+      "path": "/visit/",
+      "intro": "The address, the phone number and the hours are in Café details.",
+      "sections": [
+        {
+          "title": "Visit page",
+          "fields": [
+            { "key": "copy.visit.kicker", "label": "Small line", "kind": "text" },
+            { "key": "copy.visit.spot", "label": "On the map card", "kind": "text", "help": "Follows the shop number: Shop 29, the corner spot." },
+            { "key": "copy.visit.hoursTitle", "label": "Hours title", "kind": "text", "max": 24 },
+            { "key": "copy.visit.hoursNote", "label": "Note under the hours", "kind": "text" },
+            { "key": "copy.visit.strip", "label": "Last line", "kind": "text" }
+          ],
+          "images": ["photo-storefront"]
+        },
+        {
+          "title": "Footer, on every page",
+          "fields": [
+            { "key": "copy.footer.close", "label": "Closing line", "kind": "text", "max": 34 },
+            { "key": "copy.footer.button", "label": "Button", "kind": "text", "max": 22 },
+            { "key": "copy.footer.slogan", "label": "Line under the logo", "kind": "text", "max": 36 },
+            { "key": "copy.footer.note", "label": "Small note", "kind": "text" }
+          ]
+        }
+      ]
+    }
+  ],
+  "images": {
+    "og": { "label": "Picture for shared links", "where": "Shown when the website is shared on Facebook, Messenger or WhatsApp", "ratio": [1200, 630], "widths": [1200], "format": "jpg", "current": "/og.jpg", "alt": "An iced matcha from Le Bon on a mound of matcha powder" },
+    "home-brunch": { "label": "Brunch", "where": "Beside the sentence and in its first gap", "from": "ig-brunch-p", "crops": [{ "id": "ig-brunch-p", "ratio": [4, 5], "widths": [320, 480, 640, 720] }, { "id": "ig-brunch-s", "ratio": [1, 1], "widths": [160, 240, 320, 480, 720] }] },
+    "home-coffee": { "label": "Coffee", "where": "Beside the sentence and in its second gap", "from": "ig-latte-s", "crops": [{ "id": "ig-latte-s", "ratio": [1, 1], "widths": [160, 240, 320, 480, 720] }] },
+    "home-sweet": { "label": "Something sweet", "where": "Beside the sentence and in its third gap", "from": "ig-pancakes-p", "crops": [{ "id": "ig-pancakes-p", "ratio": [4, 5], "widths": [320, 480, 640, 720] }, { "id": "ig-pancakes-s", "ratio": [1, 1], "widths": [160, 240, 320, 480, 720] }] },
+    "home-takeaway": { "label": "Takeaway", "where": "Beside the sentence", "from": "ig-takeaway-s", "crops": [{ "id": "ig-takeaway-s", "ratio": [1, 1], "widths": [160, 240, 320, 480, 720] }] },
+    "trail-smashed-avocado": { "label": "Dish 1", "where": "Follows the mouse over Explore Le Bon", "cutout": true, "widths": [160, 240, 400, 800] },
+    "trail-chilli-eggs": { "label": "Dish 2", "where": "Follows the mouse over Explore Le Bon", "cutout": true, "widths": [160, 240, 400, 800] },
+    "trail-iced-latte": { "label": "Dish 3", "where": "Follows the mouse over Explore Le Bon", "cutout": true, "widths": [160, 240, 400, 800] },
+    "trail-biscoff-waffle": { "label": "Dish 4", "where": "Follows the mouse over Explore Le Bon", "cutout": true, "widths": [160, 240, 400, 800] },
+    "trail-berry-bliss": { "label": "Dish 5", "where": "Follows the mouse over Explore Le Bon", "cutout": true, "widths": [160, 240, 400, 800] },
+    "home-link-menu": { "label": "Menu link", "where": "Appears when the mouse is over the link", "from": "photo-chilli-eggs", "ratio": [11, 8], "widths": [240, 480, 660] },
+    "home-link-book": { "label": "Booking link", "where": "Appears when the mouse is over the link", "from": "photo-cappuccino-chai", "ratio": [11, 8], "widths": [240, 480, 660] },
+    "home-link-passport": { "label": "Passport link", "where": "Appears when the mouse is over the link", "from": "photo-iced-latte", "ratio": [11, 8], "widths": [240, 480, 660] },
+    "about-brunch": { "label": "Large photo", "where": "The wide photo at the top", "ratio": [3, 2], "widths": [640, 960, 1280, 1536] },
+    "about-pour": { "label": "Tall photo", "where": "Beside the large photo", "ratio": [2, 3], "widths": [400, 640, 900] },
+    "about-0730": { "label": "Photo 1", "where": "The first of the four", "ratio": [2, 3], "widths": [400, 640, 900, 1024] },
+    "about-1000": { "label": "Photo 2", "where": "The second of the four", "ratio": [3, 2], "widths": [640, 960, 1280] },
+    "about-1230": { "label": "Photo 3", "where": "The third of the four", "ratio": [2, 3], "widths": [400, 640, 900, 1024] },
+    "about-1500": { "label": "Photo 4", "where": "The last of the four", "ratio": [2, 3], "widths": [400, 640, 900, 1024] },
+    "about-spread": { "label": "Very wide photo", "where": "Across the whole screen: a photo taken from far enough back works best", "ratio": [3, 1], "widths": [800, 1200, 1536, 2400] },
+    "photo-storefront": { "label": "The shopfront", "where": "On the card over the map's pin", "ratio": [3, 4], "widths": [240, 320, 480, 640] }
+  }
+}

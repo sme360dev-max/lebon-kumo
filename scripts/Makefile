@@ -59,7 +59,7 @@ check: ## Django system and migration checks.
 	$(PYTHON) backend/manage.py makemigrations --check --dry-run
 
 test-backend: ## Run the backend API tests.
-	$(PYTHON) backend/manage.py test config admin_ui
+	$(PYTHON) backend/manage.py test config admin_ui content
 
 install: install-backend install-website ## Install backend and website dependencies.
 
